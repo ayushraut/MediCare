@@ -18,4 +18,5 @@ route.get("/stats", getStats);
 
 route.delete("/patient/:id", deletePatient);
 
+
 export default route;

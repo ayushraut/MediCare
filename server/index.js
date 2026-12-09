@@ -14,7 +14,12 @@ const app = express();
 // Middleware
 app.use(bodyParser.json());
 
-app.use(cors());              
+// app.use(cors());
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:3000",
+  })
+);              
 app.use(express.json());
 app.use("/api/auth", authRoute);          // public (login, register)
 app.use("/api", protect, patientRoute);   // login shivay patient APIs chalnar nahit
