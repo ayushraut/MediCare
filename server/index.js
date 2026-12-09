@@ -15,11 +15,18 @@ const app = express();
 app.use(bodyParser.json());
 
 // app.use(cors());
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000")
+  .split(",")
+  .map((url) => url.trim());
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:3000",
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      callback(new Error("Not allowed by CORS"));
+    },
   })
-);              
+);            
 app.use(express.json());
 // Test route
 app.get("/", (req, res) => {
