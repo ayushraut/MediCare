@@ -21,6 +21,11 @@ app.use(
   })
 );              
 app.use(express.json());
+// Test route
+app.get("/", (req, res) => {
+  res.send("Hospital API is running");
+});
+
 app.use("/api/auth", authRoute);          // public (login, register)
 app.use("/api", protect, patientRoute);   // login shivay patient APIs chalnar nahit
 
