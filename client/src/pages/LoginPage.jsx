@@ -49,7 +49,7 @@ export default function LoginPage() {
                     </div>
 
                     {registered && (
-                        <div className="alert alert-success py-2">
+                        <div className="alert alert-success py-2 mb-0 text-nowrap">
                             Your account has been created successfully!
                         </div>
                     )}
@@ -90,7 +90,7 @@ export default function LoginPage() {
                     </Formik>
 
                     <p className="text-center mt-4 mb-0 small">
-                        Don't have an account?<Link to="/register">Create account</Link>
+                        Don't have an account? <Link to="/register">Create account</Link>
                     </p>
                 </div>
             </div>
