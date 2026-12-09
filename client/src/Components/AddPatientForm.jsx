@@ -5,16 +5,16 @@ import api from "../api/axios";
 import { onlyNumbers, onlyAlphabets } from "../Utils/inputFilters";
 
 const schema = Yup.object({
-  givenName: Yup.string().trim().required("Given name is required"),
-  familyName: Yup.string().trim().required("Family name is required"),
-  sex: Yup.string().required("Sex is required"),
+  givenName: Yup.string().trim().required("Given name required"),
+  familyName: Yup.string().trim().required("Family name required"),
+  sex: Yup.string().required("Sex required"),
   birthDate: Yup.date()
-    .typeError("Born date is required")
+    .typeError("Born date required")
     .max(new Date(), "Born date cannot be in the future")
-    .required("Born date is required"),
+    .required("Born date required"),
   mobile: Yup.string()
     .matches(/^[0-9]{10}$/, "Mobile must be 10 digits")
-    .required("Mobile is required"),
+    .required("Mobile required"),
 });
 
 export default function AddPatientForm({ onSuccess, onCancel }) {

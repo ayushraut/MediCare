@@ -7,8 +7,8 @@ import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 
 const schema = Yup.object({
-    email: Yup.string().trim().email("Enter a valid email").required("Email is required"),
-    password: Yup.string().required("Password is required"),
+    email: Yup.string().trim().email("Enter a valid email").required("Email required"),
+    password: Yup.string().required("Password required"),
 });
 
 export default function LoginPage() {

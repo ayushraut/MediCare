@@ -7,9 +7,9 @@ import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 
 const schema = Yup.object({
-    name: Yup.string().trim().required("Name is required"),
-    email: Yup.string().trim().email("Enter a valid email").required("Email is required"),
-    password: Yup.string().min(6, "Minimum 6 characters").required("Password is required"),
+    name: Yup.string().trim().required("Name required"),
+    email: Yup.string().trim().email("Enter a valid email").required("Email required"),
+    password: Yup.string().min(6, "Minimum 6 characters").required("Password required"),
     confirmPassword: Yup.string()
         .oneOf([Yup.ref("password")], "Passwords do not match")
         .required("Confirm your password"),

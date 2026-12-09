@@ -5,10 +5,10 @@ import api from "../api/axios";
 import { useFieldConfig } from "../context/FieldConfigContext";
 
 const schema = Yup.object({
-  medicineName: Yup.string().trim().required("Medicine name is required"),
-  dosage: Yup.string().trim().required("Dosage is required"),
-  frequency: Yup.string().required("Frequency is required"),
-  startDate: Yup.date().typeError("Start date is required").required("Start date is required"),
+  medicineName: Yup.string().trim().required("Medicine name required"),
+  dosage: Yup.string().trim().required("Dosage required"),
+  frequency: Yup.string().required("Frequency required"),
+  startDate: Yup.date().typeError("Start date required").required("Start date required"),
   endDate: Yup.date()
     .nullable()
     .transform((v, o) => (o === "" ? null : v))
