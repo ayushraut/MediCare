@@ -50,7 +50,7 @@ export default function LoginPage() {
 
           {registered && (
             <div className="alert alert-success py-2">
-              Account created. Ata login kara.
+              Account created.
             </div>
           )}
           {error && <div className="alert alert-danger py-2">{error}</div>}
