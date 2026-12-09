@@ -1,8 +1,12 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import Account from "../model/accountModel.js";
 import crypto from "crypto";
+import Account from "../model/accountModel.js";
 import sendEmail from "../Utils/sendEmail.js";
+
+const CODE_TTL_MIN = 10;     // code 10 minutes valid
+const RESEND_WAIT_SEC = 60;  // navin code sathi 60 sec thamba
+const MAX_ATTEMPTS = 5;      // 5 chukicha attempts nantar lock
 
 const signToken = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "1d" });
@@ -45,7 +49,6 @@ export const login = async (req, res) => {
       return res.status(400).json({ message: "Email and password are required" });
     }
 
-    // DB madhe user ahe ka te check
     const account = await Account.findOne({ email: email.toLowerCase() });
     if (!account) {
       return res.status(401).json({ message: "User not found. Please register first." });
@@ -65,11 +68,7 @@ export const login = async (req, res) => {
   }
 };
 
-const CODE_TTL_MIN = 10;
-const RESEND_WAIT_SEC = 60;
-const MAX_ATTEMPTS = 5;
-
-// ---------- FORGOT PASSWORD: code email var pathva ----------
+// ---------- FORGOT PASSWORD: 6-digit code email var pathva ----------
 export const forgotPassword = async (req, res) => {
   try {
     const email = (req.body.email || "").toLowerCase().trim();
@@ -95,18 +94,25 @@ export const forgotPassword = async (req, res) => {
     account.resetAttempts = 0;
     await account.save();
 
-    await sendEmail({
-      to: account.email,
-      subject: "Your MediCare HMS password reset code",
-      html: `
-        <div style="font-family:Arial,sans-serif;max-width:420px;margin:auto;padding:24px;border:1px solid #e8f4fa;border-radius:12px">
-          <h2 style="color:#3b8fb5;margin-top:0">MediCare HMS</h2>
-          <p>Hi ${account.name},</p>
-          <p>Use this code to reset your password:</p>
-          <p style="font-size:32px;font-weight:bold;letter-spacing:8px;background:#e8f4fa;padding:12px;text-align:center;border-radius:8px">${code}</p>
-          <p>This code expires in ${CODE_TTL_MIN} minutes. If you did not request this, ignore this email.</p>
-        </div>`,
-    });
+    try {
+      await sendEmail({
+        to: account.email,
+        subject: "Your MediCare HMS password reset code",
+        html: `
+          <div style="font-family:Arial,sans-serif;max-width:420px;margin:auto;padding:24px;border:1px solid #e8f4fa;border-radius:12px">
+            <h2 style="color:#3b8fb5;margin-top:0">MediCare HMS</h2>
+            <p>Hi ${account.name},</p>
+            <p>Use this code to reset your password:</p>
+            <p style="font-size:32px;font-weight:bold;letter-spacing:8px;background:#e8f4fa;padding:12px;text-align:center;border-radius:8px">${code}</p>
+            <p>This code expires in ${CODE_TTL_MIN} minutes. If you did not request this, ignore this email.</p>
+          </div>`,
+      });
+    } catch (mailError) {
+      // email gela nahi tar cooldown reset kara
+      account.resetCodeSentAt = undefined;
+      await account.save();
+      throw mailError;
+    }
 
     res.status(200).json({ message: genericMsg });
   } catch (error) {
