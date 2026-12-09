@@ -1,6 +1,8 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import Account from "../model/accountModel.js";
+import crypto from "crypto";
+import sendEmail from "../Utils/sendEmail.js";
 
 const signToken = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "1d" });
@@ -58,6 +60,98 @@ export const login = async (req, res) => {
       token: signToken(account._id),
       user: { id: account._id, name: account.name, email: account.email },
     });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const CODE_TTL_MIN = 10;
+const RESEND_WAIT_SEC = 60;
+const MAX_ATTEMPTS = 5;
+
+// ---------- FORGOT PASSWORD: code email var pathva ----------
+export const forgotPassword = async (req, res) => {
+  try {
+    const email = (req.body.email || "").toLowerCase().trim();
+    if (!email) return res.status(400).json({ message: "Email is required" });
+
+    const genericMsg = "If this email is registered, a 6-digit code has been sent.";
+
+    const account = await Account.findOne({ email });
+    if (!account) return res.status(200).json({ message: genericMsg });
+
+    // 60 sec cooldown
+    if (
+      account.resetCodeSentAt &&
+      Date.now() - account.resetCodeSentAt.getTime() < RESEND_WAIT_SEC * 1000
+    ) {
+      return res.status(429).json({ message: "Please wait a minute before requesting a new code" });
+    }
+
+    const code = String(crypto.randomInt(100000, 1000000)); // 6 digits
+    account.resetCodeHash = await bcrypt.hash(code, 10);
+    account.resetCodeExpires = new Date(Date.now() + CODE_TTL_MIN * 60 * 1000);
+    account.resetCodeSentAt = new Date();
+    account.resetAttempts = 0;
+    await account.save();
+
+    await sendEmail({
+      to: account.email,
+      subject: "Your MediCare HMS password reset code",
+      html: `
+        <div style="font-family:Arial,sans-serif;max-width:420px;margin:auto;padding:24px;border:1px solid #e8f4fa;border-radius:12px">
+          <h2 style="color:#3b8fb5;margin-top:0">MediCare HMS</h2>
+          <p>Hi ${account.name},</p>
+          <p>Use this code to reset your password:</p>
+          <p style="font-size:32px;font-weight:bold;letter-spacing:8px;background:#e8f4fa;padding:12px;text-align:center;border-radius:8px">${code}</p>
+          <p>This code expires in ${CODE_TTL_MIN} minutes. If you did not request this, ignore this email.</p>
+        </div>`,
+    });
+
+    res.status(200).json({ message: genericMsg });
+  } catch (error) {
+    console.log("forgotPassword error:", error.message);
+    res.status(500).json({ message: "Could not send email. Try again later." });
+  }
+};
+
+// ---------- RESET PASSWORD: code + new password ----------
+export const resetPassword = async (req, res) => {
+  try {
+    const { email, code, newPassword } = req.body;
+
+    if (!email || !code || !newPassword) {
+      return res.status(400).json({ message: "All fields are required" });
+    }
+    if (newPassword.length < 6) {
+      return res.status(400).json({ message: "Password must be at least 6 characters" });
+    }
+
+    const account = await Account.findOne({ email: email.toLowerCase().trim() });
+    const invalid = { message: "Invalid or expired code" };
+
+    if (!account || !account.resetCodeHash || account.resetCodeExpires < new Date()) {
+      return res.status(400).json(invalid);
+    }
+    if (account.resetAttempts >= MAX_ATTEMPTS) {
+      return res.status(429).json({ message: "Too many wrong attempts. Request a new code." });
+    }
+
+    const match = await bcrypt.compare(String(code), account.resetCodeHash);
+    if (!match) {
+      account.resetAttempts += 1;
+      await account.save();
+      return res.status(400).json(invalid);
+    }
+
+    account.password = await bcrypt.hash(newPassword, 10);
+    account.resetCodeHash = undefined;
+    account.resetCodeExpires = undefined;
+    account.resetCodeSentAt = undefined;
+    account.resetAttempts = 0;
+    await account.save();
+
+    res.status(200).json({ message: "Password updated successfully" });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
