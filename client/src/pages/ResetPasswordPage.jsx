@@ -66,7 +66,7 @@ export default function ResetPasswordPage() {
               <i className="bi bi-shield-lock"></i>
             </div>
             <h3 className="mb-1">Reset password</h3>
-            <p className="text-muted mb-0">Code taka ani navin password set kara</p>
+          <p className="text-muted mb-0">Enter the code and set your new password.</p>
           </div>
 
           {info && !error && <div className="alert alert-info py-2">{info}</div>}

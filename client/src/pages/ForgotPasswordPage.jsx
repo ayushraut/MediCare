@@ -34,7 +34,7 @@ export default function ForgotPasswordPage() {
               <i className="bi bi-key"></i>
             </div>
             <h3 className="mb-1">Forgot password?</h3>
-            <p className="text-muted mb-0">Email taka, aamhi 6-digit code pathavu</p>
+            <p className="text-muted mb-0">Enter your email, and we will send you a 6-digit code.</p>
           </div>
 
           {error && <div className="alert alert-danger py-2">{error}</div>}
@@ -42,7 +42,7 @@ export default function ForgotPasswordPage() {
           <Formik initialValues={{ email: "" }} validationSchema={schema} onSubmit={handleSubmit}>
             {({ isSubmitting }) => (
               <Form noValidate>
-                <FormField label="Email" name="email" type="email" placeholder="you@example.com" />
+                <FormField label="Email Address" name="email" type="email" placeholder="Enter your email address" />
 
                 <button type="submit" className="btn btn-brand w-100 mt-2" disabled={isSubmitting}>
                   {isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}

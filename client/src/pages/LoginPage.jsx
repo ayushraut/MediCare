@@ -56,7 +56,7 @@ export default function LoginPage() {
                     )}
                     {passwordReset && (
                         <div className="alert alert-success py-2">
-                            Password updated. Navin password ne login kara.
+                            Password updated successfully. Please log in with your new password.
                         </div>
                     )}
                     {error && <div className="alert alert-danger py-2">{error}</div>}
