@@ -1,0 +1,62 @@
+import { useState } from "react";
+import { Formik, Form } from "formik";
+import * as Yup from "yup";
+import { Link, useNavigate } from "react-router-dom";
+import FormField from "../Components/FormField";
+import api from "../api/axios";
+
+const schema = Yup.object({
+  email: Yup.string().trim().email("Enter a valid email").required("Email is required"),
+});
+
+export default function ForgotPasswordPage() {
+  const navigate = useNavigate();
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (values, { setSubmitting }) => {
+    try {
+      setError("");
+      await api.post("/auth/forgot-password", values);
+      navigate("/reset-password", { state: { email: values.email.trim() } });
+    } catch (err) {
+      setError(err.response?.data?.message || "Server error, try again");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="auth-wrapper">
+      <div className="card auth-card fade-in">
+        <div className="card-body p-4 p-md-5">
+          <div className="text-center mb-4">
+            <div className="icon-circle mx-auto mb-3">
+              <i className="bi bi-key"></i>
+            </div>
+            <h3 className="mb-1">Forgot password?</h3>
+            <p className="text-muted mb-0">Email taka, aamhi 6-digit code pathavu</p>
+          </div>
+
+          {error && <div className="alert alert-danger py-2">{error}</div>}
+
+          <Formik initialValues={{ email: "" }} validationSchema={schema} onSubmit={handleSubmit}>
+            {({ isSubmitting }) => (
+              <Form noValidate>
+                <FormField label="Email" name="email" type="email" placeholder="you@example.com" />
+
+                <button type="submit" className="btn btn-brand w-100 mt-2" disabled={isSubmitting}>
+                  {isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
+                  Send Code
+                </button>
+              </Form>
+            )}
+          </Formik>
+
+          <p className="text-center mt-4 mb-0 small">
+            <Link to="/login">Back to Login</Link>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

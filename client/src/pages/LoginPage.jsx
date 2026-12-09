@@ -20,6 +20,7 @@ export default function LoginPage() {
 
     const from = location.state?.from?.pathname || "/";
     const registered = location.state?.registered;
+    const passwordReset = location.state?.passwordReset;
 
     if (user) return <Navigate to="/" replace />;
 
@@ -53,6 +54,11 @@ export default function LoginPage() {
                             Your account has been created successfully!
                         </div>
                     )}
+                    {passwordReset && (
+                        <div className="alert alert-success py-2">
+                            Password updated. Navin password ne login kara.
+                        </div>
+                    )}
                     {error && <div className="alert alert-danger py-2">{error}</div>}
 
                     <Formik
@@ -79,6 +85,9 @@ export default function LoginPage() {
                                     >
                                         <i className={`bi ${show ? "bi-eye-slash" : "bi-eye"}`}></i>
                                     </button>
+                                </div>
+                                <div className="text-end mb-2">
+                                    <Link to="/forgot-password" className="small">Forgot password?</Link>
                                 </div>
 
                                 <button type="submit" className="btn btn-brand w-100 mt-2" disabled={isSubmitting}>

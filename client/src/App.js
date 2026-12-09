@@ -9,6 +9,8 @@ import AddPatientPage from "./pages/AddPatientPage";
 import PatientDetailPage from "./pages/PatientDetailPage";
 import CustomizePage from "./pages/CustomizePage";
 import CustomizeFormPage from "./pages/CustomizeFormPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 
 function NotFound() {
   return (
@@ -25,6 +27,8 @@ export default function App() {
       {/* Public */}
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
 
       {/* Login shivay open hot nahit */}
       <Route element={<ProtectedRoute />}>
