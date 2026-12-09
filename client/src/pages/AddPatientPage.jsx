@@ -1,0 +1,29 @@
+import { useNavigate, Link } from "react-router-dom";
+import AddPatientForm from "../Components/AddPatientForm";
+import BackButton from "../Components/BackButton";
+
+export default function AddPatientPage() {
+    const navigate = useNavigate();
+
+    return (
+        <div className="row justify-content-center">
+            <div className="col-lg-8">
+                <div className="mb-3">
+                    <BackButton to="/patients">Back to Search</BackButton>
+                </div>
+
+                <div className="card">
+                    <div className="card-body p-4">
+                        <h3 className="mb-4">
+                           Add Patient
+                        </h3>
+                        <AddPatientForm
+                            onSuccess={(patient) => navigate(`/patients/${patient._id}`)}
+                            onCancel={() => navigate(-1)}
+                        />
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}

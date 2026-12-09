@@ -1,0 +1,43 @@
+import { Routes, Route, Link } from "react-router-dom";
+import Layout from "./Components/Layout";
+import ProtectedRoute from "./Components/ProtectedRoute";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import HomePage from "./pages/HomePage";
+import PatientSearchPage from "./pages/PatientSearchPage";
+import AddPatientPage from "./pages/AddPatientPage";
+import PatientDetailPage from "./pages/PatientDetailPage";
+import CustomizePage from "./pages/CustomizePage";
+import CustomizeFormPage from "./pages/CustomizeFormPage";
+
+function NotFound() {
+  return (
+    <div className="text-center py-5">
+      <h2>404 - Page not found</h2>
+      <Link to="/" className="btn btn-brand mt-3">Go Home</Link>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      {/* Public */}
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+
+      {/* Login shivay open hot nahit */}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<Layout />}>
+          <Route index element={<HomePage />} />
+          <Route path="patients" element={<PatientSearchPage />} />
+          <Route path="patients/add" element={<AddPatientPage />} />
+          <Route path="patients/:id" element={<PatientDetailPage />} />
+          <Route path="customize" element={<CustomizePage />} />
+          <Route path="customize/:formKey" element={<CustomizeFormPage />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Route>
+    </Routes>
+  );
+}
