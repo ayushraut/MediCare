@@ -1,4 +1,4 @@
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import AddPatientForm from "../Components/AddPatientForm";
 import BackButton from "../Components/BackButton";
 
