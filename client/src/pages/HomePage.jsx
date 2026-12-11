@@ -6,6 +6,7 @@ const actions = [
   { title: "Add Patient", text: "Register a new patient", icon: "bi-person-plus", to: "/patients/add" },
   { title: "Doctors", text: "Manage doctors", icon: "bi-heart-pulse", to: "/doctors" },
   { title: "Wards & Beds", text: "Manage wards and patient beds", icon: "bi-hospital", to: "/wards" },
+  { title: "Pharmacy", text: "Create and print patient medicine bills", icon: "bi-capsule", to: "/pharmacy" },
   { title: "Customize", text: "Show or hide form fields", icon: "bi-sliders", to: "/customize" },
 ];
 export default function HomePage() {
@@ -24,7 +25,7 @@ export default function HomePage() {
       <h5 className="mb-3">Quick Actions</h5>
       <div className="row g-3 mb-4">
         {actions.map((a) => (
-          <div className="col-12 col-sm-6 col-lg-3" key={a.to}>
+          <div className="col-12 col-sm-6 col-lg-4" key={a.to}>
             <Link to={a.to} className="action-box">
               <div className="action-icon">
                 <i className={`bi ${a.icon}`}></i>

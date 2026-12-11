@@ -73,6 +73,10 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/t
 
 Open **Wards & Beds** while signed in to create wards with a type, floor/location, and bed count. The ward page shows each bed's availability and links occupied beds to the patient's profile. Empty wards can be deleted; discharge all patients first to enable deletion. On a patient profile, open **Ward & Bed** to admit the patient to an available bed or discharge them and release the bed. A patient and a bed can each have only one active admission at a time.
 
+## Pharmacy billing
+
+Open **Pharmacy** from the Home page, search for a patient, and select prescribed medications to bill. Enter each quantity and INR unit price, generate the invoice, then use **Print / Save as PDF** to print it or save it from the browser's print dialog. A prescription medication can only be billed once; generated invoices keep their item and patient details as a snapshot.
+
 ## Doctor assignment and appointments
 
 Direct doctor assignment on a patient profile is reserved for emergency cases. For non-emergency care, use the **Appointments** tab to select a doctor, review the monthly availability calendar, and book an open slot. The default schedule is Monday–Friday, 9 AM–5 PM, in hospital local time with 15-minute slots. Set `HOSPITAL_TIME_ZONE` on the server to override the default `Asia/Kolkata` time zone.

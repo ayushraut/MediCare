@@ -17,6 +17,7 @@ import DoctorListPage from "./pages/DoctorListPage";
 import AddDoctorPage from "./pages/AddDoctorPage";
 import EditDoctorPage from "./pages/EditDoctorPage";
 import WardPage from "./pages/WardPage";
+import PharmacyPage from "./pages/PharmacyPage";
 
 function NotFound() {
   return (
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="patients/add" element={<AddPatientPage />} />
           <Route path="patients/:id" element={<PatientDetailPage />} />
           <Route path="wards" element={<WardPage />} />
+          <Route path="pharmacy" element={<PharmacyPage />} />
 
           {/* NEW: doctor routes */}
           <Route path="doctors" element={<DoctorListPage />} />

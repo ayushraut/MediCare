@@ -474,3 +474,26 @@ input[type="date"].date-empty:focus::-webkit-datetime-edit {
 .appointment-calendar > button small {
     font-size: 0.625rem;
 }
+
+@media print {
+    body * {
+        visibility: hidden !important;
+    }
+
+    .pharmacy-print-area,
+    .pharmacy-print-area * {
+        visibility: visible !important;
+    }
+
+    .pharmacy-print-area {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        border: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .pharmacy-no-print {
+        display: none !important;
+    }
+}
