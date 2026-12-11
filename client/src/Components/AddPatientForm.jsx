@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
 import FormField from "./FormField";
 import api from "../api/axios";
 import { onlyNumbers, onlyAlphabets } from "../Utils/inputFilters";
+import AppModal from "./AppModal";
 
 const schema = Yup.object({
   givenName: Yup.string().trim().required("Given name required"),
@@ -18,48 +20,60 @@ const schema = Yup.object({
 });
 
 export default function AddPatientForm({ onSuccess, onCancel }) {
+  const [dialog, setDialog] = useState(null);
+
   const handleSubmit = async (values, { resetForm, setSubmitting }) => {
     try {
       const res = await api.post("/patient", values);
       resetForm();
       onSuccess(res.data);
     } catch (error) {
-      alert(error.response?.data?.message || "Something went wrong");
+      setDialog(error.response?.data?.message || "Something went wrong");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <Formik
-      initialValues={{ givenName: "", familyName: "", sex: "", birthDate: "", mobile: "" }}
-      validationSchema={schema}
-      onSubmit={handleSubmit}
-    >
-      {({ isSubmitting }) => (
-        <Form noValidate>
-          <div className="row g-3">
-            <FormField className="col-12 col-md-6" label="Given Name *" name="givenName" type="text"
-              filter={onlyAlphabets} />
-            <FormField className="col-12 col-md-6" label="Family Name *" name="familyName" type="text"
-              filter={onlyAlphabets} />
-            <FormField className="col-12 col-md-6" label="Sex *" name="sex" options={["Male", "Female", "Other"]} />
-            <FormField className="col-12 col-md-6" label="Born Date *" name="birthDate" type="date" />
-            <FormField className="col-12 col-md-6" label="Mobile *" name="mobile" type="text"
-              filter={onlyNumbers} inputMode="numeric" maxLength={10} />
-          </div>
+    <>
+      <Formik
+        initialValues={{ givenName: "", familyName: "", sex: "", birthDate: "", mobile: "" }}
+        validationSchema={schema}
+        onSubmit={handleSubmit}
+      >
+        {({ isSubmitting }) => (
+          <Form noValidate>
+            <div className="row g-3">
+              <FormField className="col-12 col-md-6" label="Given Name *" name="givenName" type="text"
+                filter={onlyAlphabets} />
+              <FormField className="col-12 col-md-6" label="Family Name *" name="familyName" type="text"
+                filter={onlyAlphabets} />
+              <FormField className="col-12 col-md-6" label="Sex *" name="sex" options={["Male", "Female", "Other"]} />
+              <FormField className="col-12 col-md-6" label="Born Date *" name="birthDate" type="date" />
+              <FormField className="col-12 col-md-6" label="Mobile *" name="mobile" type="text"
+                filter={onlyNumbers} inputMode="numeric" maxLength={10} />
+            </div>
 
-          <div className="d-flex flex-column flex-sm-row gap-2 mt-3">
-            <button type="submit" className="btn btn-brand" disabled={isSubmitting}>
-              {isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
-              Save Patient
-            </button>
-            <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>
-              Cancel
-            </button>
-          </div>
-        </Form>
+            <div className="d-flex flex-column flex-sm-row gap-2 mt-3">
+              <button type="submit" className="btn btn-brand" disabled={isSubmitting}>
+                {isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
+                Save Patient
+              </button>
+              <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>
+                Cancel
+              </button>
+            </div>
+          </Form>
+        )}
+      </Formik>
+      {dialog && (
+        <AppModal
+          variant="alert"
+          title="Unable to save patient"
+          message={dialog}
+          onClose={() => setDialog(null)}
+        />
       )}
-    </Formik>
+    </>
   );
 }

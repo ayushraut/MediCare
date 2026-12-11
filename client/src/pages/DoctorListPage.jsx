@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { getDoctors, deleteDoctor } from "../api/doctorApi";
 import DoctorSearchForm from "../Components/DoctorSearchForm";
 import BackButton from "../Components/BackButton";
+import AppModal from "../Components/AppModal";
 
 export default function DoctorListPage() {
   const [doctors, setDoctors] = useState([]);
@@ -10,6 +11,9 @@ export default function DoctorListPage() {
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [doctorToDelete, setDoctorToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   const handleSearch = async (values) => {
     try {
@@ -26,13 +30,17 @@ export default function DoctorListPage() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Delete this doctor?")) return; // swap with your ConfirmModal if you like
+  const handleDelete = async () => {
     try {
-      await deleteDoctor(id);
-      setDoctors((prev) => prev.filter((d) => d._id !== id));
+      setDeleting(true);
+      await deleteDoctor(doctorToDelete._id);
+      setDoctors((prev) => prev.filter((doctor) => doctor._id !== doctorToDelete._id));
+      setDoctorToDelete(null);
     } catch {
-      setError("Could not delete doctor");
+      setDoctorToDelete(null);
+      setDeleteError("Could not delete doctor");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -106,7 +114,7 @@ export default function DoctorListPage() {
                         </Link>
                         <button
                           className="btn btn-sm btn-outline-danger flex-fill"
-                          onClick={() => handleDelete(doctor._id)}
+                          onClick={() => setDoctorToDelete(doctor)}
                           aria-label={`Delete Dr. ${doctor.drName} ${doctor.drSurname}`}
                         >
                           <i className="bi bi-trash me-1"></i>Delete
@@ -144,7 +152,7 @@ export default function DoctorListPage() {
                           </Link>
                           <button
                             className="btn btn-sm btn-outline-danger"
-                            onClick={() => handleDelete(doctor._id)}
+                            onClick={() => setDoctorToDelete(doctor)}
                             aria-label={`Delete Dr. ${doctor.drName} ${doctor.drSurname}`}
                           >
                             <i className="bi bi-trash"></i>
@@ -158,6 +166,25 @@ export default function DoctorListPage() {
             </>
           )}
         </div>
+      )}
+      {doctorToDelete && (
+        <AppModal
+          title="Delete Doctor"
+          message={`Dr. ${doctorToDelete.drName} ${doctorToDelete.drSurname}`}
+          details="This doctor will be permanently deleted. This action cannot be undone."
+          confirmText="Delete Doctor"
+          loading={deleting}
+          onConfirm={handleDelete}
+          onCancel={() => setDoctorToDelete(null)}
+        />
+      )}
+      {deleteError && (
+        <AppModal
+          variant="alert"
+          title="Unable to delete doctor"
+          message={deleteError}
+          onClose={() => setDeleteError("")}
+        />
       )}
     </>
   );

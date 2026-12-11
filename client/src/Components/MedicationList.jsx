@@ -1,7 +1,7 @@
 import { useState } from "react";
 import api from "../api/axios";
 import Pagination from "../Components/Pagination.jsx";
-import ConfirmModal from "../Components/ConfirmModal.jsx";
+import AppModal from "./AppModal";
 
 const LIMIT = 10;
 
@@ -9,6 +9,7 @@ export default function MedicationList({ medications, onDeleted }) {
   const [page, setPage] = useState(1);
   const [toDelete, setToDelete] = useState(null); // delete karaychi medication
   const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   const total = medications.length;
   const totalPages = Math.max(1, Math.ceil(total / LIMIT));
@@ -24,7 +25,8 @@ export default function MedicationList({ medications, onDeleted }) {
       setToDelete(null);
       onDeleted();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to delete medication");
+      setToDelete(null);
+      setDeleteError(err.response?.data?.message || "Failed to delete medication");
     } finally {
       setDeleting(false);
     }
@@ -120,7 +122,7 @@ export default function MedicationList({ medications, onDeleted }) {
       />
 
       {toDelete && (
-        <ConfirmModal
+        <AppModal
           title="Delete Medication"
           message={`${toDelete.medicineName} (${toDelete.dosage})`}
           details="This medication will be permanently deleted from the database. This action cannot be undone."
@@ -128,6 +130,14 @@ export default function MedicationList({ medications, onDeleted }) {
           loading={deleting}
           onConfirm={handleDelete}
           onCancel={() => setToDelete(null)}
+        />
+      )}
+      {deleteError && (
+        <AppModal
+          variant="alert"
+          title="Unable to delete medication"
+          message={deleteError}
+          onClose={() => setDeleteError("")}
         />
       )}
     </>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { createWard, deleteWard, getWards } from "../api/wardApi";
+import AppModal from "../Components/AppModal";
 
 const initialForm = { name: "", wardType: "General", floor: "", bedCount: "10" };
 const wardTypes = ["General", "ICU", "Maternity", "Pediatric", "Emergency", "Other"];
@@ -11,6 +12,8 @@ export default function WardPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deletingWard, setDeletingWard] = useState("");
+  const [wardToDelete, setWardToDelete] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
   const [error, setError] = useState("");
 
   const loadWards = async () => {
@@ -46,15 +49,15 @@ export default function WardPage() {
   };
 
   const handleDeleteWard = async (ward) => {
-    if (!window.confirm(`Delete the empty ward "${ward.name}"?`)) return;
-
     try {
       setDeletingWard(ward._id);
       setError("");
       await deleteWard(ward._id);
+      setWardToDelete(null);
       await loadWards();
     } catch (requestError) {
-      setError(requestError.response?.data?.message || "Failed to delete ward");
+      setWardToDelete(null);
+      setDeleteError(requestError.response?.data?.message || "Failed to delete ward");
     } finally {
       setDeletingWard("");
     }
@@ -154,7 +157,7 @@ export default function WardPage() {
                         <button
                           type="button"
                           className="btn btn-sm btn-outline-danger"
-                          onClick={() => handleDeleteWard(ward)}
+                          onClick={() => setWardToDelete(ward)}
                           disabled={occupied > 0 || deletingWard === ward._id}
                           title={occupied > 0 ? "Discharge all patients before deleting this ward" : "Delete empty ward"}
                         >
@@ -190,6 +193,25 @@ export default function WardPage() {
             );
           })}
         </div>
+      )}
+      {wardToDelete && (
+        <AppModal
+          title="Delete Ward"
+          message={wardToDelete.name}
+          details="This ward and its beds will be permanently deleted. Only empty wards can be deleted."
+          confirmText="Delete Ward"
+          loading={deletingWard === wardToDelete._id}
+          onConfirm={() => handleDeleteWard(wardToDelete)}
+          onCancel={() => setWardToDelete(null)}
+        />
+      )}
+      {deleteError && (
+        <AppModal
+          variant="alert"
+          title="Unable to delete ward"
+          message={deleteError}
+          onClose={() => setDeleteError("")}
+        />
       )}
     </>
   );

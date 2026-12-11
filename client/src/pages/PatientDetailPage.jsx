@@ -4,8 +4,8 @@ import api from "../api/axios";
 import PatientHeader from "../Components/PatientHeader";
 import MedicationForm from "../Components/MedicationForm";
 import MedicationList from "../Components/MedicationList";
-import DeletePatientModal from "../Components/DeletePatientModal";
 import BackButton from "../Components/BackButton";
+import AppModal from "../Components/AppModal";
 import { getDoctors } from "../api/doctorApi";
 import { addDoctorToPatient, removeDoctorFromPatient } from "../api/patientApi";
 import WardAdmissionPanel from "../Components/WardAdmissionPanel";
@@ -26,6 +26,7 @@ export default function PatientDetailPage() {
 
   const [showDelete, setShowDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   const fetchMedications = async () => {
     const res = await api.get(`/patient/${id}/medications`);
@@ -89,7 +90,7 @@ export default function PatientDetailPage() {
       await api.delete(`/patient/${id}`);
       navigate("/patients", { replace: true });
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to remove patient");
+      setDeleteError(err.response?.data?.message || "Failed to remove patient");
       setDeleting(false);
       setShowDelete(false);
     }
@@ -229,11 +230,22 @@ export default function PatientDetailPage() {
       </div>
 
       {showDelete && (
-        <DeletePatientModal
-          patient={patient}
+        <AppModal
+          title="Remove Patient"
+          message={`${patient.givenName} ${patient.familyName} (${patient.barcode})`}
+          details="This patient and all their medications will be permanently removed. This action cannot be undone."
+          confirmText="Yes, Remove"
           loading={deleting}
           onConfirm={handleDeletePatient}
           onCancel={() => setShowDelete(false)}
+        />
+      )}
+      {deleteError && (
+        <AppModal
+          variant="alert"
+          title="Unable to remove patient"
+          message={deleteError}
+          onClose={() => setDeleteError("")}
         />
       )}
     </>

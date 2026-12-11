@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FORM_FIELDS } from "../config/fieldConfig";
 import { useFieldConfig } from "../context/FieldConfigContext";
+import AppModal from "../Components/AppModal";
 
 export default function CustomizePage() {
   const { isVisible, resetAll } = useFieldConfig();
+  const [showResetConfirmation, setShowResetConfirmation] = useState(false);
 
   return (
     <>
@@ -16,9 +19,7 @@ export default function CustomizePage() {
         </div>
         <button
           className="btn btn-outline-secondary"
-          onClick={() => {
-            if (window.confirm("Sagle fields default var reset karayche?")) resetAll();
-          }}
+          onClick={() => setShowResetConfirmation(true)}
         >
           <i className="bi bi-arrow-counterclockwise me-1"></i>Reset All
         </button>
@@ -67,6 +68,19 @@ export default function CustomizePage() {
           );
         })}
       </div>
+      {showResetConfirmation && (
+        <AppModal
+          title="Reset form fields?"
+          message="All customized fields will return to their defaults."
+          tone="warning"
+          confirmText="Reset Fields"
+          onConfirm={() => {
+            resetAll();
+            setShowResetConfirmation(false);
+          }}
+          onCancel={() => setShowResetConfirmation(false)}
+        />
+      )}
     </>
   );
 }

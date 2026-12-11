@@ -72,3 +72,7 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/t
 ## Ward and bed workflow
 
 Open **Wards & Beds** while signed in to create wards with a type, floor/location, and bed count. The ward page shows each bed's availability and links occupied beds to the patient's profile. Empty wards can be deleted; discharge all patients first to enable deletion. On a patient profile, open **Ward & Bed** to admit the patient to an available bed or discharge them and release the bed. A patient and a bed can each have only one active admission at a time.
+
+## Application dialogs
+
+Use `src/Components/AppModal.jsx` for confirmation and alert dialogs instead of native browser dialogs. Confirmation dialogs use `variant="confirm"` with `onConfirm` and `onCancel`; message dialogs use `variant="alert"` with `onClose`.
