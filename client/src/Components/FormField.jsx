@@ -13,7 +13,7 @@ export default function FormField({ label, options, as, filter, className = "mb-
   let input;
   if (options) {
     input = (
-      <select {...field} {...props} className={`form-select ${invalid ? "is-invalid" : ""}`}>
+      <select {...field} {...props} id={props.id || field.name} className={`form-select ${invalid ? "is-invalid" : ""}`}>
         <option value=""></option>
         {options.map((o) => (
           <option key={o} value={o}>{o}</option>
@@ -21,12 +21,13 @@ export default function FormField({ label, options, as, filter, className = "mb-
       </select>
     );
   } else if (as === "textarea") {
-    input = <textarea {...field} {...props} className={`form-control ${invalid ? "is-invalid" : ""}`} />;
+    input = <textarea {...field} {...props} id={props.id || field.name} className={`form-control ${invalid ? "is-invalid" : ""}`} />;
   } else {
     input = (
       <input
         {...field}
         {...props}
+        id={props.id || field.name}
         onChange={handleChange}
         className={`form-control ${props.type === "date" && !field.value ? "date-empty" : ""} ${invalid ? "is-invalid" : ""}`}
       />
@@ -35,7 +36,7 @@ export default function FormField({ label, options, as, filter, className = "mb-
 
   return (
     <div className={className}>
-      <label className="form-label fw-semibold small">{label}</label>
+      <label htmlFor={props.id || field.name} className="form-label fw-semibold small">{label}</label>
       {input}
       {invalid && <div className="invalid-feedback">{meta.error}</div>}
     </div>

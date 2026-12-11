@@ -13,7 +13,7 @@ export default function AddPatientPage() {
                 </div>
 
                 <div className="card">
-                    <div className="card-body p-4">
+                    <div className="card-body p-3 p-md-4">
                         <h3 className="mb-4">
                            Add Patient
                         </h3>

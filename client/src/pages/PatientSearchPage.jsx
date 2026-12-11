@@ -58,7 +58,7 @@ export default function PatientSearchPage() {
 
   return (
     <>
-      <div className="d-flex justify-content-between align-items-center mb-3">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <h3 className="mb-0">Search Patient</h3>
         <Link to="/patients/add" className="btn btn-outline-brand">
           <i className="bi bi-person-plus me-1"></i>Add Patient
@@ -66,7 +66,7 @@ export default function PatientSearchPage() {
       </div>
 
       <div className="card mb-4">
-        <div className="card-body">
+        <div className="card-body p-3 p-md-4">
           <PatientSearchForm onSearch={handleSearch} onClear={handleClear} />
         </div>
       </div>

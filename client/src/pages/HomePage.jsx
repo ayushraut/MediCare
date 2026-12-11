@@ -23,7 +23,7 @@ export default function HomePage() {
       <h5 className="mb-3">Quick Actions</h5>
       <div className="row g-3 mb-4">
         {actions.map((a) => (
-          <div className="col-12 col-sm-4" key={a.to}>
+          <div className="col-12 col-sm-6 col-lg-3" key={a.to}>
             <Link to={a.to} className="action-box">
               <div className="action-icon">
                 <i className={`bi ${a.icon}`}></i>

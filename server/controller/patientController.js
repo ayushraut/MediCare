@@ -62,6 +62,7 @@ export const searchPatients = async (req, res) => {
 
         const [patients, total] = await Promise.all([
             Patient.find(filter)
+                .populate("doctors", "drName drSurname")
                 .sort({ createdAt: -1 })
                 .skip((page - 1) * limit)
                 .limit(limit),

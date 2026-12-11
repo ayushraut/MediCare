@@ -54,11 +54,11 @@ test("filters doctors using all entered doctor fields", async () => {
   fireEvent.click(screen.getByRole("button", { name: /search/i }));
 
   await waitFor(() => {
-    expect(screen.getAllByRole("link", { name: /Edit Dr\./ })).toHaveLength(1);
+    expect(screen.getAllByRole("link", { name: /Edit Dr\./ })).toHaveLength(2);
   });
   expect(document.querySelector('[name="drName"]')).toHaveValue("anit");
   expect(document.querySelector('[name="drMobile"]')).toHaveValue("9876");
-  expect(screen.getByText("9876543210")).toBeInTheDocument();
+  expect(screen.getAllByText("9876543210")).toHaveLength(2);
   expect(screen.queryByText("9999999999")).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByRole("button", { name: /clear/i }));

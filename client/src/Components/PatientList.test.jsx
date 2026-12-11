@@ -20,12 +20,14 @@ test("opens the patient details directly on the doctor assignment tab", () => {
           sex: "Other",
           birthDate: "2000-01-01",
           mobile: "9876543210",
+          doctors: [{ _id: "doctor-1", drName: "Anita", drSurname: "Shah" }],
         },
       ]}
     />
   );
 
-  fireEvent.click(screen.getByRole("button", { name: /assign doctor/i }));
+  expect(screen.getAllByText("Dr. Anita Shah")).toHaveLength(2);
+  fireEvent.click(screen.getAllByRole("button", { name: /assign doctor/i })[0]);
 
   expect(mockNavigate).toHaveBeenCalledWith("/patients/patient-1", {
     state: { tab: "doctors" },

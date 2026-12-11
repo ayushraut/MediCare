@@ -30,7 +30,7 @@ export default function AddDoctorPage() {
         </div>
 
         <div className="card">
-          <div className="card-body p-4">
+          <div className="card-body p-3 p-md-4">
             <h3 className="mb-4">Add Doctor</h3>
             {error && <div className="alert alert-danger">{error}</div>}
             <DoctorForm onSubmit={handleSubmit} loading={loading} submitText="Add Doctor" />

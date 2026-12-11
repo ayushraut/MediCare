@@ -103,19 +103,20 @@ export default function PatientDetailPage() {
     );
   }
 
+  const assignedDoctors = (patient.doctors || []).filter(Boolean);
   const tabs = [
     { key: "overview", label: "Overview", icon: "bi-person-vcard" },
-    { key: "doctors", label: `Doctors (${patient.doctors?.length || 0})`, icon: "bi-person-plus" },
+    { key: "doctors", label: `Doctors (${assignedDoctors.length})`, icon: "bi-person-plus" },
     { key: "medications", label: `Medications (${medications.length})`, icon: "bi-capsule" },
     { key: "add", label: "Add Medication", icon: "bi-plus-circle" },
   ];
 
   return (
     <>
-      <div className="d-flex justify-content-between align-items-center mb-3">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <BackButton to="/patients">Back to Search</BackButton>
 
-        <div className="d-flex gap-2">
+        <div className="d-flex flex-wrap gap-2">
           <button className="btn btn-outline-brand btn-sm" onClick={() => setTab("doctors")}>
             <i className="bi bi-person-plus me-1"></i>Assign Doctor
           </button>
@@ -160,9 +161,9 @@ export default function PatientDetailPage() {
             <section aria-label="Assigned doctors">
               <h5 className="mb-3">Assigned Doctors</h5>
               {doctorError && <div className="alert alert-danger">{doctorError}</div>}
-              <form className="d-flex flex-column flex-sm-row gap-2 mb-4" onSubmit={handleAddDoctor}>
+              <form className="doctor-assignment-form d-flex flex-column flex-sm-row gap-2 mb-4" onSubmit={handleAddDoctor}>
                 <select
-                  className="form-select"
+                  className="form-select doctor-assignment-select"
                   aria-label="Select a doctor"
                   value={selectedDoctor}
                   onChange={(event) => setSelectedDoctor(event.target.value)}
@@ -170,25 +171,24 @@ export default function PatientDetailPage() {
                 >
                   <option value="">Select a doctor</option>
                   {doctors
-                    .filter((doctor) => !patient.doctors?.some((assigned) => assigned._id === doctor._id))
+                    .filter((doctor) => !assignedDoctors.some((assigned) => assigned._id === doctor._id))
                     .map((doctor) => (
                       <option key={doctor._id} value={doctor._id}>
                         Dr. {doctor.drName} {doctor.drSurname}
                       </option>
                     ))}
                 </select>
-                <button className="btn btn-brand flex-shrink-0" type="submit" disabled={!selectedDoctor || savingDoctor}>
+                <button className="btn btn-brand doctor-assignment-submit" type="submit" disabled={!selectedDoctor || savingDoctor}>
                   {savingDoctor ? "Saving..." : "Assign Doctor"}
                 </button>
               </form>
 
-              {patient.doctors?.length ? (
+              {assignedDoctors.length ? (
                 <ul className="list-group">
-                  {patient.doctors.map((doctor) => (
-                    <li className="list-group-item d-flex justify-content-between align-items-center" key={doctor._id}>
-                      <span>
+                  {assignedDoctors.map((doctor) => (
+                    <li className="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2" key={doctor._id}>
+                      <span className="doctor-assigned-name">
                         <strong>Dr. {doctor.drName} {doctor.drSurname}</strong>
-                        {doctor.drMobile && <span className="text-muted ms-2">{doctor.drMobile}</span>}
                       </span>
                       <button
                         type="button"

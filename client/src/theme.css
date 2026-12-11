@@ -343,9 +343,9 @@ body {
     align-items: center;
     justify-content: center;
     text-align: center;
-    width: 350px;
-    height: 250px;
-    aspect-ratio: 1 / 1;
+    width: 100%;
+    max-width: 350px;
+    min-height: 220px;
     padding: 16px;
     background: #fff;
     color: var(--ink);
@@ -398,4 +398,40 @@ input[type="date"].date-empty::-webkit-datetime-edit {
 }
 input[type="date"].date-empty:focus::-webkit-datetime-edit {
   color: var(--ink);
+}
+
+.doctor-assignment-select {
+    min-width: 0;
+    width: 100%;
+}
+
+.doctor-assignment-form {
+    min-width: 0;
+}
+
+.doctor-assigned-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 576px) {
+    .doctor-assignment-select {
+        flex: 1 1 0;
+        width: auto;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .app-navbar .navbar-brand {
+        font-size: 1rem;
+    }
+
+    .doctor-assignment-submit {
+        width: 100%;
+    }
+
+    .action-box {
+        max-width: none;
+        min-height: 190px;
+    }
 }

@@ -43,7 +43,42 @@ export default function MedicationList({ medications, onDeleted }) {
 
   return (
     <>
-      <div className="table-responsive">
+      <div className="d-md-none">
+        {pageItems.map((medication) => (
+          <article className="card border mb-3" key={medication._id}>
+            <div className="card-body">
+              <div className="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <h5 className="mb-0 text-break">{medication.medicineName}</h5>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-danger flex-shrink-0"
+                  aria-label={`Delete ${medication.medicineName}`}
+                  onClick={() => setToDelete(medication)}
+                >
+                  <i className="bi bi-trash"></i>
+                </button>
+              </div>
+              <div className="small">
+                <div><strong>Dosage:</strong> {medication.dosage}</div>
+                <div><strong>Frequency:</strong> {medication.frequency}</div>
+                <div><strong>Start:</strong> {new Date(medication.startDate).toLocaleDateString()}</div>
+                <div><strong>End:</strong> {medication.endDate ? new Date(medication.endDate).toLocaleDateString() : "-"}</div>
+                <div className="mt-2">
+                  <strong className="me-1">Status:</strong>
+                  <span className={`badge ${isActive(medication) ? "text-bg-success" : "text-bg-secondary"}`}>
+                    {isActive(medication) ? "Active" : "Completed"}
+                  </span>
+                </div>
+                {medication.notes && (
+                  <div className="mt-2 text-break"><strong>Notes:</strong> {medication.notes}</div>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div className="d-none d-md-block table-responsive">
         <table className="table align-middle mb-0">
           <thead>
             <tr>

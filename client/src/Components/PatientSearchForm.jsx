@@ -34,32 +34,32 @@ export default function PatientSearchForm({ onSearch, onClear }) {
             </div>
           )}
 
-          <div className="row">
+          <div className="row g-3">
             {show("barcode") && (
-              <FormField className="col-md-4 mb-3" label="Barcode" name="barcode" type="text"
+              <FormField className="col-12 col-md-6" label="Barcode" name="barcode" type="text"
                 filter={onlyNumbers} inputMode="numeric" />
             )}
             {show("givenName") && (
-              <FormField className="col-md-4 mb-3" label="Given Name" name="givenName" type="text"
+              <FormField className="col-12 col-md-6" label="Given Name" name="givenName" type="text"
                 filter={onlyAlphabets} />
             )}
             {show("familyName") && (
-              <FormField className="col-md-4 mb-3" label="Family Name" name="familyName" type="text"
+              <FormField className="col-12 col-md-6" label="Family Name" name="familyName" type="text"
                 filter={onlyAlphabets} />
             )}
             {show("sex") && (
-              <FormField className="col-md-4 mb-3" label="Sex" name="sex" options={["Male", "Female", "Other"]} />
+              <FormField className="col-12 col-md-6" label="Sex" name="sex" options={["Male", "Female", "Other"]} />
             )}
             {show("birthDate") && (
-              <FormField className="col-md-4 mb-3" label="Born Date" name="birthDate" type="date" />
+              <FormField className="col-12 col-md-6" label="Born Date" name="birthDate" type="date" />
             )}
             {show("mobile") && (
-              <FormField className="col-md-4 mb-3" label="Mobile" name="mobile" type="text"
+              <FormField className="col-12 col-md-6" label="Mobile" name="mobile" type="text"
                 filter={onlyNumbers} inputMode="numeric" maxLength={10} />
             )}
           </div>
 
-          <div className="d-flex gap-2">
+          <div className="d-flex flex-column flex-sm-row gap-2">
             <button type="submit" className="btn btn-brand">
               <i className="bi bi-search me-1"></i>Search
             </button>

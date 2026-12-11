@@ -55,14 +55,16 @@ export default function DoctorForm({ initialData, onSubmit, loading, submitText 
   return (
     <form onSubmit={handleSubmit} noValidate>
       <div className="row g-3">
-        {field("drName", "First Name")}
-        {field("drSurname", "Surname")}
-        {field("drMobile", "Mobile")}
-        {field("drEmail", "Email", "email")}
+        {field("drName", "First Name *")}
+        {field("drSurname", "Surname *")}
+        {field("drMobile", "Mobile *")}
+        {field("drEmail", "Email *", "email")}
       </div>
-      <button className="btn btn-brand mt-4" disabled={loading}>
-        {loading ? "Saving..." : submitText}
-      </button>
+      <div className="d-flex flex-column flex-sm-row gap-2 mt-4">
+        <button className="btn btn-brand" disabled={loading}>
+          {loading ? "Saving..." : submitText}
+        </button>
+      </div>
     </form>
   );
 }

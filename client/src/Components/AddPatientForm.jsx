@@ -38,18 +38,18 @@ export default function AddPatientForm({ onSuccess, onCancel }) {
     >
       {({ isSubmitting }) => (
         <Form noValidate>
-          <div className="row">
-            <FormField className="col-md-6 mb-3" label="Given Name *" name="givenName" type="text"
+          <div className="row g-3">
+            <FormField className="col-12 col-md-6" label="Given Name *" name="givenName" type="text"
               filter={onlyAlphabets} />
-            <FormField className="col-md-6 mb-3" label="Family Name *" name="familyName" type="text"
+            <FormField className="col-12 col-md-6" label="Family Name *" name="familyName" type="text"
               filter={onlyAlphabets} />
-            <FormField className="col-md-6 mb-3" label="Sex *" name="sex" options={["Male", "Female", "Other"]} />
-            <FormField className="col-md-6 mb-3" label="Born Date *" name="birthDate" type="date" />
-            <FormField className="col-md-6 mb-3" label="Mobile *" name="mobile" type="text"
+            <FormField className="col-12 col-md-6" label="Sex *" name="sex" options={["Male", "Female", "Other"]} />
+            <FormField className="col-12 col-md-6" label="Born Date *" name="birthDate" type="date" />
+            <FormField className="col-12 col-md-6" label="Mobile *" name="mobile" type="text"
               filter={onlyNumbers} inputMode="numeric" maxLength={10} />
           </div>
 
-          <div className="d-flex gap-2">
+          <div className="d-flex flex-column flex-sm-row gap-2">
             <button type="submit" className="btn btn-brand" disabled={isSubmitting}>
               {isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
               Save Patient
