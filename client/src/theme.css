@@ -247,6 +247,11 @@ body {
     background: var(--offwhite);
 }
 
+.user-menu small,
+.user-menu .fw-semibold {
+    overflow-wrap: anywhere;
+}
+
 .user-menu .dropdown-item {
     border-radius: 8px;
     margin: 0 6px;
@@ -433,5 +438,23 @@ input[type="date"].date-empty:focus::-webkit-datetime-edit {
     .action-box {
         max-width: none;
         min-height: 190px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .app-navbar .navbar-collapse .dropdown {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        width: 100%;
+    }
+
+    .app-navbar .navbar-collapse .user-menu {
+        position: static !important;
+        inset: auto !important;
+        transform: none !important;
+        width: min(250px, 100%);
+        max-width: 100%;
+        margin: 0.5rem 0 0 !important;
     }
 }
