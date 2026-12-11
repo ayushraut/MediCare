@@ -1,6 +1,6 @@
 import express from "express"
 
-import { createDoctor, searchDoctor, searchById, updateDoctor, deleteDoctor } from "../model/doctorModel"
+import { createDoctor, searchDoctor, searchById, updateDoctor, deleteDoctor } from "../controller/doctorController"
 
 const routes = express.Router()
 
