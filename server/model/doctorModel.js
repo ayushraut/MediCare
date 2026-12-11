@@ -7,6 +7,6 @@ const doctorSchema = new mongoose.Schema({
     drEmail:String,
 })
 
-const doctor = mongoose.model("Doctor",doctorSchema)
+const Doctor = mongoose.model("Doctor",doctorSchema)
 
-export default doctorSchema
+export default Doctor;
