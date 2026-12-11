@@ -49,7 +49,7 @@ export default function AddPatientForm({ onSuccess, onCancel }) {
               filter={onlyNumbers} inputMode="numeric" maxLength={10} />
           </div>
 
-          <div className="d-flex flex-column flex-sm-row gap-2">
+          <div className="d-flex flex-column flex-sm-row gap-2 mt-3">
             <button type="submit" className="btn btn-brand" disabled={isSubmitting}>
               {isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
               Save Patient

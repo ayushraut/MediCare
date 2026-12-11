@@ -52,7 +52,7 @@ export default function DoctorSearchForm({ onSearch, onClear }) {
             />
           </div>
 
-          <div className="d-flex flex-column flex-sm-row gap-2">
+          <div className="d-flex flex-column flex-sm-row gap-2 mt-3">
             <button type="submit" className="btn btn-brand">
               <i className="bi bi-search me-1"></i>Search
             </button>
