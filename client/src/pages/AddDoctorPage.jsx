@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DoctorForm from "../Components/DoctorForm";
+import BackButton from "../Components/BackButton";
 import { createDoctor } from "../api/doctorApi";
 
 export default function AddDoctorPage() {
@@ -22,11 +23,19 @@ export default function AddDoctorPage() {
   };
 
   return (
-    <div className="card">
-      <div className="card-body p-4">
-        <h4 className="mb-4">Add Doctor</h4>
-        {error && <div className="alert alert-danger">{error}</div>}
-        <DoctorForm onSubmit={handleSubmit} loading={loading} submitText="Add Doctor" />
+    <div className="row justify-content-center">
+      <div className="col-lg-8">
+        <div className="mb-3">
+          <BackButton to="/doctors">Back to Doctors</BackButton>
+        </div>
+
+        <div className="card">
+          <div className="card-body p-4">
+            <h3 className="mb-4">Add Doctor</h3>
+            {error && <div className="alert alert-danger">{error}</div>}
+            <DoctorForm onSubmit={handleSubmit} loading={loading} submitText="Add Doctor" />
+          </div>
+        </div>
       </div>
     </div>
   );
