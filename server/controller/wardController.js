@@ -77,6 +77,33 @@ export const createWard = async (req, res) => {
   }
 };
 
+export const deleteWard = async (req, res) => {
+  try {
+    const { wardId } = req.params;
+    if (!isValidId(wardId)) {
+      return res.status(400).json({ message: "A valid ward ID is required" });
+    }
+
+    const ward = await Ward.findById(wardId);
+    if (!ward) return res.status(404).json({ message: "Ward not found" });
+
+    const activeAdmissions = await Admission.countDocuments({
+      wardId,
+      dischargedAt: null,
+    });
+    if (activeAdmissions > 0) {
+      return res.status(409).json({
+        message: "Discharge all patients from this ward before deleting it",
+      });
+    }
+
+    await ward.deleteOne();
+    res.status(200).json({ message: "Ward deleted" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 export const getPatientAdmission = async (req, res) => {
   try {
     const { patientId } = req.params;

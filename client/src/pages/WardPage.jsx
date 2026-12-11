@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { createWard, getWards } from "../api/wardApi";
+import { createWard, deleteWard, getWards } from "../api/wardApi";
 
 const initialForm = { name: "", wardType: "General", floor: "", bedCount: "10" };
 const wardTypes = ["General", "ICU", "Maternity", "Pediatric", "Emergency", "Other"];
@@ -10,6 +10,7 @@ export default function WardPage() {
   const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [deletingWard, setDeletingWard] = useState("");
   const [error, setError] = useState("");
 
   const loadWards = async () => {
@@ -41,6 +42,21 @@ export default function WardPage() {
       setError(requestError.response?.data?.message || "Failed to create ward");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDeleteWard = async (ward) => {
+    if (!window.confirm(`Delete the empty ward "${ward.name}"?`)) return;
+
+    try {
+      setDeletingWard(ward._id);
+      setError("");
+      await deleteWard(ward._id);
+      await loadWards();
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Failed to delete ward");
+    } finally {
+      setDeletingWard("");
     }
   };
 
@@ -131,9 +147,20 @@ export default function WardPage() {
                         <h5 className="mb-1">{ward.name}</h5>
                         <span className="text-muted">{ward.wardType} · {ward.floor}</span>
                       </div>
-                      <span className="badge text-bg-light border">
-                        {occupied} / {ward.beds.length} occupied · {ward.beds.length - occupied} available
-                      </span>
+                      <div className="d-flex flex-wrap align-items-center gap-2">
+                        <span className="badge text-bg-light border">
+                          {occupied} / {ward.beds.length} occupied · {ward.beds.length - occupied} available
+                        </span>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-danger"
+                          onClick={() => handleDeleteWard(ward)}
+                          disabled={occupied > 0 || deletingWard === ward._id}
+                          title={occupied > 0 ? "Discharge all patients before deleting this ward" : "Delete empty ward"}
+                        >
+                          {deletingWard === ward._id ? "Deleting..." : "Delete Ward"}
+                        </button>
+                      </div>
                     </div>
                     <div className="row g-2">
                       {ward.beds.map((bed) => (

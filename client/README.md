@@ -71,4 +71,4 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/t
 
 ## Ward and bed workflow
 
-Open **Wards & Beds** while signed in to create wards with a type, floor/location, and bed count. The ward page shows each bed's availability and links occupied beds to the patient's profile. On a patient profile, open **Ward & Bed** to admit the patient to an available bed or discharge them and release the bed. A patient and a bed can each have only one active admission at a time.
+Open **Wards & Beds** while signed in to create wards with a type, floor/location, and bed count. The ward page shows each bed's availability and links occupied beds to the patient's profile. Empty wards can be deleted; discharge all patients first to enable deletion. On a patient profile, open **Ward & Bed** to admit the patient to an available bed or discharge them and release the bed. A patient and a bed can each have only one active admission at a time.
