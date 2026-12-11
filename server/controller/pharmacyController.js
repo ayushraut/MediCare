@@ -9,20 +9,20 @@ const validId = (id) => mongoose.Types.ObjectId.isValid(id);
 
 export const searchPharmacyPatients = async (req, res) => {
   try {
-    const query = typeof req.query.query === "string" ? req.query.query.trim() : "";
-    if (query.length < 2) {
-      return res.status(400).json({ message: "Enter at least 2 characters to search" });
+    const fields = ["givenName", "familyName", "barcode"];
+    const filters = {};
+    for (const field of fields) {
+      const value = typeof req.query[field] === "string" ? req.query[field].trim() : "";
+      if (value && value.length < 2) {
+        return res.status(400).json({ message: "Use at least 2 characters in each search field" });
+      }
+      if (value) filters[field] = new RegExp(escapeRegex(value), "i");
+    }
+    if (Object.keys(filters).length === 0) {
+      return res.status(400).json({ message: "Enter a patient name or barcode to search" });
     }
 
-    const expression = new RegExp(escapeRegex(query), "i");
-    const patients = await Patient.find({
-      $or: [
-        { barcode: expression },
-        { givenName: expression },
-        { familyName: expression },
-        { mobile: expression },
-      ],
-    })
+    const patients = await Patient.find(filters)
       .select("barcode givenName familyName mobile")
       .sort({ givenName: 1, familyName: 1 })
       .limit(20);

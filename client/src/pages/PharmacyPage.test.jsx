@@ -61,10 +61,14 @@ beforeEach(() => {
 test("generates an INR bill from selected patient medications", async () => {
   render(<PharmacyPage />);
 
-  fireEvent.change(screen.getByLabelText(/Search by patient name/), {
+  fireEvent.change(screen.getByLabelText("First name"), {
     target: { value: "Alex" },
   });
+  fireEvent.change(screen.getByLabelText("Patient barcode"), {
+    target: { value: "PAT001" },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Find Patient" }));
+  expect(searchPharmacyPatients).toHaveBeenCalledWith({ givenName: "Alex", barcode: "PAT001" });
   fireEvent.click(await screen.findByRole("button", { name: /Alex Doe/ }));
 
   fireEvent.click(await screen.findByLabelText("Paracetamol"));

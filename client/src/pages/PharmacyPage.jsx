@@ -16,7 +16,11 @@ const formatDate = (date) => new Date(date).toLocaleDateString("en-IN");
 const formatMoney = (paise) => currency.format(paise / 100);
 
 export default function PharmacyPage() {
-  const [query, setQuery] = useState("");
+  const [searchFilters, setSearchFilters] = useState({
+    givenName: "",
+    familyName: "",
+    barcode: "",
+  });
   const [patients, setPatients] = useState([]);
   const [patient, setPatient] = useState(null);
   const [medications, setMedications] = useState([]);
@@ -81,18 +85,28 @@ export default function PharmacyPage() {
     const price = Number(item.unitPrice);
     return Number.isInteger(quantity) && quantity > 0 && item.unitPrice !== "" && Number.isFinite(price) && price >= 0;
   });
+  const hasSearchFilters = Object.values(searchFilters).some((value) => value.trim());
 
   const handleSearch = async (event) => {
     event.preventDefault();
-    if (query.trim().length < 2) {
-      setError("Enter at least 2 characters to search for a patient.");
+    const filters = Object.fromEntries(
+      Object.entries(searchFilters)
+        .map(([field, value]) => [field, value.trim()])
+        .filter(([, value]) => value)
+    );
+    if (Object.keys(filters).length === 0) {
+      setError("Enter a first name, last name, or patient barcode.");
+      return;
+    }
+    if (Object.values(filters).some((value) => value.length < 2)) {
+      setError("Use at least 2 characters in each field you fill.");
       return;
     }
 
     try {
       setSearching(true);
       setError("");
-      const response = await searchPharmacyPatients(query.trim());
+      const response = await searchPharmacyPatients(filters);
       setPatients(response.data);
     } catch (requestError) {
       setPatients([]);
@@ -109,7 +123,7 @@ export default function PharmacyPage() {
     setSelectedBill(null);
     setSelectedItems({});
     setPatients([]);
-    setQuery("");
+    setSearchFilters({ givenName: "", familyName: "", barcode: "" });
   };
 
   const toggleMedication = (medicationId) => {
@@ -163,19 +177,48 @@ export default function PharmacyPage() {
 
       <section className="card mb-4 pharmacy-no-print" aria-label="Find patient">
         <div className="card-body">
-          <form className="row g-2 align-items-end" onSubmit={handleSearch}>
-            <div className="col-md-9">
-              <label className="form-label" htmlFor="pharmacy-patient-search">Search by patient name, barcode, or mobile</label>
+          <form className="row g-3 align-items-end" onSubmit={handleSearch}>
+            <div className="col-md-4">
+              <label className="form-label" htmlFor="pharmacy-first-name">First name</label>
               <input
-                id="pharmacy-patient-search"
+                id="pharmacy-first-name"
                 className="form-control"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Enter at least 2 characters"
+                value={searchFilters.givenName}
+                onChange={(event) => {
+                  setSearchFilters({ ...searchFilters, givenName: event.target.value });
+                  setPatients([]);
+                  setError("");
+                }}
               />
             </div>
-            <div className="col-md-3">
-              <button type="submit" className="btn btn-brand w-100" disabled={searching}>
+            <div className="col-md-4">
+              <label className="form-label" htmlFor="pharmacy-last-name">Last name</label>
+              <input
+                id="pharmacy-last-name"
+                className="form-control"
+                value={searchFilters.familyName}
+                onChange={(event) => {
+                  setSearchFilters({ ...searchFilters, familyName: event.target.value });
+                  setPatients([]);
+                  setError("");
+                }}
+              />
+            </div>
+            <div className="col-md-4">
+              <label className="form-label" htmlFor="pharmacy-barcode">Patient barcode</label>
+              <input
+                id="pharmacy-barcode"
+                className="form-control"
+                value={searchFilters.barcode}
+                onChange={(event) => {
+                  setSearchFilters({ ...searchFilters, barcode: event.target.value });
+                  setPatients([]);
+                  setError("");
+                }}
+              />
+            </div>
+            <div className="col-12 d-flex justify-content-end">
+              <button type="submit" className="btn btn-brand" disabled={searching}>
                 {searching ? "Searching..." : "Find Patient"}
               </button>
             </div>
@@ -197,7 +240,7 @@ export default function PharmacyPage() {
               ))}
             </div>
           )}
-          {!searching && query && patients.length === 0 && !error && (
+          {!searching && hasSearchFilters && patients.length === 0 && !error && (
             <p className="text-muted mt-3 mb-0">No matching patients found.</p>
           )}
         </div>
