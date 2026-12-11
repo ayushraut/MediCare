@@ -4,8 +4,6 @@ import {
   addMedication, getMedications, deleteMedication,getStats,deletePatient
 } from "../controller/patientController.js";
 
-import { createDoctor } from "../controller/doctorController.js";
-
 const route = express.Router();
 
 route.post("/patient", createPatient);
@@ -19,7 +17,5 @@ route.delete("/medication/:id", deleteMedication);
 route.get("/stats", getStats);
 
 route.delete("/patient/:id", deletePatient);
-
-route.post("/doctor", createDoctor)
 
 export default route;
