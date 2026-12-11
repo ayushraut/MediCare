@@ -5,6 +5,7 @@ const actions = [
   { title: "Search Patient", text: "Find patients", icon: "bi-search", to: "/patients" },
   { title: "Add Patient", text: "Register a new patient", icon: "bi-person-plus", to: "/patients/add" },
   { title: "Doctors", text: "Manage doctors", icon: "bi-heart-pulse", to: "/doctors" },
+  { title: "Wards & Beds", text: "Manage wards and patient beds", icon: "bi-hospital", to: "/wards" },
   { title: "Customize", text: "Show or hide form fields", icon: "bi-sliders", to: "/customize" },
 ];
 export default function HomePage() {
