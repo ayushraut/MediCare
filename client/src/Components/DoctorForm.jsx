@@ -30,7 +30,7 @@ export default function DoctorForm({ initialData, onSubmit, loading, submitText 
 
   const field = (name, label, type = "text") => (
     <div className="col-12 col-md-6">
-      <label className="form-label">{label}</label>
+      <label className="form-label fw-semibold small">{label}</label>
       <input
         type={type}
         name={name}

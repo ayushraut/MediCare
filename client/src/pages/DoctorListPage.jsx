@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getDoctors, deleteDoctor } from "../api/doctorApi";
+import DoctorSearchForm from "../Components/DoctorSearchForm";
 
 export default function DoctorListPage() {
   const [doctors, setDoctors] = useState([]);
-  const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -34,73 +35,84 @@ export default function DoctorListPage() {
     }
   };
 
-  const filtered = doctors.filter((d) =>
-    `${d.drName} ${d.drSurname} ${d.drMobile} ${d.drEmail}`
-      .toLowerCase()
-      .includes(search.toLowerCase())
+  const filtered = doctors.filter((doctor) =>
+    Object.entries(filters).every(([field, value]) => {
+      const query = value.trim().toLowerCase();
+      return !query || doctor[field]?.toLowerCase().includes(query);
+    })
   );
 
   return (
-    <div className="card">
-      <div className="card-body p-4">
-        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-          <h4 className="mb-0">Doctors</h4>
-          <Link to="/doctors/add" className="btn btn-primary">
-            <i className="bi bi-plus-lg me-1"></i> Add Doctor
-          </Link>
-        </div>
-
-        <input
-          className="form-control mb-3"
-          placeholder="Search by name, mobile or email..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-
-        {error && <div className="alert alert-danger">{error}</div>}
-
-        {loading ? (
-          <p>Loading...</p>
-        ) : filtered.length === 0 ? (
-          <p className="text-muted">No doctors found.</p>
-        ) : (
-          <div className="table-responsive">
-            <table className="table align-middle">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Mobile</th>
-                  <th>Email</th>
-                  <th className="text-end">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((d) => (
-                  <tr key={d._id}>
-                    <td>Dr. {d.drName} {d.drSurname}</td>
-                    <td>{d.drMobile}</td>
-                    <td>{d.drEmail}</td>
-                    <td className="text-end">
-                      <Link
-                        to={`/doctors/edit/${d._id}`}
-                        className="btn btn-sm btn-outline-primary me-2"
-                      >
-                        <i className="bi bi-pencil"></i>
-                      </Link>
-                      <button
-                        className="btn btn-sm btn-outline-danger"
-                        onClick={() => handleDelete(d._id)}
-                      >
-                        <i className="bi bi-trash"></i>
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+    <>
+      <div className="d-flex justify-content-between align-items-center mb-3">
+        <h3 className="mb-0">Search Doctor</h3>
+        <Link to="/doctors/add" className="btn btn-outline-brand">
+          <i className="bi bi-person-plus me-1"></i>Add Doctor
+        </Link>
       </div>
-    </div>
+
+      <div className="card mb-4">
+        <div className="card-body">
+          <DoctorSearchForm
+            onSearch={setFilters}
+            onClear={() => setFilters({})}
+          />
+        </div>
+      </div>
+
+      {error && <div className="alert alert-danger">{error}</div>}
+
+      <div className="card fade-in">
+        <div className="card-body p-0">
+          {loading ? (
+            <div className="text-center py-4">
+              <div className="spinner-border text-primary"></div>
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="text-center text-muted py-4">No doctors found</div>
+          ) : (
+            <div className="table-responsive">
+              <table className="table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>First Name</th>
+                    <th>Surname</th>
+                    <th>Mobile</th>
+                    <th>Email</th>
+                    <th className="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.map((doctor) => (
+                    <tr key={doctor._id}>
+                      <td>Dr. {doctor.drName}</td>
+                      <td>{doctor.drSurname}</td>
+                      <td>{doctor.drMobile}</td>
+                      <td>{doctor.drEmail}</td>
+                      <td className="text-end">
+                        <Link
+                          to={`/doctors/edit/${doctor._id}`}
+                          className="btn btn-sm btn-outline-primary me-2"
+                          aria-label={`Edit Dr. ${doctor.drName} ${doctor.drSurname}`}
+                        >
+                          <i className="bi bi-pencil"></i>
+                        </Link>
+                        <button
+                          className="btn btn-sm btn-outline-danger"
+                          onClick={() => handleDelete(doctor._id)}
+                          aria-label={`Delete Dr. ${doctor.drName} ${doctor.drSurname}`}
+                        >
+                          <i className="bi bi-trash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </>
   );
 }

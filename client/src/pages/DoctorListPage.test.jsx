@@ -1,0 +1,59 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { getDoctors } from "../api/doctorApi";
+import DoctorListPage from "./DoctorListPage";
+
+jest.mock("react-router-dom", () => {
+  const React = jest.requireActual("react");
+  return {
+    Link: ({ to, ...props }) => React.createElement("a", { href: to, ...props }),
+  };
+});
+
+jest.mock("../api/doctorApi", () => ({
+  getDoctors: jest.fn(),
+  deleteDoctor: jest.fn(),
+}));
+
+test("filters doctors using all entered doctor fields", async () => {
+  getDoctors.mockResolvedValue({
+    data: [
+      {
+        _id: "1",
+        drName: "Anita",
+        drSurname: "Shah",
+        drMobile: "9876543210",
+        drEmail: "anita@example.com",
+      },
+      {
+        _id: "2",
+        drName: "Anita",
+        drSurname: "Shah",
+        drMobile: "9999999999",
+        drEmail: "anita.other@example.com",
+      },
+    ],
+  });
+
+  render(<DoctorListPage />);
+
+  await screen.findByText("9876543210");
+  fireEvent.change(document.querySelector('[name="drName"]'), {
+    target: { value: "anit" },
+  });
+  fireEvent.change(document.querySelector('[name="drSurname"]'), {
+    target: { value: "SHAH" },
+  });
+  fireEvent.change(document.querySelector('[name="drMobile"]'), {
+    target: { value: "9876" },
+  });
+  fireEvent.change(document.querySelector('[name="drEmail"]'), {
+    target: { value: "EXAMPLE.COM" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: /search/i }));
+
+  await waitFor(() => {
+    expect(screen.getAllByRole("link", { name: /Edit Dr\./ })).toHaveLength(1);
+  });
+  expect(screen.getByText("9876543210")).toBeInTheDocument();
+  expect(screen.queryByText("9999999999")).not.toBeInTheDocument();
+});

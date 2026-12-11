@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import DoctorForm from "../Components/DoctorForm";
+import BackButton from "../Components/BackButton";
 import { getDoctorById, updateDoctor } from "../api/doctorApi";
 
 export default function EditDoctorPage() {
@@ -30,18 +31,26 @@ export default function EditDoctorPage() {
   };
 
   return (
-    <div className="card">
-      <div className="card-body p-4">
-        <h4 className="mb-4">Update Doctor</h4>
-        {error && <div className="alert alert-danger">{error}</div>}
-        {doctor && (
-          <DoctorForm
-            initialData={doctor}
-            onSubmit={handleSubmit}
-            loading={loading}
-            submitText="Save Changes"
-          />
-        )}
+    <div className="row justify-content-center">
+      <div className="col-lg-8">
+        <div className="mb-3">
+          <BackButton to="/doctors">Back to Doctors</BackButton>
+        </div>
+
+        <div className="card">
+          <div className="card-body p-4">
+            <h3 className="mb-4">Update Doctor</h3>
+            {error && <div className="alert alert-danger">{error}</div>}
+            {doctor && (
+              <DoctorForm
+                initialData={doctor}
+                onSubmit={handleSubmit}
+                loading={loading}
+                submitText="Save Changes"
+              />
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
