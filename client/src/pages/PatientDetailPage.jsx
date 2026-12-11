@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import api from "../api/axios";
 import PatientHeader from "../Components/PatientHeader";
 import MedicationForm from "../Components/MedicationForm";
@@ -12,12 +12,13 @@ import { addDoctorToPatient, removeDoctorFromPatient } from "../api/patientApi";
 export default function PatientDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [patient, setPatient] = useState(null);
   const [doctors, setDoctors] = useState([]);
   const [selectedDoctor, setSelectedDoctor] = useState("");
   const [medications, setMedications] = useState([]);
-  const [tab, setTab] = useState("medications");
+  const [tab, setTab] = useState(location.state?.tab === "doctors" ? "doctors" : "medications");
   const [error, setError] = useState("");
   const [doctorError, setDoctorError] = useState("");
   const [savingDoctor, setSavingDoctor] = useState(false);
@@ -114,9 +115,14 @@ export default function PatientDetailPage() {
       <div className="d-flex justify-content-between align-items-center mb-3">
         <BackButton to="/patients">Back to Search</BackButton>
 
-        <button className="btn btn-outline-danger btn-sm" onClick={() => setShowDelete(true)}>
-          <i className="bi bi-heartbreak me-1"></i>Death Patient
-        </button>
+        <div className="d-flex gap-2">
+          <button className="btn btn-outline-brand btn-sm" onClick={() => setTab("doctors")}>
+            <i className="bi bi-person-plus me-1"></i>Assign Doctor
+          </button>
+          <button className="btn btn-outline-danger btn-sm" onClick={() => setShowDelete(true)}>
+            <i className="bi bi-heartbreak me-1"></i>Death Patient
+          </button>
+        </div>
       </div>
 
       <PatientHeader patient={patient} />

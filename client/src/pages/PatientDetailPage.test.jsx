@@ -7,6 +7,7 @@ import PatientDetailPage from "./PatientDetailPage";
 jest.mock("react-router-dom", () => ({
   Link: ({ to, children }) => <a href={to}>{children}</a>,
   useNavigate: () => jest.fn(),
+  useLocation: () => ({ state: null }),
   useParams: () => ({ id: "patient-1" }),
 }));
 
@@ -70,11 +71,11 @@ test("assigns multiple doctors to a patient and allows removing one", async () =
 
   const doctorSelect = screen.getByRole("combobox", { name: "Select a doctor" });
   fireEvent.change(doctorSelect, { target: { value: "doctor-1" } });
-  fireEvent.click(screen.getByRole("button", { name: "Assign Doctor" }));
+  fireEvent.click(doctorSelect.closest("form").querySelector('button[type="submit"]'));
   expect(await screen.findByRole("button", { name: "Remove Dr. Anita Shah" })).toBeInTheDocument();
 
   fireEvent.change(doctorSelect, { target: { value: "doctor-2" } });
-  fireEvent.click(screen.getByRole("button", { name: "Assign Doctor" }));
+  fireEvent.click(doctorSelect.closest("form").querySelector('button[type="submit"]'));
   expect(await screen.findByRole("button", { name: "Remove Dr. Ravi Patel" })).toBeInTheDocument();
   expect(addDoctorToPatient).toHaveBeenCalledTimes(2);
   expect(screen.getByText("Doctors (2)")).toBeInTheDocument();

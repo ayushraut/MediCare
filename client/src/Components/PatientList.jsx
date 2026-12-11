@@ -35,7 +35,17 @@ export default function PatientList({ patients }) {
               <td>{new Date(p.birthDate).toLocaleDateString()}</td>
               <td>{p.mobile}</td>
               <td className="text-end">
-                <i className="bi bi-chevron-right text-primary"></i>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-brand me-2"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    navigate(`/patients/${p._id}`, { state: { tab: "doctors" } });
+                  }}
+                >
+                  <i className="bi bi-person-plus me-1"></i>Assign Doctor
+                </button>
+                <i className="bi bi-chevron-right text-primary" aria-hidden="true"></i>
               </td>
             </tr>
           ))}
