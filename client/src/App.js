@@ -12,6 +12,11 @@ import CustomizeFormPage from "./pages/CustomizeFormPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 
+// NEW: doctor pages
+import DoctorListPage from "./pages/DoctorListPage";
+import AddDoctorPage from "./pages/AddDoctorPage";
+import EditDoctorPage from "./pages/EditDoctorPage";
+
 function NotFound() {
   return (
     <div className="text-center py-5">
@@ -37,6 +42,12 @@ export default function App() {
           <Route path="patients" element={<PatientSearchPage />} />
           <Route path="patients/add" element={<AddPatientPage />} />
           <Route path="patients/:id" element={<PatientDetailPage />} />
+
+          {/* NEW: doctor routes */}
+          <Route path="doctors" element={<DoctorListPage />} />
+          <Route path="doctors/add" element={<AddDoctorPage />} />
+          <Route path="doctors/edit/:id" element={<EditDoctorPage />} />
+
           <Route path="customize" element={<CustomizePage />} />
           <Route path="customize/:formKey" element={<CustomizeFormPage />} />
           <Route path="*" element={<NotFound />} />
