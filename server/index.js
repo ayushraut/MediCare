@@ -7,6 +7,7 @@ import doctorRoute from "./routes/doctorRoute.js";
 import cors from "cors"
 import authRoute from "./routes/authRoute.js";
 import wardRoute from "./routes/wardRoute.js";
+import appointmentRoute from "./routes/appointmentRoute.js";
 import { protect } from "./middleware/authMiddleware.js";
 
 dotenv.config();
@@ -38,6 +39,7 @@ app.get("/", (req, res) => {
 app.use("/api/auth", authRoute);          // public (login, register)
 app.use("/api", protect, patientRoute);   // login shivay patient APIs chalnar nahit
 app.use("/api", protect, wardRoute);
+app.use("/api", protect, appointmentRoute);
 app.use("/api/doctor", doctorRoute)
 
 

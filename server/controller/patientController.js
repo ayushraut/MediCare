@@ -3,6 +3,7 @@ import Medication from "../model/medicationModel.js";
 import Doctor from "../model/doctorModel.js";
 import Counter from "../model/counterModel.js";
 import Admission from "../model/admissionModel.js";
+import Appointment from "../model/appointmentModel.js";
 import mongoose from "mongoose";
 
 // barcode generate
@@ -97,8 +98,11 @@ export const getPatientById = async (req, res) => {
 export const addDoctorToPatient = async (req, res) => {
     try {
         const { patientId } = req.params;
-        const { doctorId } = req.body;
+        const { doctorId, emergency } = req.body;
 
+        if (emergency !== true) {
+            return res.status(400).json({ message: "Direct doctor assignment is only allowed for emergencies" });
+        }
         if (!mongoose.Types.ObjectId.isValid(patientId) || !mongoose.Types.ObjectId.isValid(doctorId)) {
             return res.status(400).json({ message: "Valid patient and doctor IDs are required" });
         }
@@ -199,6 +203,7 @@ export const deletePatient = async (req, res) => {
             { patientId: patient._id, dischargedAt: null },
             { dischargedAt: new Date() }
         );
+        await Appointment.deleteMany({ patientId: patient._id });
         await patient.deleteOne();
 
         res.status(200).json({ message: "Patient removed from database" });

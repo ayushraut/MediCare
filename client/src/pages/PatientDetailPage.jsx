@@ -9,6 +9,7 @@ import AppModal from "../Components/AppModal";
 import { getDoctors } from "../api/doctorApi";
 import { addDoctorToPatient, removeDoctorFromPatient } from "../api/patientApi";
 import WardAdmissionPanel from "../Components/WardAdmissionPanel";
+import AppointmentBookingPanel from "../Components/AppointmentBookingPanel";
 
 export default function PatientDetailPage() {
   const { id } = useParams();
@@ -18,6 +19,7 @@ export default function PatientDetailPage() {
   const [patient, setPatient] = useState(null);
   const [doctors, setDoctors] = useState([]);
   const [selectedDoctor, setSelectedDoctor] = useState("");
+  const [emergencyCase, setEmergencyCase] = useState(false);
   const [medications, setMedications] = useState([]);
   const [tab, setTab] = useState(location.state?.tab === "doctors" ? "doctors" : "medications");
   const [error, setError] = useState("");
@@ -57,13 +59,14 @@ export default function PatientDetailPage() {
 
   const handleAddDoctor = async (event) => {
     event.preventDefault();
-    if (!selectedDoctor) return;
+    if (!selectedDoctor || !emergencyCase) return;
     try {
       setSavingDoctor(true);
       setDoctorError("");
-      const res = await addDoctorToPatient(id, selectedDoctor);
+      const res = await addDoctorToPatient(id, selectedDoctor, emergencyCase);
       setPatient(res.data);
       setSelectedDoctor("");
+      setEmergencyCase(false);
     } catch (err) {
       setDoctorError(err.response?.data?.message || "Failed to assign doctor");
     } finally {
@@ -109,6 +112,7 @@ export default function PatientDetailPage() {
   const tabs = [
     { key: "overview", label: "Overview", icon: "bi-person-vcard" },
     { key: "doctors", label: `Doctors (${assignedDoctors.length})`, icon: "bi-person-plus" },
+    { key: "appointments", label: "Appointments", icon: "bi-calendar-check" },
     { key: "ward", label: "Ward & Bed", icon: "bi-hospital" },
     { key: "medications", label: `Medications (${medications.length})`, icon: "bi-capsule" },
     { key: "add", label: "Add Medication", icon: "bi-plus-circle" },
@@ -121,7 +125,7 @@ export default function PatientDetailPage() {
 
         <div className="d-flex flex-wrap gap-2">
           <button className="btn btn-outline-brand btn-sm" onClick={() => setTab("doctors")}>
-            <i className="bi bi-person-plus me-1"></i>Assign Doctor
+            <i className="bi bi-person-plus me-1"></i>Emergency Doctor
           </button>
           <button className="btn btn-outline-danger btn-sm" onClick={() => setShowDelete(true)}>
             <i className="bi bi-heartbreak me-1"></i>Death Patient
@@ -164,27 +168,50 @@ export default function PatientDetailPage() {
             <section aria-label="Assigned doctors">
               <h5 className="mb-3">Assigned Doctors</h5>
               {doctorError && <div className="alert alert-danger">{doctorError}</div>}
-              <form className="doctor-assignment-form d-flex flex-column flex-sm-row gap-2 mb-4" onSubmit={handleAddDoctor}>
-                <select
-                  className="form-select doctor-assignment-select"
-                  aria-label="Select a doctor"
-                  value={selectedDoctor}
-                  onChange={(event) => setSelectedDoctor(event.target.value)}
+              <div className="form-check mb-3">
+                <input
+                  id="emergency-case"
+                  className="form-check-input"
+                  type="checkbox"
+                  checked={emergencyCase}
+                  onChange={(event) => {
+                    setEmergencyCase(event.target.checked);
+                    setSelectedDoctor("");
+                  }}
                   disabled={savingDoctor}
-                >
-                  <option value="">Select a doctor</option>
-                  {doctors
-                    .filter((doctor) => !assignedDoctors.some((assigned) => assigned._id === doctor._id))
-                    .map((doctor) => (
-                      <option key={doctor._id} value={doctor._id}>
-                        Dr. {doctor.drName} {doctor.drSurname}
-                      </option>
-                    ))}
-                </select>
-                <button className="btn btn-brand doctor-assignment-submit" type="submit" disabled={!selectedDoctor || savingDoctor}>
-                  {savingDoctor ? "Saving..." : "Assign Doctor"}
-                </button>
-              </form>
+                />
+                <label className="form-check-label fw-semibold" htmlFor="emergency-case">
+                  Emergency case — assign a doctor immediately
+                </label>
+              </div>
+              {emergencyCase ? (
+                <form className="doctor-assignment-form d-flex flex-column flex-sm-row gap-2 mb-4" onSubmit={handleAddDoctor}>
+                  <select
+                    className="form-select doctor-assignment-select"
+                    aria-label="Select a doctor"
+                    value={selectedDoctor}
+                    onChange={(event) => setSelectedDoctor(event.target.value)}
+                    disabled={savingDoctor}
+                    required
+                  >
+                    <option value="">Select a doctor</option>
+                    {doctors
+                      .filter((doctor) => !assignedDoctors.some((assigned) => assigned._id === doctor._id))
+                      .map((doctor) => (
+                        <option key={doctor._id} value={doctor._id}>
+                          Dr. {doctor.drName} {doctor.drSurname}
+                        </option>
+                      ))}
+                  </select>
+                  <button className="btn btn-brand doctor-assignment-submit" type="submit" disabled={!selectedDoctor || savingDoctor}>
+                    {savingDoctor ? "Saving..." : "Assign Emergency Doctor"}
+                  </button>
+                </form>
+              ) : (
+                <p className="text-muted mb-4">
+                  For non-emergency care, book an appointment first from the Appointments tab.
+                </p>
+              )}
 
               {assignedDoctors.length ? (
                 <ul className="list-group">
@@ -212,6 +239,8 @@ export default function PatientDetailPage() {
           )}
 
           {tab === "ward" && <WardAdmissionPanel patient={patient} />}
+
+          {tab === "appointments" && <AppointmentBookingPanel patientId={patient._id} />}
 
           {tab === "medications" && (
             <MedicationList medications={medications} onDeleted={fetchMedications} />

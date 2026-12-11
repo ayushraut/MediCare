@@ -68,16 +68,25 @@ test("assigns multiple doctors to a patient and allows removing one", async () =
 
   render(<PatientDetailPage />);
   fireEvent.click(await screen.findByRole("button", { name: /Doctors/ }));
+  const emergencyCheckbox = screen.getByRole("checkbox", {
+    name: "Emergency case — assign a doctor immediately",
+  });
+  expect(screen.queryByRole("combobox", { name: "Select a doctor" })).not.toBeInTheDocument();
+  fireEvent.click(emergencyCheckbox);
 
   const doctorSelect = screen.getByRole("combobox", { name: "Select a doctor" });
   fireEvent.change(doctorSelect, { target: { value: "doctor-1" } });
   fireEvent.click(doctorSelect.closest("form").querySelector('button[type="submit"]'));
   expect(await screen.findByRole("button", { name: "Remove Dr. Anita Shah" })).toBeInTheDocument();
 
-  fireEvent.change(doctorSelect, { target: { value: "doctor-2" } });
-  fireEvent.click(doctorSelect.closest("form").querySelector('button[type="submit"]'));
+  fireEvent.click(emergencyCheckbox);
+  const secondDoctorSelect = screen.getByRole("combobox", { name: "Select a doctor" });
+  fireEvent.change(secondDoctorSelect, { target: { value: "doctor-2" } });
+  fireEvent.click(secondDoctorSelect.closest("form").querySelector('button[type="submit"]'));
   expect(await screen.findByRole("button", { name: "Remove Dr. Ravi Patel" })).toBeInTheDocument();
   expect(addDoctorToPatient).toHaveBeenCalledTimes(2);
+  expect(addDoctorToPatient).toHaveBeenNthCalledWith(1, "patient-1", "doctor-1", true);
+  expect(addDoctorToPatient).toHaveBeenNthCalledWith(2, "patient-1", "doctor-2", true);
   expect(screen.getByText("Doctors (2)")).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole("button", { name: "Remove Dr. Anita Shah" }));
