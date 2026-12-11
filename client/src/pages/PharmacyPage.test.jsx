@@ -64,11 +64,12 @@ test("generates an INR bill from selected patient medications", async () => {
   fireEvent.change(screen.getByLabelText("First name"), {
     target: { value: "Alex" },
   });
-  fireEvent.change(screen.getByLabelText("Patient barcode"), {
-    target: { value: "PAT001" },
-  });
+  expect(searchPharmacyPatients).not.toHaveBeenCalled();
+  expect(screen.queryByText("No matching patients found.")).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Find Patient" }));
-  expect(searchPharmacyPatients).toHaveBeenCalledWith({ givenName: "Alex", barcode: "PAT001" });
+  await waitFor(() => {
+    expect(searchPharmacyPatients).toHaveBeenCalledWith({ givenName: "Alex" });
+  });
   fireEvent.click(await screen.findByRole("button", { name: /Alex Doe/ }));
 
   fireEvent.click(await screen.findByLabelText("Paracetamol"));

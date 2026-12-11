@@ -13,9 +13,6 @@ export const searchPharmacyPatients = async (req, res) => {
     const filters = {};
     for (const field of fields) {
       const value = typeof req.query[field] === "string" ? req.query[field].trim() : "";
-      if (value && value.length < 2) {
-        return res.status(400).json({ message: "Use at least 2 characters in each search field" });
-      }
       if (value) filters[field] = new RegExp(escapeRegex(value), "i");
     }
     if (Object.keys(filters).length === 0) {

@@ -28,6 +28,7 @@ export default function PharmacyPage() {
   const [selectedBill, setSelectedBill] = useState(null);
   const [selectedItems, setSelectedItems] = useState({});
   const [searching, setSearching] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
   const [loadingPatientData, setLoadingPatientData] = useState(false);
   const [creatingBill, setCreatingBill] = useState(false);
   const [error, setError] = useState("");
@@ -85,8 +86,6 @@ export default function PharmacyPage() {
     const price = Number(item.unitPrice);
     return Number.isInteger(quantity) && quantity > 0 && item.unitPrice !== "" && Number.isFinite(price) && price >= 0;
   });
-  const hasSearchFilters = Object.values(searchFilters).some((value) => value.trim());
-
   const handleSearch = async (event) => {
     event.preventDefault();
     const filters = Object.fromEntries(
@@ -98,19 +97,17 @@ export default function PharmacyPage() {
       setError("Enter a first name, last name, or patient barcode.");
       return;
     }
-    if (Object.values(filters).some((value) => value.length < 2)) {
-      setError("Use at least 2 characters in each field you fill.");
-      return;
-    }
-
     try {
       setSearching(true);
       setError("");
+      setPatients([]);
       const response = await searchPharmacyPatients(filters);
       setPatients(response.data);
+      setHasSearched(true);
     } catch (requestError) {
       setPatients([]);
       setError(requestError.response?.data?.message || "Could not search patients");
+      setHasSearched(false);
     } finally {
       setSearching(false);
     }
@@ -123,6 +120,7 @@ export default function PharmacyPage() {
     setSelectedBill(null);
     setSelectedItems({});
     setPatients([]);
+    setHasSearched(false);
     setSearchFilters({ givenName: "", familyName: "", barcode: "" });
   };
 
@@ -187,6 +185,7 @@ export default function PharmacyPage() {
                 onChange={(event) => {
                   setSearchFilters({ ...searchFilters, givenName: event.target.value });
                   setPatients([]);
+                  setHasSearched(false);
                   setError("");
                 }}
               />
@@ -200,6 +199,7 @@ export default function PharmacyPage() {
                 onChange={(event) => {
                   setSearchFilters({ ...searchFilters, familyName: event.target.value });
                   setPatients([]);
+                  setHasSearched(false);
                   setError("");
                 }}
               />
@@ -213,6 +213,7 @@ export default function PharmacyPage() {
                 onChange={(event) => {
                   setSearchFilters({ ...searchFilters, barcode: event.target.value });
                   setPatients([]);
+                  setHasSearched(false);
                   setError("");
                 }}
               />
@@ -240,7 +241,7 @@ export default function PharmacyPage() {
               ))}
             </div>
           )}
-          {!searching && hasSearchFilters && patients.length === 0 && !error && (
+          {!searching && hasSearched && patients.length === 0 && !error && (
             <p className="text-muted mt-3 mb-0">No matching patients found.</p>
           )}
         </div>
