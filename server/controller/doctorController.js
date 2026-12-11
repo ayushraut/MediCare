@@ -1,3 +1,5 @@
+import Doctor from "../model/doctorModel.js"
+
 // create doctor
 
 export const createDoctor = async (req, res) => {
