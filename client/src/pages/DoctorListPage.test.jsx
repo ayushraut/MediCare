@@ -36,7 +36,9 @@ test("filters doctors using all entered doctor fields", async () => {
 
   render(<DoctorListPage />);
 
-  await screen.findByText("9876543210");
+  expect(screen.getByRole("link", { name: "Back to Home" })).toHaveAttribute("href", "/");
+  expect(screen.queryByText("9876543210")).not.toBeInTheDocument();
+
   fireEvent.change(document.querySelector('[name="drName"]'), {
     target: { value: "anit" },
   });
@@ -56,4 +58,9 @@ test("filters doctors using all entered doctor fields", async () => {
   });
   expect(screen.getByText("9876543210")).toBeInTheDocument();
   expect(screen.queryByText("9999999999")).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: /clear/i }));
+  await waitFor(() => {
+    expect(screen.queryByText("9876543210")).not.toBeInTheDocument();
+  });
 });

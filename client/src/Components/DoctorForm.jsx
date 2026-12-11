@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { onlyNumbers } from "../Utils/inputFilters";
 
 const empty = { drName: "", drSurname: "", drMobile: "", drEmail: "" };
 
@@ -10,8 +11,12 @@ export default function DoctorForm({ initialData, onSubmit, loading, submitText 
     if (initialData) setForm({ ...empty, ...initialData });
   }, [initialData]);
 
-  const handleChange = (e) =>
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) => {
+    const value = e.target.name === "drMobile"
+      ? onlyNumbers(e.target.value).slice(0, 10)
+      : e.target.value;
+    setForm({ ...form, [e.target.name]: value });
+  };
 
   const validate = () => {
     const err = {};
@@ -36,6 +41,8 @@ export default function DoctorForm({ initialData, onSubmit, loading, submitText 
         name={name}
         value={form[name]}
         onChange={handleChange}
+        inputMode={name === "drMobile" ? "numeric" : undefined}
+        maxLength={name === "drMobile" ? 10 : undefined}
         className={`form-control ${errors[name] ? "is-invalid" : ""}`}
       />
       {errors[name] && <div className="invalid-feedback">{errors[name]}</div>}
@@ -50,7 +57,7 @@ export default function DoctorForm({ initialData, onSubmit, loading, submitText 
         {field("drMobile", "Mobile")}
         {field("drEmail", "Email", "email")}
       </div>
-      <button className="btn btn-primary mt-4" disabled={loading}>
+      <button className="btn btn-brand mt-4" disabled={loading}>
         {loading ? "Saving..." : submitText}
       </button>
     </form>
