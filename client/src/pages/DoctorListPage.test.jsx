@@ -40,13 +40,13 @@ test("filters doctors using all entered doctor fields", async () => {
   expect(screen.queryByText("9876543210")).not.toBeInTheDocument();
 
   fireEvent.change(document.querySelector('[name="drName"]'), {
-    target: { value: "anit" },
+    target: { value: "anit123" },
   });
   fireEvent.change(document.querySelector('[name="drSurname"]'), {
     target: { value: "SHAH" },
   });
   fireEvent.change(document.querySelector('[name="drMobile"]'), {
-    target: { value: "9876" },
+    target: { value: "987a6" },
   });
   fireEvent.change(document.querySelector('[name="drEmail"]'), {
     target: { value: "EXAMPLE.COM" },
@@ -56,6 +56,8 @@ test("filters doctors using all entered doctor fields", async () => {
   await waitFor(() => {
     expect(screen.getAllByRole("link", { name: /Edit Dr\./ })).toHaveLength(1);
   });
+  expect(document.querySelector('[name="drName"]')).toHaveValue("anit");
+  expect(document.querySelector('[name="drMobile"]')).toHaveValue("9876");
   expect(screen.getByText("9876543210")).toBeInTheDocument();
   expect(screen.queryByText("9999999999")).not.toBeInTheDocument();
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { onlyNumbers } from "../Utils/inputFilters";
+import { onlyAlphabets, onlyNumbers } from "../Utils/inputFilters";
 
 const empty = { drName: "", drSurname: "", drMobile: "", drEmail: "" };
 
@@ -14,7 +14,9 @@ export default function DoctorForm({ initialData, onSubmit, loading, submitText 
   const handleChange = (e) => {
     const value = e.target.name === "drMobile"
       ? onlyNumbers(e.target.value).slice(0, 10)
-      : e.target.value;
+      : ["drName", "drSurname"].includes(e.target.name)
+        ? onlyAlphabets(e.target.value)
+        : e.target.value;
     setForm({ ...form, [e.target.name]: value });
   };
 
@@ -35,9 +37,10 @@ export default function DoctorForm({ initialData, onSubmit, loading, submitText 
 
   const field = (name, label, type = "text") => (
     <div className="col-12 col-md-6">
-      <label className="form-label fw-semibold small">{label}</label>
+      <label htmlFor={name} className="form-label fw-semibold small">{label}</label>
       <input
         type={type}
+        id={name}
         name={name}
         value={form[name]}
         onChange={handleChange}

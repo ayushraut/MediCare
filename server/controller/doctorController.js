@@ -1,4 +1,5 @@
 import Doctor from "../model/doctorModel.js"
+import Patient from "../model/patientModel.js"
 
 // create doctor
 
@@ -70,6 +71,10 @@ export const deleteDoctor = async (req, res) => {
         if (!doctor) {
             return res.status(404).json({ message: "Delete Doctor" })
         }
+        await Patient.updateMany(
+            { doctors: doctor._id },
+            { $pull: { doctors: doctor._id } }
+        )
         res.status(200).json(doctor)
     } catch (error) {
         res.status(500).json({ message: "Not Delete" })

@@ -1,6 +1,8 @@
 import Patient from "../model/patientModel.js";
 import Medication from "../model/medicationModel.js";
+import Doctor from "../model/doctorModel.js";
 import Counter from "../model/counterModel.js";
+import mongoose from "mongoose";
 
 // barcode generate
 const generateBarcode = async () => {
@@ -81,8 +83,54 @@ export const searchPatients = async (req, res) => {
 // ---------- GET PATIENT BY ID ----------
 export const getPatientById = async (req, res) => {
     try {
-        const patient = await Patient.findById(req.params.id);
+        const patient = await Patient.findById(req.params.id).populate("doctors");
         if (!patient) return res.status(404).json({ message: "Patient not found" });
+        res.status(200).json(patient);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// ---------- ASSIGN DOCTOR TO PATIENT ----------
+export const addDoctorToPatient = async (req, res) => {
+    try {
+        const { patientId } = req.params;
+        const { doctorId } = req.body;
+
+        if (!mongoose.Types.ObjectId.isValid(patientId) || !mongoose.Types.ObjectId.isValid(doctorId)) {
+            return res.status(400).json({ message: "Valid patient and doctor IDs are required" });
+        }
+
+        const [patient, doctor] = await Promise.all([
+            Patient.findById(patientId),
+            Doctor.findById(doctorId),
+        ]);
+        if (!patient) return res.status(404).json({ message: "Patient not found" });
+        if (!doctor) return res.status(404).json({ message: "Doctor not found" });
+
+        await Patient.updateOne({ _id: patientId }, { $addToSet: { doctors: doctorId } });
+        const updatedPatient = await Patient.findById(patientId).populate("doctors");
+        res.status(200).json(updatedPatient);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// ---------- REMOVE DOCTOR FROM PATIENT ----------
+export const removeDoctorFromPatient = async (req, res) => {
+    try {
+        const { patientId, doctorId } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(patientId) || !mongoose.Types.ObjectId.isValid(doctorId)) {
+            return res.status(400).json({ message: "Valid patient and doctor IDs are required" });
+        }
+
+        const patient = await Patient.findByIdAndUpdate(
+            patientId,
+            { $pull: { doctors: doctorId } },
+            { new: true }
+        ).populate("doctors");
+        if (!patient) return res.status(404).json({ message: "Patient not found" });
+
         res.status(200).json(patient);
     } catch (error) {
         res.status(500).json({ message: error.message });

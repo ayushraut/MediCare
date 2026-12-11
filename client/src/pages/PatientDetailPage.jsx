@@ -6,15 +6,21 @@ import MedicationForm from "../Components/MedicationForm";
 import MedicationList from "../Components/MedicationList";
 import DeletePatientModal from "../Components/DeletePatientModal";
 import BackButton from "../Components/BackButton";
+import { getDoctors } from "../api/doctorApi";
+import { addDoctorToPatient, removeDoctorFromPatient } from "../api/patientApi";
 
 export default function PatientDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
 
   const [patient, setPatient] = useState(null);
+  const [doctors, setDoctors] = useState([]);
+  const [selectedDoctor, setSelectedDoctor] = useState("");
   const [medications, setMedications] = useState([]);
   const [tab, setTab] = useState("medications");
   const [error, setError] = useState("");
+  const [doctorError, setDoctorError] = useState("");
+  const [savingDoctor, setSavingDoctor] = useState(false);
 
   const [showDelete, setShowDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -31,12 +37,49 @@ export default function PatientDetailPage() {
         setPatient(res.data);
         await fetchMedications();
       } catch (err) {
-        setError(err.response?.data?.message || "Failed to load patient");
+        setError(err.response?.data?.message || "Failed to load patient details");
+        return;
+      }
+
+      try {
+        const doctorRes = await getDoctors();
+        setDoctors(doctorRes.data);
+      } catch (err) {
+        setDoctorError(err.response?.data?.message || "Failed to load doctors");
       }
     };
     load();
     // eslint-disable-next-line
   }, [id]);
+
+  const handleAddDoctor = async (event) => {
+    event.preventDefault();
+    if (!selectedDoctor) return;
+    try {
+      setSavingDoctor(true);
+      setDoctorError("");
+      const res = await addDoctorToPatient(id, selectedDoctor);
+      setPatient(res.data);
+      setSelectedDoctor("");
+    } catch (err) {
+      setDoctorError(err.response?.data?.message || "Failed to assign doctor");
+    } finally {
+      setSavingDoctor(false);
+    }
+  };
+
+  const handleRemoveDoctor = async (doctorId) => {
+    try {
+      setSavingDoctor(true);
+      setDoctorError("");
+      const res = await removeDoctorFromPatient(id, doctorId);
+      setPatient(res.data);
+    } catch (err) {
+      setDoctorError(err.response?.data?.message || "Failed to remove doctor");
+    } finally {
+      setSavingDoctor(false);
+    }
+  };
 
   const handleDeletePatient = async () => {
     try {
@@ -61,6 +104,7 @@ export default function PatientDetailPage() {
 
   const tabs = [
     { key: "overview", label: "Overview", icon: "bi-person-vcard" },
+    { key: "doctors", label: `Doctors (${patient.doctors?.length || 0})`, icon: "bi-person-plus" },
     { key: "medications", label: `Medications (${medications.length})`, icon: "bi-capsule" },
     { key: "add", label: "Add Medication", icon: "bi-plus-circle" },
   ];
@@ -104,6 +148,58 @@ export default function PatientDetailPage() {
                 <strong>Registered:</strong> {new Date(patient.createdAt).toLocaleDateString()}
               </div>
             </div>
+          )}
+
+          {tab === "doctors" && (
+            <section aria-label="Assigned doctors">
+              <h5 className="mb-3">Assigned Doctors</h5>
+              {doctorError && <div className="alert alert-danger">{doctorError}</div>}
+              <form className="d-flex flex-column flex-sm-row gap-2 mb-4" onSubmit={handleAddDoctor}>
+                <select
+                  className="form-select"
+                  aria-label="Select a doctor"
+                  value={selectedDoctor}
+                  onChange={(event) => setSelectedDoctor(event.target.value)}
+                  disabled={savingDoctor}
+                >
+                  <option value="">Select a doctor</option>
+                  {doctors
+                    .filter((doctor) => !patient.doctors?.some((assigned) => assigned._id === doctor._id))
+                    .map((doctor) => (
+                      <option key={doctor._id} value={doctor._id}>
+                        Dr. {doctor.drName} {doctor.drSurname}
+                      </option>
+                    ))}
+                </select>
+                <button className="btn btn-brand flex-shrink-0" type="submit" disabled={!selectedDoctor || savingDoctor}>
+                  {savingDoctor ? "Saving..." : "Assign Doctor"}
+                </button>
+              </form>
+
+              {patient.doctors?.length ? (
+                <ul className="list-group">
+                  {patient.doctors.map((doctor) => (
+                    <li className="list-group-item d-flex justify-content-between align-items-center" key={doctor._id}>
+                      <span>
+                        <strong>Dr. {doctor.drName} {doctor.drSurname}</strong>
+                        {doctor.drMobile && <span className="text-muted ms-2">{doctor.drMobile}</span>}
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-danger"
+                        disabled={savingDoctor}
+                        onClick={() => handleRemoveDoctor(doctor._id)}
+                        aria-label={`Remove Dr. ${doctor.drName} ${doctor.drSurname}`}
+                      >
+                        Remove
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-muted mb-0">No doctors are assigned to this patient yet.</p>
+              )}
+            </section>
           )}
 
           {tab === "medications" && (
