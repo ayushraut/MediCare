@@ -2,6 +2,7 @@ import Patient from "../model/patientModel.js";
 import Medication from "../model/medicationModel.js";
 import Doctor from "../model/doctorModel.js";
 import Counter from "../model/counterModel.js";
+import Admission from "../model/admissionModel.js";
 import mongoose from "mongoose";
 
 // barcode generate
@@ -194,6 +195,10 @@ export const deletePatient = async (req, res) => {
 
         // adhi tyachya medications delete kara, mag patient
         await Medication.deleteMany({ patientId: patient._id });
+        await Admission.updateMany(
+            { patientId: patient._id, dischargedAt: null },
+            { dischargedAt: new Date() }
+        );
         await patient.deleteOne();
 
         res.status(200).json({ message: "Patient removed from database" });

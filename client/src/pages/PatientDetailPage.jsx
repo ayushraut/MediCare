@@ -8,6 +8,7 @@ import DeletePatientModal from "../Components/DeletePatientModal";
 import BackButton from "../Components/BackButton";
 import { getDoctors } from "../api/doctorApi";
 import { addDoctorToPatient, removeDoctorFromPatient } from "../api/patientApi";
+import WardAdmissionPanel from "../Components/WardAdmissionPanel";
 
 export default function PatientDetailPage() {
   const { id } = useParams();
@@ -107,6 +108,7 @@ export default function PatientDetailPage() {
   const tabs = [
     { key: "overview", label: "Overview", icon: "bi-person-vcard" },
     { key: "doctors", label: `Doctors (${assignedDoctors.length})`, icon: "bi-person-plus" },
+    { key: "ward", label: "Ward & Bed", icon: "bi-hospital" },
     { key: "medications", label: `Medications (${medications.length})`, icon: "bi-capsule" },
     { key: "add", label: "Add Medication", icon: "bi-plus-circle" },
   ];
@@ -207,6 +209,8 @@ export default function PatientDetailPage() {
               )}
             </section>
           )}
+
+          {tab === "ward" && <WardAdmissionPanel patient={patient} />}
 
           {tab === "medications" && (
             <MedicationList medications={medications} onDeleted={fetchMedications} />

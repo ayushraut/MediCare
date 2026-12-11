@@ -41,6 +41,11 @@ export default function Layout() {
 
 
                     <div className="collapse navbar-collapse" id="nav">
+                        <div className="navbar-nav me-auto ms-md-3">
+                            <Link className="nav-link" to="/wards">
+                                <i className="bi bi-hospital me-1"></i>Wards &amp; Beds
+                            </Link>
+                        </div>
                         {/* User info + dropdown */}
                         <div className="dropdown ms-auto">
                             <button

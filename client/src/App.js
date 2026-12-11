@@ -16,6 +16,7 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 import DoctorListPage from "./pages/DoctorListPage";
 import AddDoctorPage from "./pages/AddDoctorPage";
 import EditDoctorPage from "./pages/EditDoctorPage";
+import WardPage from "./pages/WardPage";
 
 function NotFound() {
   return (
@@ -42,6 +43,7 @@ export default function App() {
           <Route path="patients" element={<PatientSearchPage />} />
           <Route path="patients/add" element={<AddPatientPage />} />
           <Route path="patients/:id" element={<PatientDetailPage />} />
+          <Route path="wards" element={<WardPage />} />
 
           {/* NEW: doctor routes */}
           <Route path="doctors" element={<DoctorListPage />} />
