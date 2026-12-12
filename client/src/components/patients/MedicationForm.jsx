@@ -7,6 +7,7 @@ import SelectField from "../common/SelectField";
 import api from "../../api/axios";
 import { useFieldConfig } from "../../context/FieldConfigContext";
 import AppModal from "../common/AppModal";
+import { MEDICATION_FREQUENCY_OPTIONS } from "./data/medicationOptions";
 
 const MedicationForm = ({ patient, onAdded }) => {
   const { isVisible } = useFieldConfig();
@@ -92,7 +93,7 @@ const MedicationForm = ({ patient, onAdded }) => {
             error={formik.errors.frequency}
             touched={formik.touched.frequency}
             required
-            options={["Once a day", "Twice a day", "Thrice a day", "Every 6 hours", "As needed"]}
+            options={MEDICATION_FREQUENCY_OPTIONS}
           />
           <DateField
             column={show("endDate") ? 6 : 12}

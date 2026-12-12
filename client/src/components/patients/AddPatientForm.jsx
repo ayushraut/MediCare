@@ -7,6 +7,7 @@ import SelectField from "../common/SelectField";
 import api from "../../api/axios";
 import { onlyNumbers, onlyAlphabets } from "../../utils/inputFilters";
 import AppModal from "../common/AppModal";
+import { PATIENT_SEX_OPTIONS } from "./data/patientOptions";
 
 const AddPatientForm = ({ onSuccess, onCancel }) => {
   const [dialog, setDialog] = useState(null);
@@ -84,7 +85,7 @@ const AddPatientForm = ({ onSuccess, onCancel }) => {
             error={formik.errors.sex}
             touched={formik.touched.sex}
             required
-            options={["Male", "Female", "Other"]}
+            options={PATIENT_SEX_OPTIONS}
           />
           <DateField
             column={6}

@@ -4,6 +4,7 @@ import InputField from "../common/InputField";
 import SelectField from "../common/SelectField";
 import { useFieldConfig } from "../../context/FieldConfigContext";
 import { onlyNumbers, onlyAlphabets } from "../../utils/inputFilters";
+import { PATIENT_SEX_OPTIONS } from "./data/patientOptions";
 
 const initialValues = {
   barcode: "",
@@ -92,7 +93,7 @@ const PatientSearchForm = ({ onSearch, onClear }) => {
             onBlur={formik.handleBlur}
             error={formik.errors.sex}
             touched={formik.touched.sex}
-            options={["Male", "Female", "Other"]}
+            options={PATIENT_SEX_OPTIONS}
           />
         )}
         {show("birthDate") && (

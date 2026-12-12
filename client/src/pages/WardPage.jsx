@@ -5,6 +5,7 @@ import { createWard, deleteWard, getWards } from "../api/wardApi";
 import AppModal from "../components/common/AppModal";
 import InputField from "../components/common/InputField";
 import SelectField from "../components/common/SelectField";
+import { WARD_TYPE_OPTIONS } from "../components/wards/data/wardOptions";
 
 const initialForm = {
   name: "",
@@ -12,8 +13,6 @@ const initialForm = {
   floor: "",
   bedCount: "10",
 };
-const wardTypes = ["General", "ICU", "Maternity", "Pediatric", "Emergency", "Other"];
-
 const WardPage = () => {
   const [wards, setWards] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -107,7 +106,7 @@ const WardPage = () => {
                 error={formik.errors.wardType}
                 touched={formik.touched.wardType}
                 required
-                options={wardTypes}
+                options={WARD_TYPE_OPTIONS}
                 includeEmpty={false}
               />
               <InputField
