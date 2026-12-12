@@ -1,21 +1,20 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import api from "../api/axios";
 import {
   createPharmacyBill,
   getPatientBills,
   searchPharmacyPatients,
 } from "../api/pharmacyApi";
+import { getPatientMedications } from "../api/patientApi";
 import PharmacyPage from "./PharmacyPage";
-
-jest.mock("../api/axios", () => ({
-  __esModule: true,
-  default: { get: jest.fn() },
-}));
 
 jest.mock("../api/pharmacyApi", () => ({
   createPharmacyBill: jest.fn(),
   getPatientBills: jest.fn(),
   searchPharmacyPatients: jest.fn(),
+}));
+
+jest.mock("../api/patientApi", () => ({
+  getPatientMedications: jest.fn(),
 }));
 
 const patient = {
@@ -36,11 +35,10 @@ const medication = {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  searchPharmacyPatients.mockResolvedValue({ data: [patient] });
-  getPatientBills.mockResolvedValue({ data: [] });
-  api.get.mockResolvedValue({ data: [medication] });
+  searchPharmacyPatients.mockResolvedValue([patient]);
+  getPatientBills.mockResolvedValue([]);
+  getPatientMedications.mockResolvedValue([medication]);
   createPharmacyBill.mockResolvedValue({
-    data: {
       _id: "bill-1",
       invoiceNumber: "PH-000001",
       patient,
@@ -54,7 +52,6 @@ beforeEach(() => {
         unitPricePaise: 1050,
         lineTotalPaise: 2100,
       }],
-    },
   });
 });
 

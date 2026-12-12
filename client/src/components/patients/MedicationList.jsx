@@ -1,15 +1,15 @@
 import { useState } from "react";
-import api from "../../api/axios";
 import Pagination from "../common/Pagination";
 import AppModal from "../common/AppModal";
+import usePatientApi from "../../hooks/usePatientApi";
 
 const LIMIT = 10;
 
 const MedicationList = ({ medications, onDeleted }) => {
   const [page, setPage] = useState(1);
   const [toDelete, setToDelete] = useState(null); // delete karaychi medication
-  const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const { deleteMedication, deletingMedication } = usePatientApi();
 
   const total = medications.length;
   const totalPages = Math.max(1, Math.ceil(total / LIMIT));
@@ -20,15 +20,12 @@ const MedicationList = ({ medications, onDeleted }) => {
 
   const handleDelete = async () => {
     try {
-      setDeleting(true);
-      await api.delete(`/medication/${toDelete._id}`);
+      await deleteMedication(toDelete._id);
       setToDelete(null);
       onDeleted();
     } catch (err) {
       setToDelete(null);
       setDeleteError(err.response?.data?.message || "Failed to delete medication");
-    } finally {
-      setDeleting(false);
     }
   };
 
@@ -127,7 +124,7 @@ const MedicationList = ({ medications, onDeleted }) => {
           message={`${toDelete.medicineName} (${toDelete.dosage})`}
           details="This medication will be permanently deleted from the database. This action cannot be undone."
           confirmText="Yes, Delete"
-          loading={deleting}
+          loading={deletingMedication}
           onConfirm={handleDelete}
           onCancel={() => setToDelete(null)}
         />

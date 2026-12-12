@@ -1,7 +1,11 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import api from "../api/axios";
 import { getDoctors } from "../api/doctorApi";
-import { addDoctorToPatient, removeDoctorFromPatient } from "../api/patientApi";
+import {
+  addDoctorToPatient,
+  getPatient,
+  getPatientMedications,
+  removeDoctorFromPatient,
+} from "../api/patientApi";
 import PatientDetailPage from "./PatientDetailPage";
 
 jest.mock("react-router-dom", () => ({
@@ -11,14 +15,11 @@ jest.mock("react-router-dom", () => ({
   useParams: () => ({ id: "patient-1" }),
 }));
 
-jest.mock("../api/axios", () => ({
-  __esModule: true,
-  default: { get: jest.fn(), delete: jest.fn() },
-}));
-
 jest.mock("../api/doctorApi", () => ({ getDoctors: jest.fn() }));
 jest.mock("../api/patientApi", () => ({
   addDoctorToPatient: jest.fn(),
+  getPatient: jest.fn(),
+  getPatientMedications: jest.fn(),
   removeDoctorFromPatient: jest.fn(),
 }));
 
@@ -29,15 +30,9 @@ const doctors = [
 
 beforeEach(() => {
   jest.clearAllMocks();
-  api.get.mockImplementation((path) => {
-    if (path === "/patient/patient-1") {
-      return Promise.resolve({
-        data: { _id: "patient-1", givenName: "Alex", familyName: "Doe", doctors: [] },
-      });
-    }
-    return Promise.resolve({ data: [] });
-  });
-  getDoctors.mockResolvedValue({ data: doctors });
+  getPatient.mockResolvedValue({ _id: "patient-1", givenName: "Alex", familyName: "Doe", doctors: [] });
+  getPatientMedications.mockResolvedValue([]);
+  getDoctors.mockResolvedValue(doctors);
 });
 
 test("assigns multiple doctors to a patient and allows removing one", async () => {
@@ -45,24 +40,20 @@ test("assigns multiple doctors to a patient and allows removing one", async () =
   addDoctorToPatient.mockImplementation(async (_patientId, doctorId) => {
     assigned.push(doctors.find((doctor) => doctor._id === doctorId));
     return {
-      data: {
-        _id: "patient-1",
-        givenName: "Alex",
-        familyName: "Doe",
-        doctors: [...assigned],
-      },
+      _id: "patient-1",
+      givenName: "Alex",
+      familyName: "Doe",
+      doctors: [...assigned],
     };
   });
   removeDoctorFromPatient.mockImplementation(async (_patientId, doctorId) => {
     const remaining = assigned.filter((doctor) => doctor._id !== doctorId);
     assigned.splice(0, assigned.length, ...remaining);
     return {
-      data: {
-        _id: "patient-1",
-        givenName: "Alex",
-        familyName: "Doe",
-        doctors: [...assigned],
-      },
+      _id: "patient-1",
+      givenName: "Alex",
+      familyName: "Doe",
+      doctors: [...assigned],
     };
   });
 

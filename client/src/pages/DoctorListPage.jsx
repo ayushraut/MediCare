@@ -1,46 +1,43 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { getDoctors, deleteDoctor } from "../api/doctorApi";
 import DoctorSearchForm from "../components/doctors/DoctorSearchForm";
 import BackButton from "../components/common/BackButton";
 import AppModal from "../components/common/AppModal";
+import useDoctorApi from "../hooks/useDoctorApi";
 
 const DoctorListPage = () => {
-  const [doctors, setDoctors] = useState([]);
   const [filters, setFilters] = useState({});
   const [searched, setSearched] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
   const [doctorToDelete, setDoctorToDelete] = useState(null);
-  const [deleting, setDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState("");
+  const {
+    doctors,
+    clearDoctors,
+    fetchDoctors,
+    deleteDoctor,
+    loading,
+    loadError,
+    clearLoadError,
+    deletingDoctor,
+    deleteError,
+    clearDeleteError,
+  } = useDoctorApi();
 
   const handleSearch = async (values) => {
     try {
-      setLoading(true);
-      setError("");
-      const res = await getDoctors();
-      setDoctors(res.data);
+      await fetchDoctors();
       setFilters(values);
       setSearched(true);
     } catch {
-      setError("Could not load doctors");
-    } finally {
-      setLoading(false);
+      setSearched(true);
     }
   };
 
   const handleDelete = async () => {
     try {
-      setDeleting(true);
       await deleteDoctor(doctorToDelete._id);
-      setDoctors((prev) => prev.filter((doctor) => doctor._id !== doctorToDelete._id));
       setDoctorToDelete(null);
     } catch {
       setDoctorToDelete(null);
-      setDeleteError("Could not delete doctor");
-    } finally {
-      setDeleting(false);
     }
   };
 
@@ -53,10 +50,10 @@ const DoctorListPage = () => {
   );
 
   const handleClear = () => {
-    setDoctors([]);
+    clearDoctors();
     setFilters({});
     setSearched(false);
-    setError("");
+    clearLoadError();
   };
 
   return (
@@ -81,7 +78,7 @@ const DoctorListPage = () => {
         </div>
       </div>
 
-      {error && <div className="alert alert-danger">{error}</div>}
+      {loadError && <div className="alert alert-danger">{loadError}</div>}
 
       {loading && (
         <div className="text-center py-4">
@@ -173,7 +170,7 @@ const DoctorListPage = () => {
           message={`Dr. ${doctorToDelete.drName} ${doctorToDelete.drSurname}`}
           details="This doctor will be permanently deleted. This action cannot be undone."
           confirmText="Delete Doctor"
-          loading={deleting}
+          loading={deletingDoctor}
           onConfirm={handleDelete}
           onCancel={() => setDoctorToDelete(null)}
         />
@@ -183,7 +180,10 @@ const DoctorListPage = () => {
           variant="alert"
           title="Unable to delete doctor"
           message={deleteError}
-          onClose={() => setDeleteError("")}
+          onClose={() => {
+            clearDeleteError();
+            setDoctorToDelete(null);
+          }}
         />
       )}
     </div>

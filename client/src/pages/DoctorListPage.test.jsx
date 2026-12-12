@@ -15,8 +15,7 @@ jest.mock("../api/doctorApi", () => ({
 }));
 
 test("filters doctors using all entered doctor fields", async () => {
-  getDoctors.mockResolvedValue({
-    data: [
+  getDoctors.mockResolvedValue([
       {
         _id: "1",
         drName: "Anita",
@@ -31,8 +30,7 @@ test("filters doctors using all entered doctor fields", async () => {
         drMobile: "9999999999",
         drEmail: "anita.other@example.com",
       },
-    ],
-  });
+    ]);
 
   render(<DoctorListPage />);
 

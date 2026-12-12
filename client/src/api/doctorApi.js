@@ -1,13 +1,31 @@
-// Use the same axios instance your other API files use.
-// Change this import to match your project (e.g. "./axios" or "./api").
-import API from "./axios";
+import api from "./axios";
 
-export const getDoctors = () => API.get("/doctor/all");
-export const getDoctorById = (id) => API.get(`/doctor/getAll/${id}`);
-export const createDoctor = (data) => API.post("/doctor/create", data);
-export const updateDoctor = (id, data) => API.put(`/doctor/update/${id}`, data);
-export const deleteDoctor = (id) => API.delete(`/doctor/delete/${id}`);
+export const getDoctors = async () => {
+  const response = await api.get("/doctor/all");
+  return response.data;
+};
 
-// Needs a new backend API (we build this next)
-export const assignDoctorToPatient = (patientId, doctorId) =>
-  API.put(`/patients/${patientId}/assign-doctor`, { doctorId });
+export const getDoctorById = async (id) => {
+  const response = await api.get(`/doctor/getAll/${id}`);
+  return response.data;
+};
+
+export const createDoctor = async (data) => {
+  const response = await api.post("/doctor/create", data);
+  return response.data;
+};
+
+export const updateDoctor = async (id, data) => {
+  const response = await api.put(`/doctor/update/${id}`, data);
+  return response.data;
+};
+
+export const deleteDoctor = async (id) => {
+  const response = await api.delete(`/doctor/delete/${id}`);
+  return response.data;
+};
+
+export const assignDoctorToPatient = async (patientId, doctorId) => {
+  const response = await api.put(`/patients/${patientId}/assign-doctor`, { doctorId });
+  return response.data;
+};

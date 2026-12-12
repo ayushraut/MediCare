@@ -4,13 +4,14 @@ import * as Yup from "yup";
 import DateField from "../common/DateField";
 import InputField from "../common/InputField";
 import SelectField from "../common/SelectField";
-import api from "../../api/axios";
 import { useFieldConfig } from "../../context/FieldConfigContext";
 import AppModal from "../common/AppModal";
 import { MEDICATION_FREQUENCY_OPTIONS } from "./data/medicationOptions";
+import usePatientApi from "../../hooks/usePatientApi";
 
 const MedicationForm = ({ patient, onAdded }) => {
   const { isVisible } = useFieldConfig();
+  const { createMedication } = usePatientApi();
   const [dialog, setDialog] = useState(null);
   const show = (name) => isVisible("medication", name);
 
@@ -20,7 +21,7 @@ const MedicationForm = ({ patient, onAdded }) => {
       const payload = Object.fromEntries(
         Object.entries(values).filter(([k, v]) => show(k) && v !== "")
       );
-      await api.post(`/patient/${patient._id}/medication`, payload);
+      await createMedication(patient._id, payload);
       resetForm();
       onAdded();
     } catch (error) {

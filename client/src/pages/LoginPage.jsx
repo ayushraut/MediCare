@@ -3,14 +3,14 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import InputField from "../components/common/InputField";
-import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
+import useAuthApi from "../hooks/useAuthApi";
 
 const LoginPage = () => {
   const { user, login } = useAuth();
+  const { login: loginRequest, loginError } = useAuthApi();
   const navigate = useNavigate();
   const location = useLocation();
-  const [error, setError] = useState("");
   const [show, setShow] = useState(false);
 
   const from = location.state?.from?.pathname || "/";
@@ -28,12 +28,11 @@ const LoginPage = () => {
     }),
     onSubmit: async (values, { setSubmitting }) => {
       try {
-        setError("");
-        const response = await api.post("/auth/login", values);
-        login(response.data);
+        const userData = await loginRequest(values);
+        login(userData);
         navigate(from, { replace: true });
-      } catch (requestError) {
-        setError(requestError.response?.data?.message || "Server error, try again");
+      } catch {
+        // The API hook stores the request error for display.
       } finally {
         setSubmitting(false);
       }
@@ -64,7 +63,7 @@ const LoginPage = () => {
               Password updated successfully. Please log in with your new password.
             </div>
           )}
-          {error && <div className="alert alert-danger py-2">{error}</div>}
+          {loginError && <div className="alert alert-danger py-2">{loginError}</div>}
 
           <form onSubmit={formik.handleSubmit} noValidate>
             <InputField

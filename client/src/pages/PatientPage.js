@@ -1,10 +1,10 @@
 import { useState } from "react";
-import api from "../api/axios";
 import PatientSearchForm from "../components/patients/PatientSearchForm";
 import PatientList from "../components/patients/PatientList";
 import AddPatientForm from "../components/patients/AddPatientForm";
 import MedicationForm from "../components/patients/MedicationForm";
 import MedicationList from "../components/patients/MedicationList";
+import usePatientApi from "../hooks/usePatientApi";
 
 const PatientPage = () => {
   const [patients, setPatients] = useState([]);
@@ -12,28 +12,32 @@ const PatientPage = () => {
   const [medications, setMedications] = useState([]);
   const [showAdd, setShowAdd] = useState(false);
   const [searched, setSearched] = useState(false);
+  const [error, setError] = useState("");
+  const { searchPatients, getPatientMedications } = usePatientApi();
 
   const handleSearch = async (values) => {
     try {
       // empty values kadhun taka
       const params = Object.fromEntries(Object.entries(values).filter(([, v]) => v !== ""));
-      const res = await api.get("/patients/search", { params });
-      setPatients(res.data);
+      const result = await searchPatients(params);
+      setPatients(result.patients);
       setSearched(true);
       setSelectedPatient(null);
       setMedications([]);
       setShowAdd(false);
-    } catch (error) {
-      console.log(error);
+      setError("");
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Could not search patients");
     }
   };
 
   const fetchMedications = async (patientId) => {
     try {
-      const res = await api.get(`/patient/${patientId}/medications`);
-      setMedications(res.data);
-    } catch (error) {
-      console.log(error);
+      const result = await getPatientMedications(patientId);
+      setMedications(result);
+      setError("");
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Could not load patient medications");
     }
   };
 
@@ -52,6 +56,7 @@ const PatientPage = () => {
   return (
     <div style={{ maxWidth: 900, margin: "20px auto", padding: 16 }}>
       <h1>Hospital Management</h1>
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
       {showAdd ? (
         <AddPatientForm onSuccess={handlePatientAdded} onCancel={() => setShowAdd(false)} />

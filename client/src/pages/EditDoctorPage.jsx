@@ -2,31 +2,39 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import DoctorForm from "../components/doctors/DoctorForm";
 import BackButton from "../components/common/BackButton";
-import { getDoctorById, updateDoctor } from "../api/doctorApi";
+import useDoctorApi from "../hooks/useDoctorApi";
 
 const EditDoctorPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [doctor, setDoctor] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const {
+    getDoctorById,
+    updateDoctor,
+    loadingDoctor,
+    doctorError,
+    updatingDoctor,
+    updateError,
+  } = useDoctorApi();
 
   useEffect(() => {
-    getDoctorById(id)
-      .then((res) => setDoctor(res.data))
-      .catch(() => setError("Doctor not found"));
-  }, [id]);
+    const loadDoctor = async () => {
+      try {
+        setDoctor(await getDoctorById(id));
+      } catch {
+        // The API hook stores the request error for display.
+      }
+    };
+
+    loadDoctor();
+  }, [getDoctorById, id]);
 
   const handleSubmit = async (data) => {
     try {
-      setLoading(true);
-      setError("");
       await updateDoctor(id, data);
       navigate("/doctors");
-    } catch (err) {
-      setError(err.response?.data?.message || "Could not update doctor");
-    } finally {
-      setLoading(false);
+    } catch {
+      // The API hook stores the request error for display.
     }
   };
 
@@ -40,12 +48,15 @@ const EditDoctorPage = () => {
         <div className="card">
           <div className="card-body p-4">
             <h3 className="mb-4">Update Doctor</h3>
-            {error && <div className="alert alert-danger">{error}</div>}
+            {(doctorError || updateError) && (
+              <div className="alert alert-danger">{updateError || doctorError}</div>
+            )}
+            {loadingDoctor && <div className="spinner-border text-primary" role="status" />}
             {doctor && (
               <DoctorForm
                 initialData={doctor}
                 onSubmit={handleSubmit}
-                loading={loading}
+                loading={updatingDoctor}
                 submitText="Save Changes"
               />
             )}

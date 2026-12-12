@@ -1,10 +1,16 @@
 import api from "./axios";
 
-export const searchPharmacyPatients = (filters) =>
-  api.get("/pharmacy/patients", { params: filters });
+export const searchPharmacyPatients = async (filters) => {
+  const response = await api.get("/pharmacy/patients", { params: filters });
+  return response.data;
+};
 
-export const getPatientBills = (patientId) =>
-  api.get(`/pharmacy/patients/${patientId}/bills`);
+export const getPatientBills = async (patientId) => {
+  const response = await api.get(`/pharmacy/patients/${patientId}/bills`);
+  return response.data;
+};
 
-export const createPharmacyBill = (bill) =>
-  api.post("/pharmacy/bills", bill);
+export const createPharmacyBill = async (bill) => {
+  const response = await api.post("/pharmacy/bills", bill);
+  return response.data;
+};

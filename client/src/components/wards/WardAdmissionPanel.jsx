@@ -2,12 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useFormik } from "formik";
 import { Link } from "react-router-dom";
 import SelectField from "../common/SelectField";
-import {
-  assignPatientToBed,
-  dischargePatient,
-  getPatientAdmission,
-  getWards,
-} from "../../api/wardApi";
+import useWardApi from "../../hooks/useWardApi";
 
 const WardAdmissionPanel = ({ patient }) => {
   const [wards, setWards] = useState([]);
@@ -15,17 +10,23 @@ const WardAdmissionPanel = ({ patient }) => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const {
+    getWards,
+    getPatientAdmission,
+    assignPatientToBed,
+    dischargePatient,
+  } = useWardApi();
 
   const load = async () => {
     try {
       setLoading(true);
       setError("");
-      const [wardResponse, admissionResponse] = await Promise.all([
+      const [wardList, currentAdmission] = await Promise.all([
         getWards(),
         getPatientAdmission(patient._id),
       ]);
-      setWards(wardResponse.data);
-      setAdmission(admissionResponse.data);
+      setWards(wardList);
+      setAdmission(currentAdmission);
     } catch (requestError) {
       setError(requestError.response?.data?.message || "Failed to load ward assignment");
     } finally {

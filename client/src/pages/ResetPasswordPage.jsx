@@ -3,13 +3,20 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import InputField from "../components/common/InputField";
-import api from "../api/axios";
 import { onlyNumbers } from "../utils/inputFilters";
+import useAuthApi from "../hooks/useAuthApi";
 
 const ResetPasswordPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [error, setError] = useState("");
+  const {
+    requestPasswordReset,
+    passwordResetRequestError,
+    clearPasswordResetRequestError,
+    resetPassword,
+    resetPasswordError,
+    clearResetPasswordError,
+  } = useAuthApi();
   const [info, setInfo] = useState("A 6-digit code has been sent to your email.");
   const [cooldown, setCooldown] = useState(60);
 
@@ -21,26 +28,26 @@ const ResetPasswordPage = () => {
 
   const handleResend = async (email) => {
     try {
-      setError("");
-      await api.post("/auth/forgot-password", { email });
+      clearResetPasswordError();
+      await requestPasswordReset(email);
       setInfo("A new code has been sent.");
       setCooldown(60);
-    } catch (err) {
-      setError(err.response?.data?.message || "Could not resend code");
+    } catch {
+      // The API hook stores the request error for display.
     }
   };
 
   const handleSubmit = async (values, { setSubmitting }) => {
     try {
-      setError("");
-      await api.post("/auth/reset-password", {
+      clearPasswordResetRequestError();
+      await resetPassword({
         email: values.email,
         code: values.code,
         newPassword: values.newPassword,
       });
       navigate("/login", { state: { passwordReset: true } });
-    } catch (err) {
-      setError(err.response?.data?.message || "Server error, try again");
+    } catch {
+      // The API hook stores the request error for display.
     } finally {
       setSubmitting(false);
     }
@@ -65,6 +72,7 @@ const ResetPasswordPage = () => {
     }),
     onSubmit: handleSubmit,
   });
+  const error = resetPasswordError || passwordResetRequestError;
 
   return (
     <div className="auth-wrapper">

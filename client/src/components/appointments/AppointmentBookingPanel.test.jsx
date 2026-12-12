@@ -20,16 +20,17 @@ const doctor = { _id: "doctor-1", drName: "Anita", drSurname: "Shah" };
 
 beforeEach(() => {
   jest.clearAllMocks();
-  getDoctors.mockResolvedValue({ data: [doctor] });
-  getPatientAppointments.mockResolvedValue({ data: [] });
+  getDoctors.mockResolvedValue([doctor]);
+  getPatientAppointments.mockResolvedValue([]);
   getDoctorAvailability.mockImplementation(async (_doctorId, month) => ({
-    data: {
-      today: `${month}-01`,
-      days: [{ date: `${month}-15`, availableSlots: ["09:00"] }],
-    },
+    today: `${month}-01`,
+    days: [{ date: `${month}-15`, availableSlots: ["09:00"] }],
   }));
   bookAppointment.mockImplementation(async (appointment) => ({
-    data: { ...appointment, _id: "appointment-1", status: "booked", doctorId: doctor },
+    ...appointment,
+    _id: "appointment-1",
+    status: "booked",
+    doctorId: doctor,
   }));
 });
 

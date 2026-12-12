@@ -1,40 +1,39 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import api from "../api/axios";
 import PatientSearchForm from "../components/patients/PatientSearchForm";
 import PatientList from "../components/patients/PatientList";
 import Pagination from "../components/common/Pagination";
+import usePatientApi from "../hooks/usePatientApi";
 
 const LIMIT = 10;
 
 const PatientSearchPage = () => {
   const [patients, setPatients] = useState([]);
   const [searched, setSearched] = useState(false);
-  const [loading, setLoading] = useState(false);
-
   const [lastValues, setLastValues] = useState({}); // last search filters
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
+  const {
+    searchPatients,
+    searchingPatients: loading,
+    searchError,
+    clearSearchError,
+  } = usePatientApi();
 
   const fetchPatients = async (values, pageNo = 1) => {
     try {
-      setLoading(true);
       const filters = Object.fromEntries(Object.entries(values).filter(([, v]) => v !== ""));
-      const res = await api.get("/patients/search", {
-        params: { ...filters, page: pageNo, limit: LIMIT },
-      });
-
-      setPatients(res.data.patients);
-      setTotal(res.data.total);
-      setTotalPages(res.data.totalPages);
-      setPage(res.data.page);
+      const result = await searchPatients({ ...filters, page: pageNo, limit: LIMIT });
+      setPatients(result.patients);
+      setTotal(result.total);
+      setTotalPages(result.totalPages);
+      setPage(result.page);
       setLastValues(values);
       setSearched(true);
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setLoading(false);
+    } catch {
+      setPatients([]);
+      setSearched(true);
     }
   };
 
@@ -54,6 +53,7 @@ const PatientSearchPage = () => {
     setPage(1);
     setTotal(0);
     setTotalPages(1);
+    clearSearchError();
   };
 
   return (
@@ -70,6 +70,8 @@ const PatientSearchPage = () => {
           <PatientSearchForm onSearch={handleSearch} onClear={handleClear} />
         </div>
       </div>
+
+      {searchError && <div className="alert alert-danger" role="alert">{searchError}</div>}
 
       {loading && (
         <div className="text-center py-4">

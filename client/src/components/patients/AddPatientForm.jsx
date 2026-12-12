@@ -4,19 +4,20 @@ import * as Yup from "yup";
 import DateField from "../common/DateField";
 import InputField from "../common/InputField";
 import SelectField from "../common/SelectField";
-import api from "../../api/axios";
 import { onlyNumbers, onlyAlphabets } from "../../utils/inputFilters";
 import AppModal from "../common/AppModal";
 import { PATIENT_SEX_OPTIONS } from "./data/patientOptions";
+import usePatientApi from "../../hooks/usePatientApi";
 
 const AddPatientForm = ({ onSuccess, onCancel }) => {
   const [dialog, setDialog] = useState(null);
+  const { createPatient } = usePatientApi();
 
   const handleSubmit = async (values, { resetForm, setSubmitting }) => {
     try {
-      const res = await api.post("/patient", values);
+      const patient = await createPatient(values);
       resetForm();
-      onSuccess(res.data);
+      onSuccess(patient);
     } catch (error) {
       setDialog(error.response?.data?.message || "Something went wrong");
     } finally {

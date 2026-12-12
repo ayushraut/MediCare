@@ -1,21 +1,19 @@
-import { useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { Link, useNavigate } from "react-router-dom";
 import InputField from "../components/common/InputField";
-import api from "../api/axios";
+import useAuthApi from "../hooks/useAuthApi";
 
 const ForgotPasswordPage = () => {
   const navigate = useNavigate();
-  const [error, setError] = useState("");
+  const { requestPasswordReset, passwordResetRequestError } = useAuthApi();
 
   const handleSubmit = async (values, { setSubmitting }) => {
     try {
-      setError("");
-      await api.post("/auth/forgot-password", values);
+      await requestPasswordReset(values.email);
       navigate("/reset-password", { state: { email: values.email.trim() } });
-    } catch (err) {
-      setError(err.response?.data?.message || "Server error, try again");
+    } catch {
+      // The API hook stores the request error for display.
     } finally {
       setSubmitting(false);
     }
@@ -43,7 +41,7 @@ const ForgotPasswordPage = () => {
             <p className="text-muted mb-0">Enter your email, and we will send you a 6-digit code.</p>
           </div>
 
-          {error && <div className="alert alert-danger py-2">{error}</div>}
+          {passwordResetRequestError && <div className="alert alert-danger py-2">{passwordResetRequestError}</div>}
 
           <form onSubmit={formik.handleSubmit} noValidate>
             <InputField

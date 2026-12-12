@@ -2,13 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useFormik } from "formik";
 import AppModal from "../common/AppModal";
 import SelectField from "../common/SelectField";
-import { getDoctors } from "../../api/doctorApi";
-import {
-  bookAppointment,
-  cancelAppointment,
-  getDoctorAvailability,
-  getPatientAppointments,
-} from "../../api/appointmentApi";
+import useAppointmentApi from "../../hooks/useAppointmentApi";
+import useDoctorApi from "../../hooks/useDoctorApi";
 
 const getMonthKey = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
@@ -30,6 +25,13 @@ const formatDate = (date) =>
   });
 
 const AppointmentBookingPanel = ({ patientId }) => {
+  const { fetchDoctors } = useDoctorApi();
+  const {
+    bookAppointment,
+    cancelAppointment,
+    getDoctorAvailability,
+    getPatientAppointments,
+  } = useAppointmentApi();
   const [doctors, setDoctors] = useState([]);
   const [appointments, setAppointments] = useState([]);
   const [month, setMonth] = useState(() => getMonthKey(new Date()));
@@ -50,14 +52,14 @@ const AppointmentBookingPanel = ({ patientId }) => {
       if (!selectedDate || !values.selectedTime) return;
       try {
         setSaving(true);
-        const response = await bookAppointment({
+        const appointment = await bookAppointment({
           patientId,
           doctorId: values.doctorId,
           appointmentDate: selectedDate,
           startTime: values.selectedTime,
         });
         setAppointments((previous) =>
-          [...previous, response.data].sort((left, right) =>
+          [...previous, appointment].sort((left, right) =>
             `${left.appointmentDate}${left.startTime}`.localeCompare(`${right.appointmentDate}${right.startTime}`)
           )
         );
@@ -84,12 +86,12 @@ const AppointmentBookingPanel = ({ patientId }) => {
     const load = async () => {
       try {
         const [doctorResponse, appointmentResponse] = await Promise.all([
-          getDoctors(),
+          fetchDoctors(),
           getPatientAppointments(patientId),
         ]);
         if (!active) return;
-        setDoctors(doctorResponse.data);
-        setAppointments(appointmentResponse.data);
+        setDoctors(doctorResponse);
+        setAppointments(appointmentResponse);
       } catch (error) {
         if (active) {
           setDialog({
@@ -103,7 +105,7 @@ const AppointmentBookingPanel = ({ patientId }) => {
     };
     load();
     return () => { active = false; };
-  }, [patientId, setAppointments, setDialog]);
+  }, [fetchDoctors, getPatientAppointments, patientId]);
 
   useEffect(() => {
     setSelectedDate("");
@@ -117,8 +119,8 @@ const AppointmentBookingPanel = ({ patientId }) => {
     setCalendarLoading(true);
     setAvailability((previous) => ({ ...previous, days: [] }));
     getDoctorAvailability(doctorId, month)
-      .then((response) => {
-        if (active) setAvailability(response.data);
+      .then((result) => {
+        if (active) setAvailability(result);
       })
       .catch((error) => {
         if (active) {
@@ -133,7 +135,7 @@ const AppointmentBookingPanel = ({ patientId }) => {
       });
 
     return () => { active = false; };
-  }, [doctorId, month, refreshAvailability, setBookingFieldValue, setDialog, setSelectedDate]);
+  }, [doctorId, getDoctorAvailability, month, refreshAvailability, setBookingFieldValue]);
 
   const daysByDate = useMemo(
     () => new Map(availability.days.map((day) => [day.date, day.availableSlots])),

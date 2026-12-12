@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useFormik } from "formik";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
-import api from "../api/axios";
 import PatientHeader from "../components/patients/PatientHeader";
 import MedicationForm from "../components/patients/MedicationForm";
 import MedicationList from "../components/patients/MedicationList";
@@ -9,10 +8,10 @@ import BackButton from "../components/common/BackButton";
 import AppModal from "../components/common/AppModal";
 import InputField from "../components/common/InputField";
 import SelectField from "../components/common/SelectField";
-import { getDoctors } from "../api/doctorApi";
-import { addDoctorToPatient, removeDoctorFromPatient } from "../api/patientApi";
 import WardAdmissionPanel from "../components/wards/WardAdmissionPanel";
 import AppointmentBookingPanel from "../components/appointments/AppointmentBookingPanel";
+import useDoctorApi from "../hooks/useDoctorApi";
+import usePatientApi from "../hooks/usePatientApi";
 
 const PatientDetailPage = () => {
   const { id } = useParams();
@@ -20,27 +19,37 @@ const PatientDetailPage = () => {
   const location = useLocation();
 
   const [patient, setPatient] = useState(null);
-  const [doctors, setDoctors] = useState([]);
   const [medications, setMedications] = useState([]);
   const [tab, setTab] = useState(location.state?.tab === "doctors" ? "doctors" : "medications");
   const [error, setError] = useState("");
   const [doctorError, setDoctorError] = useState("");
-  const [savingDoctor, setSavingDoctor] = useState(false);
 
   const [showDelete, setShowDelete] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState("");
+  const { fetchDoctors, doctors, loadError: doctorsLoadError } = useDoctorApi();
+  const {
+    getPatient,
+    getPatientMedications,
+    deletePatient,
+    deletingPatient,
+    deletePatientError,
+    clearDeletePatientError,
+    addDoctorToPatient,
+    addingDoctor,
+    removeDoctorFromPatient,
+    removingDoctor,
+  } = usePatientApi();
+  const savingDoctor = addingDoctor || removingDoctor;
 
   const fetchMedications = async () => {
-    const res = await api.get(`/patient/${id}/medications`);
-    setMedications(res.data);
+    const result = await getPatientMedications(id);
+    setMedications(result);
   };
 
   useEffect(() => {
     const load = async () => {
       try {
-        const res = await api.get(`/patient/${id}`);
-        setPatient(res.data);
+        const patientResult = await getPatient(id);
+        setPatient(patientResult);
         await fetchMedications();
       } catch (err) {
         setError(err.response?.data?.message || "Failed to load patient details");
@@ -48,8 +57,7 @@ const PatientDetailPage = () => {
       }
 
       try {
-        const doctorRes = await getDoctors();
-        setDoctors(doctorRes.data);
+        await fetchDoctors();
       } catch (err) {
         setDoctorError(err.response?.data?.message || "Failed to load doctors");
       }
@@ -66,40 +74,31 @@ const PatientDetailPage = () => {
     onSubmit: async (values, { resetForm }) => {
       if (!values.selectedDoctor || !values.emergencyCase) return;
       try {
-        setSavingDoctor(true);
         setDoctorError("");
-        const res = await addDoctorToPatient(id, values.selectedDoctor, values.emergencyCase);
-        setPatient(res.data);
+        const updatedPatient = await addDoctorToPatient(id, values.selectedDoctor, values.emergencyCase);
+        setPatient(updatedPatient);
         resetForm();
       } catch (err) {
         setDoctorError(err.response?.data?.message || "Failed to assign doctor");
-      } finally {
-        setSavingDoctor(false);
       }
     },
   });
 
   const handleRemoveDoctor = async (doctorId) => {
     try {
-      setSavingDoctor(true);
       setDoctorError("");
-      const res = await removeDoctorFromPatient(id, doctorId);
-      setPatient(res.data);
+      const updatedPatient = await removeDoctorFromPatient(id, doctorId);
+      setPatient(updatedPatient);
     } catch (err) {
       setDoctorError(err.response?.data?.message || "Failed to remove doctor");
-    } finally {
-      setSavingDoctor(false);
     }
   };
 
   const handleDeletePatient = async () => {
     try {
-      setDeleting(true);
-      await api.delete(`/patient/${id}`);
+      await deletePatient(id);
       navigate("/patients", { replace: true });
-    } catch (err) {
-      setDeleteError(err.response?.data?.message || "Failed to remove patient");
-      setDeleting(false);
+    } catch {
       setShowDelete(false);
     }
   };
@@ -172,7 +171,9 @@ const PatientDetailPage = () => {
           {tab === "doctors" && (
             <section aria-label="Assigned doctors">
               <h5 className="mb-3">Assigned Doctors</h5>
-              {doctorError && <div className="alert alert-danger">{doctorError}</div>}
+              {(doctorError || doctorsLoadError) && (
+                <div className="alert alert-danger">{doctorError || doctorsLoadError}</div>
+              )}
               <InputField
                 type="checkbox"
                 className="mb-3"
@@ -276,17 +277,20 @@ const PatientDetailPage = () => {
           message={`${patient.givenName} ${patient.familyName} (${patient.barcode})`}
           details="This patient and all their medications will be permanently removed. This action cannot be undone."
           confirmText="Yes, Remove"
-          loading={deleting}
+          loading={deletingPatient}
           onConfirm={handleDeletePatient}
           onCancel={() => setShowDelete(false)}
         />
       )}
-      {deleteError && (
+      {deletePatientError && (
         <AppModal
           variant="alert"
           title="Unable to remove patient"
-          message={deleteError}
-          onClose={() => setDeleteError("")}
+          message={deletePatientError}
+          onClose={() => {
+            clearDeletePatientError();
+            setShowDelete(false);
+          }}
         />
       )}
     </div>

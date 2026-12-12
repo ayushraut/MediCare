@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useFormik } from "formik";
 import { Link } from "react-router-dom";
-import { createWard, deleteWard, getWards } from "../api/wardApi";
 import AppModal from "../components/common/AppModal";
 import InputField from "../components/common/InputField";
 import SelectField from "../components/common/SelectField";
 import { WARD_TYPE_OPTIONS } from "../components/wards/data/wardOptions";
+import useWardApi from "../hooks/useWardApi";
 
 const initialForm = {
   name: "",
@@ -20,23 +20,24 @@ const WardPage = () => {
   const [wardToDelete, setWardToDelete] = useState(null);
   const [deleteError, setDeleteError] = useState("");
   const [error, setError] = useState("");
+  const { getWards, createWard, deleteWard } = useWardApi();
 
-  const loadWards = async () => {
+  const loadWards = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
-      const response = await getWards();
-      setWards(response.data);
+      const wardList = await getWards();
+      setWards(wardList);
     } catch (requestError) {
       setError(requestError.response?.data?.message || "Failed to load wards");
     } finally {
       setLoading(false);
     }
-  };
+  }, [getWards]);
 
   useEffect(() => {
     loadWards();
-  }, []);
+  }, [loadWards]);
 
   const formik = useFormik({
     initialValues: initialForm,

@@ -88,3 +88,73 @@ Use `src/components/common/AppModal.jsx` for confirmation and alert dialogs inst
 ## Form handling
 
 Use Formik's `useFormik` hook to define `initialValues`, `validationSchema`, and `onSubmit` in each form component, then submit with `<form onSubmit={formik.handleSubmit}>`. Pass each shared field its `value`, `onChange`, `onBlur`, `error`, and `touched` props directly so its state and behavior are visible at the call site. Set `required` to add both native validation and a label asterisk. Use `column={6}` for common Bootstrap grid widths; use `className` only for additional layout classes.
+
+## API and hooks
+
+Keep HTTP requests in `src/api` modules and call those methods through a feature hook in `src/hooks`. API methods return `response.data`; components await the hook methods and keep UI-specific state locally.
+
+```js
+// api/userApi.js
+import api from "./axios";
+
+export const getUsers = async () => {
+  const response = await api.get("/users");
+  return response.data;
+};
+
+// hooks/useUsers.js
+import { useState } from "react";
+import { getUsers } from "../api/userApi";
+
+const useUsers = () => {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const fetchUsers = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const result = await getUsers();
+      setUsers(result);
+      return result;
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Failed to fetch users");
+      throw requestError;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return { users, loading, error, fetchUsers };
+};
+
+// component
+import useUsers from "../hooks/useUsers";
+
+const UsersPage = () => {
+  const { users, loading, error, fetchUsers } = useUsers();
+
+  const handleFetchUsers = async () => {
+    try {
+      await fetchUsers();
+    } catch {
+      // The hook exposes the request error for the UI.
+    }
+  };
+
+  return (
+    <div>
+      <button onClick={handleFetchUsers} disabled={loading}>
+        {loading ? "Loading..." : "Get users"}
+      </button>
+      {error && <p role="alert">{error}</p>}
+      {users.map((user) => <p key={user.id}>{user.name}</p>)}
+    </div>
+  );
+};
+
+export default UsersPage;
+```
+
+In forms, await the hook method from Formik's `onSubmit`; keep request errors visible in the UI and rethrow them from hooks so callers can handle failures.

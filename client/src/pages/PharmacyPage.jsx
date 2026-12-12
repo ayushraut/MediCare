@@ -2,12 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useFormik } from "formik";
 import AppModal from "../components/common/AppModal";
 import InputField from "../components/common/InputField";
-import api from "../api/axios";
-import {
-  createPharmacyBill,
-  getPatientBills,
-  searchPharmacyPatients,
-} from "../api/pharmacyApi";
+import usePatientApi from "../hooks/usePatientApi";
+import usePharmacyApi from "../hooks/usePharmacyApi";
 
 const currency = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -18,6 +14,12 @@ const formatDate = (date) => new Date(date).toLocaleDateString("en-IN");
 const formatMoney = (paise) => currency.format(paise / 100);
 
 const PharmacyPage = () => {
+  const { getPatientMedications } = usePatientApi();
+  const {
+    createPharmacyBill,
+    getPatientBills,
+    searchPharmacyPatients,
+  } = usePharmacyApi();
   const [patients, setPatients] = useState([]);
   const [patient, setPatient] = useState(null);
   const [medications, setMedications] = useState([]);
@@ -33,7 +35,7 @@ const PharmacyPage = () => {
     initialValues: { items: {} },
     onSubmit: async (values, { resetForm }) => {
       try {
-        const response = await createPharmacyBill({
+        const bill = await createPharmacyBill({
           patientId: patient._id,
           items: Object.entries(values.items)
             .filter(([, item]) => item.selected)
@@ -43,8 +45,8 @@ const PharmacyPage = () => {
               unitPrice: Number(item.unitPrice),
             })),
         });
-        setBills((previous) => [response.data, ...previous]);
-        setSelectedBill(response.data);
+        setBills((previous) => [bill, ...previous]);
+        setSelectedBill(bill);
         resetForm();
       } catch (requestError) {
         setDialog({
@@ -60,13 +62,13 @@ const PharmacyPage = () => {
     let active = true;
     setLoadingPatientData(true);
     Promise.all([
-      api.get(`/patient/${patientId}/medications`),
+      getPatientMedications(patientId),
       getPatientBills(patientId),
     ])
-      .then(([medicationResponse, billResponse]) => {
+      .then(([patientMedications, patientBills]) => {
         if (!active) return;
-        setMedications(medicationResponse.data);
-        setBills(billResponse.data);
+        setMedications(patientMedications);
+        setBills(patientBills);
       })
       .catch((requestError) => {
         if (active) {
@@ -81,7 +83,7 @@ const PharmacyPage = () => {
       });
 
     return () => { active = false; };
-  }, [patientId]);
+  }, [getPatientBills, getPatientMedications, patientId]);
 
   const billedMedicationIds = useMemo(
     () => new Set(bills.flatMap((bill) => bill.items.map((item) => String(item.medicationId)))),
@@ -123,8 +125,8 @@ const PharmacyPage = () => {
     try {
       setError("");
       setPatients([]);
-      const response = await searchPharmacyPatients(filters);
-      setPatients(response.data);
+      const results = await searchPharmacyPatients(filters);
+      setPatients(results);
       setHasSearched(true);
     } catch (requestError) {
       setPatients([]);

@@ -1,15 +1,14 @@
-import { useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import InputField from "../components/common/InputField";
-import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
+import useAuthApi from "../hooks/useAuthApi";
 
 const RegisterPage = () => {
   const { user } = useAuth();
+  const { register, registerError } = useAuthApi();
   const navigate = useNavigate();
-  const [error, setError] = useState("");
 
   const formik = useFormik({
     initialValues: {
@@ -28,12 +27,11 @@ const RegisterPage = () => {
     }),
     onSubmit: async (values, { setSubmitting }) => {
       try {
-        setError("");
         const { name, email, password } = values;
-        await api.post("/auth/register", { name, email, password });
+        await register({ name, email, password });
         navigate("/login", { state: { registered: true } });
-      } catch (requestError) {
-        setError(requestError.response?.data?.message || "Server error, try again");
+      } catch {
+        // The API hook stores the request error for display.
       } finally {
         setSubmitting(false);
       }
@@ -54,7 +52,7 @@ const RegisterPage = () => {
             <p className="text-muted mb-0">Register to use MediCare HMS</p>
           </div>
 
-          {error && <div className="alert alert-danger py-2">{error}</div>}
+          {registerError && <div className="alert alert-danger py-2">{registerError}</div>}
 
           <form onSubmit={formik.handleSubmit} noValidate>
             <InputField

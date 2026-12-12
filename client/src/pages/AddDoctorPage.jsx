@@ -1,24 +1,18 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DoctorForm from "../components/doctors/DoctorForm";
 import BackButton from "../components/common/BackButton";
-import { createDoctor } from "../api/doctorApi";
+import useDoctorApi from "../hooks/useDoctorApi";
 
 const AddDoctorPage = () => {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const { createDoctor, creatingDoctor, createError } = useDoctorApi();
   const navigate = useNavigate();
 
   const handleSubmit = async (data) => {
     try {
-      setLoading(true);
-      setError("");
       await createDoctor(data);
       navigate("/doctors");
-    } catch (err) {
-      setError(err.response?.data?.message || "Could not add doctor");
-    } finally {
-      setLoading(false);
+    } catch {
+      // The API hook stores the request error for display.
     }
   };
 
@@ -32,8 +26,8 @@ const AddDoctorPage = () => {
         <div className="card">
           <div className="card-body p-3 p-md-4">
             <h3 className="mb-4">Add Doctor</h3>
-            {error && <div className="alert alert-danger">{error}</div>}
-            <DoctorForm onSubmit={handleSubmit} loading={loading} submitText="Add Doctor" />
+            {createError && <div className="alert alert-danger">{createError}</div>}
+            <DoctorForm onSubmit={handleSubmit} loading={creatingDoctor} submitText="Add Doctor" />
           </div>
         </div>
       </div>
