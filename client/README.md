@@ -91,7 +91,7 @@ Use Formik's `useFormik` hook to define `initialValues`, `validationSchema`, and
 
 ## API and hooks
 
-Keep HTTP requests in `src/api` modules and call those methods through a feature hook in `src/hooks`. API methods return `response.data`; components await the hook methods and keep UI-specific state locally.
+Keep endpoint paths in `src/api/apiEndpoints.js`, HTTP requests in `src/api` modules, and call those methods through a feature hook in `src/hooks`. API methods return `response.data`; components await the hook methods and keep UI-specific state locally.
 
 ```js
 // api/userApi.js
