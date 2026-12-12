@@ -1,5 +1,5 @@
 import { FormikProvider, useFormik } from "formik";
-import FormField from "../common/FormField";
+import InputField from "../common/InputField";
 import { onlyAlphabets, onlyNumbers } from "../../utils/inputFilters";
 
 const initialValues = {
@@ -19,21 +19,21 @@ export default function DoctorSearchForm({ onSearch, onClear }) {
     <FormikProvider value={formik}>
       <form onSubmit={formik.handleSubmit}>
         <div className="row g-3">
-          <FormField
+          <InputField
             className="col-12 col-md-6"
             label="First Name"
             name="drName"
             type="text"
             filter={onlyAlphabets}
           />
-          <FormField
+          <InputField
             className="col-12 col-md-6"
             label="Surname"
             name="drSurname"
             type="text"
             filter={onlyAlphabets}
           />
-          <FormField
+          <InputField
             className="col-12 col-md-6"
             label="Mobile"
             name="drMobile"
@@ -42,7 +42,7 @@ export default function DoctorSearchForm({ onSearch, onClear }) {
             maxLength={10}
             filter={(value) => onlyNumbers(value).slice(0, 10)}
           />
-          <FormField
+          <InputField
             className="col-12 col-md-6"
             label="Email"
             name="drEmail"

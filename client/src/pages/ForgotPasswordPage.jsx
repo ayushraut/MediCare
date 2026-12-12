@@ -2,12 +2,8 @@ import { useState } from "react";
 import { FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
 import { Link, useNavigate } from "react-router-dom";
-import FormField from "../components/common/FormField";
+import InputField from "../components/common/InputField";
 import api from "../api/axios";
-
-const schema = Yup.object({
-  email: Yup.string().trim().email("Enter a valid email").required("Email is required"),
-});
 
 export default function ForgotPasswordPage() {
   const navigate = useNavigate();
@@ -27,7 +23,9 @@ export default function ForgotPasswordPage() {
 
   const formik = useFormik({
     initialValues: { email: "" },
-    validationSchema: schema,
+    validationSchema: Yup.object({
+      email: Yup.string().trim().email("Enter a valid email").required("Email is required"),
+    }),
     onSubmit: handleSubmit,
   });
 
@@ -47,7 +45,7 @@ export default function ForgotPasswordPage() {
 
           <FormikProvider value={formik}>
             <form onSubmit={formik.handleSubmit} noValidate>
-              <FormField label="Email Address" name="email" type="email" placeholder="Enter your email address" />
+              <InputField label="Email Address" name="email" type="email" placeholder="Enter your email address" />
 
               <button type="submit" className="btn btn-brand w-100 mt-2" disabled={formik.isSubmitting}>
                 {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}

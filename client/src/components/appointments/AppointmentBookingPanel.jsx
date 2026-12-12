@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import { FormikProvider, useFormik } from "formik";
 import AppModal from "../common/AppModal";
+import SelectField from "../common/SelectField";
 import { getDoctors } from "../../api/doctorApi";
 import {
   bookAppointment,
@@ -30,16 +32,48 @@ const formatDate = (date) =>
 export default function AppointmentBookingPanel({ patientId }) {
   const [doctors, setDoctors] = useState([]);
   const [appointments, setAppointments] = useState([]);
-  const [doctorId, setDoctorId] = useState("");
   const [month, setMonth] = useState(() => getMonthKey(new Date()));
   const [availability, setAvailability] = useState({ days: [], today: getMonthKey(new Date()) + "-01" });
   const [selectedDate, setSelectedDate] = useState("");
-  const [selectedTime, setSelectedTime] = useState("");
   const [loading, setLoading] = useState(true);
   const [calendarLoading, setCalendarLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [refreshAvailability, setRefreshAvailability] = useState(0);
   const [dialog, setDialog] = useState(null);
+
+  const bookingFormik = useFormik({
+    initialValues: { doctorId: "", selectedTime: "" },
+    onSubmit: async (values, { setFieldValue }) => {
+      if (!selectedDate || !values.selectedTime) return;
+      try {
+        setSaving(true);
+        const response = await bookAppointment({
+          patientId,
+          doctorId: values.doctorId,
+          appointmentDate: selectedDate,
+          startTime: values.selectedTime,
+        });
+        setAppointments((previous) =>
+          [...previous, response.data].sort((left, right) =>
+            `${left.appointmentDate}${left.startTime}`.localeCompare(`${right.appointmentDate}${right.startTime}`)
+          )
+        );
+        setFieldValue("selectedTime", "");
+        setRefreshAvailability((value) => value + 1);
+      } catch (error) {
+        setDialog({
+          title: "Unable to book appointment",
+          message: error.response?.data?.message || "Please select another available time.",
+        });
+        setRefreshAvailability((value) => value + 1);
+      } finally {
+        setSaving(false);
+      }
+    },
+  });
+  const doctorId = bookingFormik.values.doctorId;
+  const selectedTime = bookingFormik.values.selectedTime;
+  const setBookingFieldValue = bookingFormik.setFieldValue;
 
   useEffect(() => {
     let active = true;
@@ -69,7 +103,7 @@ export default function AppointmentBookingPanel({ patientId }) {
 
   useEffect(() => {
     setSelectedDate("");
-    setSelectedTime("");
+    setBookingFieldValue("selectedTime", "");
     if (!doctorId) {
       setAvailability({ days: [], today: getMonthKey(new Date()) + "-01" });
       return undefined;
@@ -95,7 +129,7 @@ export default function AppointmentBookingPanel({ patientId }) {
       });
 
     return () => { active = false; };
-  }, [doctorId, month, refreshAvailability]);
+  }, [doctorId, month, refreshAvailability, setBookingFieldValue]);
 
   const daysByDate = useMemo(
     () => new Map(availability.days.map((day) => [day.date, day.availableSlots])),
@@ -118,33 +152,6 @@ export default function AppointmentBookingPanel({ patientId }) {
   const moveMonth = (offset) => {
     const next = new Date(year, monthNumber - 1 + offset, 1);
     setMonth(getMonthKey(next));
-  };
-
-  const handleBook = async () => {
-    try {
-      setSaving(true);
-      const response = await bookAppointment({
-        patientId,
-        doctorId,
-        appointmentDate: selectedDate,
-        startTime: selectedTime,
-      });
-      setAppointments((previous) =>
-        [...previous, response.data].sort((left, right) =>
-          `${left.appointmentDate}${left.startTime}`.localeCompare(`${right.appointmentDate}${right.startTime}`)
-        )
-      );
-      setSelectedTime("");
-      setRefreshAvailability((value) => value + 1);
-    } catch (error) {
-      setDialog({
-        title: "Unable to book appointment",
-        message: error.response?.data?.message || "Please select another available time.",
-      });
-      setRefreshAvailability((value) => value + 1);
-    } finally {
-      setSaving(false);
-    }
   };
 
   const handleCancel = async (appointmentId) => {
@@ -174,23 +181,21 @@ export default function AppointmentBookingPanel({ patientId }) {
       </p>
 
       <div className="row g-3">
-        <div className="col-lg-7">
-          <div className="card h-100">
-            <div className="card-body">
-              <label className="form-label" htmlFor="appointment-doctor">Doctor</label>
-              <select
-                id="appointment-doctor"
-                className="form-select mb-3"
-                value={doctorId}
-                onChange={(event) => setDoctorId(event.target.value)}
-              >
-                <option value="">Select a doctor</option>
-                {doctors.map((doctor) => (
-                  <option key={doctor._id} value={doctor._id}>
-                    Dr. {doctor.drName} {doctor.drSurname}
-                  </option>
-                ))}
-              </select>
+        <FormikProvider value={bookingFormik}>
+          <form className="col-lg-7" onSubmit={bookingFormik.handleSubmit}>
+            <div className="card h-100">
+              <div className="card-body">
+                <SelectField
+                  className="mb-3"
+                  label="Doctor"
+                  name="doctorId"
+                  id="appointment-doctor"
+                  placeholder="Select a doctor"
+                  options={doctors.map((doctor) => ({
+                    value: doctor._id,
+                    label: `Dr. ${doctor.drName} ${doctor.drSurname}`,
+                  }))}
+                />
 
               {doctorId && (
                 <>
@@ -240,7 +245,7 @@ export default function AppointmentBookingPanel({ patientId }) {
                             disabled={!available}
                             onClick={() => {
                               setSelectedDate(date);
-                              setSelectedTime("");
+                              bookingFormik.setFieldValue("selectedTime", "");
                             }}
                             aria-label={`${date}, ${slots.length} available slots`}
                           >
@@ -261,7 +266,7 @@ export default function AppointmentBookingPanel({ patientId }) {
                             type="button"
                             className={`btn btn-sm ${selectedTime === time ? "btn-primary" : "btn-outline-primary"}`}
                             key={time}
-                            onClick={() => setSelectedTime(time)}
+                            onClick={() => bookingFormik.setFieldValue("selectedTime", time)}
                           >
                             {formatTime(time)}
                           </button>
@@ -272,19 +277,19 @@ export default function AppointmentBookingPanel({ patientId }) {
                   )}
 
                   <button
-                    type="button"
+                    type="submit"
                     className="btn btn-brand mt-3"
-                    onClick={handleBook}
-                    disabled={!selectedDate || !selectedTime || saving || calendarLoading}
+                    disabled={!selectedDate || !selectedTime || saving || calendarLoading || bookingFormik.isSubmitting}
                   >
                     {saving ? "Booking..." : "Book Appointment"}
                   </button>
                 </>
-              )}
-              {doctors.length === 0 && <p className="text-muted mb-0">No doctors are registered yet.</p>}
+                )}
+                {doctors.length === 0 && <p className="text-muted mb-0">No doctors are registered yet.</p>}
+              </div>
             </div>
-          </div>
-        </div>
+          </form>
+        </FormikProvider>
 
         <div className="col-lg-5">
           <div className="card h-100">

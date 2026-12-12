@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useFormik } from "formik";
+import { FormikProvider, useFormik } from "formik";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import api from "../api/axios";
 import PatientHeader from "../components/patients/PatientHeader";
@@ -7,6 +7,8 @@ import MedicationForm from "../components/patients/MedicationForm";
 import MedicationList from "../components/patients/MedicationList";
 import BackButton from "../components/common/BackButton";
 import AppModal from "../components/common/AppModal";
+import InputField from "../components/common/InputField";
+import SelectField from "../components/common/SelectField";
 import { getDoctors } from "../api/doctorApi";
 import { addDoctorToPatient, removeDoctorFromPatient } from "../api/patientApi";
 import WardAdmissionPanel from "../components/wards/WardAdmissionPanel";
@@ -168,46 +170,41 @@ export default function PatientDetailPage() {
             <section aria-label="Assigned doctors">
               <h5 className="mb-3">Assigned Doctors</h5>
               {doctorError && <div className="alert alert-danger">{doctorError}</div>}
-              <div className="form-check mb-3">
-                <input
-                  id="emergency-case"
-                  className="form-check-input"
+              <FormikProvider value={doctorAssignmentForm}>
+                <InputField
                   type="checkbox"
-                  checked={doctorAssignmentForm.values.emergencyCase}
-                  onChange={(event) => {
-                    doctorAssignmentForm.setFieldValue("emergencyCase", event.target.checked);
-                    doctorAssignmentForm.setFieldValue("selectedDoctor", "");
-                  }}
+                  className="mb-3"
+                  labelClassName="form-check-label fw-semibold"
+                  label="Emergency case — assign a doctor immediately"
+                  name="emergencyCase"
+                  id="emergency-case"
+                  onChange={() => doctorAssignmentForm.setFieldValue("selectedDoctor", "")}
                   disabled={savingDoctor}
                 />
-                <label className="form-check-label fw-semibold" htmlFor="emergency-case">
-                  Emergency case — assign a doctor immediately
-                </label>
-              </div>
+              </FormikProvider>
               {doctorAssignmentForm.values.emergencyCase ? (
-                <form className="doctor-assignment-form d-flex flex-column flex-sm-row gap-2 mb-4" onSubmit={doctorAssignmentForm.handleSubmit}>
-                  <select
-                    className="form-select doctor-assignment-select"
-                    aria-label="Select a doctor"
-                    value={doctorAssignmentForm.values.selectedDoctor}
-                    onChange={doctorAssignmentForm.handleChange}
-                    name="selectedDoctor"
-                    disabled={savingDoctor}
-                    required
-                  >
-                    <option value="">Select a doctor</option>
-                    {doctors
-                      .filter((doctor) => !assignedDoctors.some((assigned) => assigned._id === doctor._id))
-                      .map((doctor) => (
-                        <option key={doctor._id} value={doctor._id}>
-                          Dr. {doctor.drName} {doctor.drSurname}
-                        </option>
-                      ))}
-                  </select>
-                  <button className="btn btn-brand doctor-assignment-submit" type="submit" disabled={!doctorAssignmentForm.values.selectedDoctor || savingDoctor}>
-                    {savingDoctor ? "Saving..." : "Assign Emergency Doctor"}
-                  </button>
-                </form>
+                <FormikProvider value={doctorAssignmentForm}>
+                  <form className="doctor-assignment-form d-flex flex-column flex-sm-row gap-2 mb-4" onSubmit={doctorAssignmentForm.handleSubmit}>
+                    <SelectField
+                      className="flex-grow-1 mb-0"
+                      selectClassName="doctor-assignment-select"
+                      name="selectedDoctor"
+                      aria-label="Select a doctor"
+                      placeholder="Select a doctor"
+                      options={doctors
+                        .filter((doctor) => !assignedDoctors.some((assigned) => assigned._id === doctor._id))
+                        .map((doctor) => ({
+                          value: doctor._id,
+                          label: `Dr. ${doctor.drName} ${doctor.drSurname}`,
+                        }))}
+                      disabled={savingDoctor}
+                      required
+                    />
+                    <button className="btn btn-brand doctor-assignment-submit" type="submit" disabled={!doctorAssignmentForm.values.selectedDoctor || savingDoctor}>
+                      {savingDoctor ? "Saving..." : "Assign Emergency Doctor"}
+                    </button>
+                  </form>
+                </FormikProvider>
               ) : (
                 <p className="text-muted mb-4">
                   For non-emergency care, book an appointment first from the Appointments tab.

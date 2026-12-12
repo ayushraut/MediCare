@@ -32,3 +32,16 @@ test("filters digits from doctor names and non-digits from mobile numbers", asyn
     });
   });
 });
+
+test("validates required doctor fields with the useFormik Yup schema", async () => {
+  const onSubmit = jest.fn();
+  render(<DoctorForm onSubmit={onSubmit} submitText="Add Doctor" />);
+
+  fireEvent.click(screen.getByRole("button", { name: "Add Doctor" }));
+
+  expect(await screen.findByText("First name is required")).toBeInTheDocument();
+  expect(screen.getByText("Surname is required")).toBeInTheDocument();
+  expect(screen.getByText("Enter a 10 digit mobile number")).toBeInTheDocument();
+  expect(screen.getByText("Enter a valid email")).toBeInTheDocument();
+  expect(onSubmit).not.toHaveBeenCalled();
+});

@@ -1,21 +1,12 @@
 import { useState } from "react";
 import { FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
-import FormField from "../common/FormField";
+import DateField from "../common/DateField";
+import InputField from "../common/InputField";
+import SelectField from "../common/SelectField";
 import api from "../../api/axios";
 import { useFieldConfig } from "../../context/FieldConfigContext";
 import AppModal from "../common/AppModal";
-
-const schema = Yup.object({
-  medicineName: Yup.string().trim().required("Medicine name required"),
-  dosage: Yup.string().trim().required("Dosage required"),
-  frequency: Yup.string().required("Frequency required"),
-  startDate: Yup.date().typeError("Start date required").required("Start date required"),
-  endDate: Yup.date()
-    .nullable()
-    .transform((v, o) => (o === "" ? null : v))
-    .min(Yup.ref("startDate"), "End date cannot be before start date"),
-});
 
 export default function MedicationForm({ patient, onAdded }) {
   const { isVisible } = useFieldConfig();
@@ -42,7 +33,16 @@ export default function MedicationForm({ patient, onAdded }) {
     initialValues: {
       medicineName: "", dosage: "", frequency: "", startDate: "", endDate: "", notes: "",
     },
-    validationSchema: schema,
+    validationSchema: Yup.object({
+      medicineName: Yup.string().trim().required("Medicine name required"),
+      dosage: Yup.string().trim().required("Dosage required"),
+      frequency: Yup.string().required("Frequency required"),
+      startDate: Yup.date().typeError("Start date required").required("Start date required"),
+      endDate: Yup.date()
+        .nullable()
+        .transform((value, originalValue) => (originalValue === "" ? null : value))
+        .min(Yup.ref("startDate"), "End date cannot be before start date"),
+    }),
     onSubmit: handleSubmit,
   });
 
@@ -51,25 +51,24 @@ export default function MedicationForm({ patient, onAdded }) {
       <FormikProvider value={formik}>
         <form onSubmit={formik.handleSubmit} noValidate>
           <div className="row">
-            <FormField className="col-md-6 mb-3" label="Medicine Name *" name="medicineName" type="text" />
-            <FormField className="col-md-3 mb-3" label="Dosage * (500mg)" name="dosage" type="text" />
-            <FormField
+            <InputField className="col-md-6 mb-3" label="Medicine Name *" name="medicineName" type="text" />
+            <InputField className="col-md-3 mb-3" label="Dosage * (500mg)" name="dosage" type="text" />
+            <SelectField
               className="col-md-3 mb-3"
               label="Frequency *"
               name="frequency"
               options={["Once a day", "Twice a day", "Thrice a day", "Every 6 hours", "As needed"]}
             />
-            <FormField
+            <DateField
               className={show("endDate") ? "col-md-6 mb-3" : "col-12 mb-3"}
               label="Start Date *"
               name="startDate"
-              type="date"
             />
             {show("endDate") && (
-              <FormField className="col-md-6 mb-3" label="End Date" name="endDate" type="date" />
+              <DateField className="col-md-6 mb-3" label="End Date" name="endDate" />
             )}
             {show("notes") && (
-              <FormField className="col-12 mb-3" label="Notes" name="notes" as="textarea" rows={3} />
+              <InputField className="col-12 mb-3" label="Notes" name="notes" as="textarea" rows={3} />
             )}
           </div>
 

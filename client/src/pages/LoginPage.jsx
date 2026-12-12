@@ -2,14 +2,9 @@ import { useState } from "react";
 import { FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import FormField from "../components/common/FormField";
+import InputField from "../components/common/InputField";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
-
-const schema = Yup.object({
-    email: Yup.string().trim().email("Enter a valid email").required("Email required"),
-    password: Yup.string().required("Password required"),
-});
 
 export default function LoginPage() {
     const { user, login } = useAuth();
@@ -37,7 +32,10 @@ export default function LoginPage() {
 
     const formik = useFormik({
         initialValues: { email: "", password: "" },
-        validationSchema: schema,
+        validationSchema: Yup.object({
+            email: Yup.string().trim().email("Enter a valid email").required("Email required"),
+            password: Yup.string().required("Password required"),
+        }),
         onSubmit: handleSubmit,
     });
 
@@ -69,10 +67,10 @@ export default function LoginPage() {
 
                     <FormikProvider value={formik}>
                         <form onSubmit={formik.handleSubmit} noValidate>
-                            <FormField label="Email Address" name="email" type="email" placeholder="Enter your registered email address" />
+                            <InputField label="Email Address" name="email" type="email" placeholder="Enter your registered email address" />
 
                             <div className="position-relative">
-                                <FormField
+                                <InputField
                                     label="Password"
                                     name="password"
                                     type={show ? "text" : "password"}

@@ -1,23 +1,12 @@
 import { useState } from "react";
 import { FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
-import FormField from "../common/FormField";
+import DateField from "../common/DateField";
+import InputField from "../common/InputField";
+import SelectField from "../common/SelectField";
 import api from "../../api/axios";
 import { onlyNumbers, onlyAlphabets } from "../../utils/inputFilters";
 import AppModal from "../common/AppModal";
-
-const schema = Yup.object({
-  givenName: Yup.string().trim().required("Given name required"),
-  familyName: Yup.string().trim().required("Family name required"),
-  sex: Yup.string().required("Sex required"),
-  birthDate: Yup.date()
-    .typeError("Born date required")
-    .max(new Date(), "Born date cannot be in the future")
-    .required("Born date required"),
-  mobile: Yup.string()
-    .matches(/^[0-9]{10}$/, "Mobile must be 10 digits")
-    .required("Mobile required"),
-});
 
 export default function AddPatientForm({ onSuccess, onCancel }) {
   const [dialog, setDialog] = useState(null);
@@ -36,7 +25,18 @@ export default function AddPatientForm({ onSuccess, onCancel }) {
 
   const formik = useFormik({
     initialValues: { givenName: "", familyName: "", sex: "", birthDate: "", mobile: "" },
-    validationSchema: schema,
+    validationSchema: Yup.object({
+      givenName: Yup.string().trim().required("Given name required"),
+      familyName: Yup.string().trim().required("Family name required"),
+      sex: Yup.string().required("Sex required"),
+      birthDate: Yup.date()
+        .typeError("Born date required")
+        .max(new Date(), "Born date cannot be in the future")
+        .required("Born date required"),
+      mobile: Yup.string()
+        .matches(/^[0-9]{10}$/, "Mobile must be 10 digits")
+        .required("Mobile required"),
+    }),
     onSubmit: handleSubmit,
   });
 
@@ -45,13 +45,13 @@ export default function AddPatientForm({ onSuccess, onCancel }) {
       <FormikProvider value={formik}>
         <form onSubmit={formik.handleSubmit} noValidate>
           <div className="row g-3">
-            <FormField className="col-12 col-md-6" label="Given Name *" name="givenName" type="text"
+            <InputField className="col-12 col-md-6" label="Given Name *" name="givenName" type="text"
               filter={onlyAlphabets} />
-            <FormField className="col-12 col-md-6" label="Family Name *" name="familyName" type="text"
+            <InputField className="col-12 col-md-6" label="Family Name *" name="familyName" type="text"
               filter={onlyAlphabets} />
-            <FormField className="col-12 col-md-6" label="Sex *" name="sex" options={["Male", "Female", "Other"]} />
-            <FormField className="col-12 col-md-6" label="Born Date *" name="birthDate" type="date" />
-            <FormField className="col-12 col-md-6" label="Mobile *" name="mobile" type="text"
+            <SelectField className="col-12 col-md-6" label="Sex *" name="sex" options={["Male", "Female", "Other"]} />
+            <DateField className="col-12 col-md-6" label="Born Date *" name="birthDate" />
+            <InputField className="col-12 col-md-6" label="Mobile *" name="mobile" type="text"
               filter={onlyNumbers} inputMode="numeric" maxLength={10} />
           </div>
 

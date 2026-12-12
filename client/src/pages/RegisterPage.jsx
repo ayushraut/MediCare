@@ -2,18 +2,9 @@ import { useState } from "react";
 import { FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import FormField from "../components/common/FormField";
+import InputField from "../components/common/InputField";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
-
-const schema = Yup.object({
-    name: Yup.string().trim().required("Name required"),
-    email: Yup.string().trim().email("Enter a valid email").required("Email required"),
-    password: Yup.string().min(6, "Minimum 6 characters").required("Password required"),
-    confirmPassword: Yup.string()
-        .oneOf([Yup.ref("password")], "Passwords do not match")
-        .required("Confirm your password"),
-});
 
 export default function RegisterPage() {
     const { user } = useAuth();
@@ -35,7 +26,14 @@ export default function RegisterPage() {
 
     const formik = useFormik({
         initialValues: { name: "", email: "", password: "", confirmPassword: "" },
-        validationSchema: schema,
+        validationSchema: Yup.object({
+            name: Yup.string().trim().required("Name required"),
+            email: Yup.string().trim().email("Enter a valid email").required("Email required"),
+            password: Yup.string().min(6, "Minimum 6 characters").required("Password required"),
+            confirmPassword: Yup.string()
+                .oneOf([Yup.ref("password")], "Passwords do not match")
+                .required("Confirm your password"),
+        }),
         onSubmit: handleSubmit,
     });
 
@@ -57,10 +55,10 @@ export default function RegisterPage() {
 
                     <FormikProvider value={formik}>
                         <form onSubmit={formik.handleSubmit} noValidate>
-                            <FormField label="Full Name *" name="name" type="text" />
-                            <FormField label="Email *" name="email" type="email" />
-                            <FormField label="Password *" name="password" type="password" />
-                            <FormField label="Confirm Password *" name="confirmPassword" type="password" />
+                            <InputField label="Full Name *" name="name" type="text" />
+                            <InputField label="Email *" name="email" type="email" />
+                            <InputField label="Password *" name="password" type="password" />
+                            <InputField label="Confirm Password *" name="confirmPassword" type="password" />
 
                             <button type="submit" className="btn btn-brand w-100 mt-2" disabled={formik.isSubmitting}>
                                 {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}

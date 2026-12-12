@@ -2,20 +2,9 @@ import { useEffect, useState } from "react";
 import { FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import FormField from "../components/common/FormField";
+import InputField from "../components/common/InputField";
 import api from "../api/axios";
 import { onlyNumbers } from "../utils/inputFilters";
-
-const schema = Yup.object({
-  email: Yup.string().trim().email("Enter a valid email").required("Email is required"),
-  code: Yup.string()
-    .matches(/^[0-9]{6}$/, "Enter the 6-digit code")
-    .required("Code is required"),
-  newPassword: Yup.string().min(6, "Minimum 6 characters").required("New password is required"),
-  confirmPassword: Yup.string()
-    .oneOf([Yup.ref("newPassword")], "Passwords do not match")
-    .required("Confirm your password"),
-});
 
 export default function ResetPasswordPage() {
   const navigate = useNavigate();
@@ -64,7 +53,16 @@ export default function ResetPasswordPage() {
       newPassword: "",
       confirmPassword: "",
     },
-    validationSchema: schema,
+    validationSchema: Yup.object({
+      email: Yup.string().trim().email("Enter a valid email").required("Email is required"),
+      code: Yup.string()
+        .matches(/^[0-9]{6}$/, "Enter the 6-digit code")
+        .required("Code is required"),
+      newPassword: Yup.string().min(6, "Minimum 6 characters").required("New password is required"),
+      confirmPassword: Yup.string()
+        .oneOf([Yup.ref("newPassword")], "Passwords do not match")
+        .required("Confirm your password"),
+    }),
     onSubmit: handleSubmit,
   });
 
@@ -85,8 +83,8 @@ export default function ResetPasswordPage() {
 
           <FormikProvider value={formik}>
             <form onSubmit={formik.handleSubmit} noValidate>
-              <FormField label="Email" name="email" type="email" />
-              <FormField
+              <InputField label="Email" name="email" type="email" />
+              <InputField
                 label="6-digit Code"
                 name="code"
                 type="text"
@@ -95,8 +93,8 @@ export default function ResetPasswordPage() {
                 maxLength={6}
                 placeholder="123456"
               />
-              <FormField label="New Password" name="newPassword" type="password" />
-              <FormField label="Confirm Password" name="confirmPassword" type="password" />
+              <InputField label="New Password" name="newPassword" type="password" />
+              <InputField label="Confirm Password" name="confirmPassword" type="password" />
 
               <button type="submit" className="btn btn-brand w-100 mt-2" disabled={formik.isSubmitting}>
                 {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}

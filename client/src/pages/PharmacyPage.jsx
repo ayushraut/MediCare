@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { useFormik } from "formik";
+import { FormikProvider, useFormik } from "formik";
 import AppModal from "../components/common/AppModal";
+import InputField from "../components/common/InputField";
 import api from "../api/axios";
 import {
   createPharmacyBill,
@@ -22,13 +23,37 @@ export default function PharmacyPage() {
   const [medications, setMedications] = useState([]);
   const [bills, setBills] = useState([]);
   const [selectedBill, setSelectedBill] = useState(null);
-  const [selectedItems, setSelectedItems] = useState({});
   const [hasSearched, setHasSearched] = useState(false);
   const [loadingPatientData, setLoadingPatientData] = useState(false);
-  const [creatingBill, setCreatingBill] = useState(false);
   const [error, setError] = useState("");
   const [dialog, setDialog] = useState(null);
   const patientId = patient?._id;
+
+  const billingFormik = useFormik({
+    initialValues: { items: {} },
+    onSubmit: async (values, { resetForm }) => {
+      try {
+        const response = await createPharmacyBill({
+          patientId: patient._id,
+          items: Object.entries(values.items)
+            .filter(([, item]) => item.selected)
+            .map(([medicationId, item]) => ({
+              medicationId,
+              quantity: Number(item.quantity),
+              unitPrice: Number(item.unitPrice),
+            })),
+        });
+        setBills((previous) => [response.data, ...previous]);
+        setSelectedBill(response.data);
+        resetForm();
+      } catch (requestError) {
+        setDialog({
+          title: "Unable to generate bill",
+          message: requestError.response?.data?.message || "Please check the selected medicines and try again.",
+        });
+      }
+    },
+  });
 
   useEffect(() => {
     if (!patientId) return undefined;
@@ -64,6 +89,9 @@ export default function PharmacyPage() {
   );
   const availableMedications = medications.filter(
     (medication) => !billedMedicationIds.has(String(medication._id))
+  );
+  const selectedItems = Object.fromEntries(
+    Object.entries(billingFormik.values.items).filter(([, item]) => item.selected)
   );
   const selectedMedicationIds = Object.keys(selectedItems);
   const invoiceTotalPaise = selectedMedicationIds.reduce((total, medicationId) => {
@@ -104,7 +132,7 @@ export default function PharmacyPage() {
     }
   };
 
-  const formik = useFormik({
+  const searchFormik = useFormik({
     initialValues: { givenName: "", familyName: "", barcode: "" },
     onSubmit: handleSearch,
   });
@@ -114,52 +142,10 @@ export default function PharmacyPage() {
     setMedications([]);
     setBills([]);
     setSelectedBill(null);
-    setSelectedItems({});
+    billingFormik.resetForm();
     setPatients([]);
     setHasSearched(false);
-    formik.resetForm();
-  };
-
-  const toggleMedication = (medicationId) => {
-    setSelectedItems((previous) => {
-      if (previous[medicationId]) {
-        const next = { ...previous };
-        delete next[medicationId];
-        return next;
-      }
-      return { ...previous, [medicationId]: { quantity: "1", unitPrice: "" } };
-    });
-  };
-
-  const updateLineItem = (medicationId, field, value) => {
-    setSelectedItems((previous) => ({
-      ...previous,
-      [medicationId]: { ...previous[medicationId], [field]: value },
-    }));
-  };
-
-  const handleCreateBill = async () => {
-    try {
-      setCreatingBill(true);
-      const response = await createPharmacyBill({
-        patientId: patient._id,
-        items: selectedMedicationIds.map((medicationId) => ({
-          medicationId,
-          quantity: Number(selectedItems[medicationId].quantity),
-          unitPrice: Number(selectedItems[medicationId].unitPrice),
-        })),
-      });
-      setBills((previous) => [response.data, ...previous]);
-      setSelectedBill(response.data);
-      setSelectedItems({});
-    } catch (requestError) {
-      setDialog({
-        title: "Unable to generate bill",
-        message: requestError.response?.data?.message || "Please check the selected medicines and try again.",
-      });
-    } finally {
-      setCreatingBill(false);
-    }
+    searchFormik.resetForm();
   };
 
   return (
@@ -171,58 +157,48 @@ export default function PharmacyPage() {
 
       <section className="card mb-4 pharmacy-no-print" aria-label="Find patient">
         <div className="card-body">
-          <form className="row g-3 align-items-end" onSubmit={formik.handleSubmit}>
-            <div className="col-md-4">
-              <label className="form-label" htmlFor="pharmacy-first-name">First name</label>
-              <input
+          <FormikProvider value={searchFormik}>
+            <form className="row g-3 align-items-end" onSubmit={searchFormik.handleSubmit}>
+              <InputField
+                className="col-md-4"
+                label="First name"
                 id="pharmacy-first-name"
                 name="givenName"
-                className="form-control"
-                value={formik.values.givenName}
-                onChange={(event) => {
-                  formik.handleChange(event);
+                onChange={() => {
                   setPatients([]);
                   setHasSearched(false);
                   setError("");
                 }}
               />
-            </div>
-            <div className="col-md-4">
-              <label className="form-label" htmlFor="pharmacy-last-name">Last name</label>
-              <input
+              <InputField
+                className="col-md-4"
+                label="Last name"
                 id="pharmacy-last-name"
                 name="familyName"
-                className="form-control"
-                value={formik.values.familyName}
-                onChange={(event) => {
-                  formik.handleChange(event);
+                onChange={() => {
                   setPatients([]);
                   setHasSearched(false);
                   setError("");
                 }}
               />
-            </div>
-            <div className="col-md-4">
-              <label className="form-label" htmlFor="pharmacy-barcode">Patient barcode</label>
-              <input
+              <InputField
+                className="col-md-4"
+                label="Patient barcode"
                 id="pharmacy-barcode"
                 name="barcode"
-                className="form-control"
-                value={formik.values.barcode}
-                onChange={(event) => {
-                  formik.handleChange(event);
+                onChange={() => {
                   setPatients([]);
                   setHasSearched(false);
                   setError("");
                 }}
               />
-            </div>
-            <div className="col-12 d-flex justify-content-end">
-              <button type="submit" className="btn btn-brand" disabled={formik.isSubmitting}>
-                {formik.isSubmitting ? "Searching..." : "Find Patient"}
-              </button>
-            </div>
-          </form>
+              <div className="col-12 d-flex justify-content-end">
+                <button type="submit" className="btn btn-brand" disabled={searchFormik.isSubmitting}>
+                  {searchFormik.isSubmitting ? "Searching..." : "Find Patient"}
+                </button>
+              </div>
+            </form>
+          </FormikProvider>
           {error && <div className="alert alert-danger mt-3 mb-0" role="alert">{error}</div>}
 
           {patients.length > 0 && (
@@ -240,7 +216,7 @@ export default function PharmacyPage() {
               ))}
             </div>
           )}
-          {!formik.isSubmitting && hasSearched && patients.length === 0 && !error && (
+          {!searchFormik.isSubmitting && hasSearched && patients.length === 0 && !error && (
             <p className="text-muted mt-3 mb-0">No matching patients found.</p>
           )}
         </div>
@@ -248,7 +224,8 @@ export default function PharmacyPage() {
 
       {patient && (
         <div className="row g-4 pharmacy-no-print">
-          <div className="col-lg-7">
+          <FormikProvider value={billingFormik}>
+          <form className="col-lg-7" onSubmit={billingFormik.handleSubmit}>
             <section className="card h-100">
               <div className="card-body">
                 <div className="mb-3">
@@ -279,19 +256,21 @@ export default function PharmacyPage() {
                           <article className="border rounded p-3" key={medicationId}>
                             <div className="d-flex flex-wrap justify-content-between gap-2">
                               <div>
-                                <div className="form-check">
-                                  <input
-                                    id={`medication-${medicationId}`}
-                                    className="form-check-input"
-                                    type="checkbox"
-                                    checked={selected}
-                                    disabled={billed || loadingPatientData || creatingBill}
-                                    onChange={() => toggleMedication(medicationId)}
-                                  />
-                                  <label className="form-check-label fw-semibold" htmlFor={`medication-${medicationId}`}>
-                                    {medication.medicineName}
-                                  </label>
-                                </div>
+                                <InputField
+                                  type="checkbox"
+                                  className="mb-0"
+                                  labelClassName="form-check-label fw-semibold"
+                                  label={medication.medicineName}
+                                  id={`medication-${medicationId}`}
+                                  name={`items.${medicationId}.selected`}
+                                  onChange={(event) => {
+                                    if (event.target.checked) {
+                                      billingFormik.setFieldValue(`items.${medicationId}.quantity`, "1");
+                                      billingFormik.setFieldValue(`items.${medicationId}.unitPrice`, "");
+                                    }
+                                  }}
+                                  disabled={billed || loadingPatientData || billingFormik.isSubmitting}
+                                />
                                 <small className="text-muted">
                                   {medication.dosage} · {medication.frequency} · prescribed {formatDate(medication.startDate)}
                                 </small>
@@ -305,32 +284,26 @@ export default function PharmacyPage() {
                                     ? formatMoney(Math.round(unitPrice * 100) * quantity)
                                     : "Enter a valid quantity and unit price"}
                                 </div>
-                                <div className="col-6">
-                                  <label className="form-label small" htmlFor={`quantity-${medicationId}`}>Quantity</label>
-                                  <input
-                                    id={`quantity-${medicationId}`}
-                                    className="form-control"
-                                    type="number"
-                                    min="1"
-                                    max="100000"
-                                    step="1"
-                                    value={line.quantity}
-                                    onChange={(event) => updateLineItem(medicationId, "quantity", event.target.value)}
-                                  />
-                                </div>
-                                <div className="col-6">
-                                  <label className="form-label small" htmlFor={`price-${medicationId}`}>Unit price (₹)</label>
-                                  <input
-                                    id={`price-${medicationId}`}
-                                    className="form-control"
-                                    type="number"
-                                    min="0"
-                                    step="0.01"
-                                    value={line.unitPrice}
-                                    onChange={(event) => updateLineItem(medicationId, "unitPrice", event.target.value)}
-                                    placeholder="0.00"
-                                  />
-                                </div>
+                                <InputField
+                                  className="col-6"
+                                  label="Quantity"
+                                  id={`quantity-${medicationId}`}
+                                  name={`items.${medicationId}.quantity`}
+                                  type="number"
+                                  min="1"
+                                  max="100000"
+                                  step="1"
+                                />
+                                <InputField
+                                  className="col-6"
+                                  label="Unit price (₹)"
+                                  id={`price-${medicationId}`}
+                                  name={`items.${medicationId}.unitPrice`}
+                                  type="number"
+                                  min="0"
+                                  step="0.01"
+                                  placeholder="0.00"
+                                />
                               </div>
                             )}
                           </article>
@@ -343,19 +316,19 @@ export default function PharmacyPage() {
                     <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4">
                       <strong>Selected total: {formatMoney(invoiceTotalPaise)}</strong>
                       <button
-                        type="button"
+                        type="submit"
                         className="btn btn-brand"
-                        onClick={handleCreateBill}
-                        disabled={!canCreateBill || creatingBill || loadingPatientData}
+                        disabled={!canCreateBill || billingFormik.isSubmitting || loadingPatientData}
                       >
-                        {creatingBill ? "Generating..." : "Generate Bill"}
+                        {billingFormik.isSubmitting ? "Generating..." : "Generate Bill"}
                       </button>
                     </div>
                   </>
                 )}
               </div>
             </section>
-          </div>
+          </form>
+          </FormikProvider>
 
           <div className="col-lg-5">
             <section className="card h-100">

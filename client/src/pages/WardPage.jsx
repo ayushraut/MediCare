@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { useFormik } from "formik";
+import { FormikProvider, useFormik } from "formik";
 import { Link } from "react-router-dom";
 import { createWard, deleteWard, getWards } from "../api/wardApi";
 import AppModal from "../components/common/AppModal";
+import InputField from "../components/common/InputField";
+import SelectField from "../components/common/SelectField";
 
 const initialForm = { name: "", wardType: "General", floor: "", bedCount: "10" };
 const wardTypes = ["General", "ICU", "Maternity", "Pediatric", "Emergency", "Other"];
@@ -75,63 +77,37 @@ export default function WardPage() {
       <section className="card mb-4" aria-label="Create ward">
         <div className="card-body">
           <h5 className="mb-3">Create a ward</h5>
-          <form onSubmit={formik.handleSubmit}>
+          <FormikProvider value={formik}>
+            <form onSubmit={formik.handleSubmit}>
             <div className="row g-3 align-items-end">
-              <div className="col-md-3">
-                <label className="form-label" htmlFor="ward-name">Ward name</label>
-                <input
-                  id="ward-name"
-                  name="name"
-                  className="form-control"
-                  value={formik.values.name}
-                  onChange={formik.handleChange}
-                  required
-                />
-              </div>
-              <div className="col-md-3">
-                <label className="form-label" htmlFor="ward-type">Ward type</label>
-                <select
-                  id="ward-type"
-                  name="wardType"
-                  className="form-select"
-                  value={formik.values.wardType}
-                  onChange={formik.handleChange}
-                >
-                  {wardTypes.map((type) => <option key={type}>{type}</option>)}
-                </select>
-              </div>
-              <div className="col-md-2">
-                <label className="form-label" htmlFor="ward-floor">Floor / location</label>
-                <input
-                  id="ward-floor"
-                  name="floor"
-                  className="form-control"
-                  value={formik.values.floor}
-                  onChange={formik.handleChange}
-                  required
-                />
-              </div>
-              <div className="col-md-2">
-                <label className="form-label" htmlFor="ward-beds">Number of beds</label>
-                <input
-                  id="ward-beds"
-                  name="bedCount"
-                  className="form-control"
-                  type="number"
-                  min="1"
-                  max="200"
-                  value={formik.values.bedCount}
-                  onChange={formik.handleChange}
-                  required
-                />
-              </div>
+              <InputField className="col-md-3" label="Ward name" name="name" id="ward-name" required />
+              <SelectField
+                className="col-md-3"
+                label="Ward type"
+                name="wardType"
+                id="ward-type"
+                options={wardTypes}
+                includeEmpty={false}
+              />
+              <InputField className="col-md-2" label="Floor / location" name="floor" id="ward-floor" required />
+              <InputField
+                className="col-md-2"
+                label="Number of beds"
+                name="bedCount"
+                id="ward-beds"
+                type="number"
+                min="1"
+                max="200"
+                required
+              />
               <div className="col-md-2">
                 <button className="btn btn-brand w-100" type="submit" disabled={formik.isSubmitting}>
                   {formik.isSubmitting ? "Creating..." : "Create Ward"}
                 </button>
               </div>
             </div>
-          </form>
+            </form>
+          </FormikProvider>
         </div>
       </section>
 

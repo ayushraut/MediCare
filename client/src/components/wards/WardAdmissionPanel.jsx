@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { useFormik } from "formik";
+import { FormikProvider, useFormik } from "formik";
 import { Link } from "react-router-dom";
+import SelectField from "../common/SelectField";
 import {
   assignPatientToBed,
   dischargePatient,
@@ -100,49 +101,38 @@ export default function WardAdmissionPanel({ patient }) {
           </div>
         </div>
       ) : (
-        <form onSubmit={formik.handleSubmit}>
+        <FormikProvider value={formik}>
+          <form onSubmit={formik.handleSubmit}>
           <p className="text-muted">This patient is not currently admitted to a ward.</p>
           <div className="row g-3 align-items-end">
-            <div className="col-md-5">
-              <label className="form-label" htmlFor="admission-ward">Ward</label>
-              <select
-                id="admission-ward"
-                name="selectedWard"
-                className="form-select"
-                value={formik.values.selectedWard}
-                onChange={(event) => {
-                  formik.setFieldValue("selectedWard", event.target.value);
-                  formik.setFieldValue("selectedBed", "");
-                }}
-                required
-                disabled={saving || formik.isSubmitting}
-              >
-                <option value="">Select a ward</option>
-                {wards.map((ward) => {
-                  const freeBeds = ward.beds.filter((bed) => !bed.admission).length;
-                  return (
-                    <option key={ward._id} value={ward._id} disabled={freeBeds === 0}>
-                      {ward.name} · {ward.wardType} ({freeBeds} beds available)
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
-            <div className="col-md-4">
-              <label className="form-label" htmlFor="admission-bed">Available bed</label>
-              <select
-                id="admission-bed"
-                name="selectedBed"
-                className="form-select"
-                value={formik.values.selectedBed}
-                onChange={formik.handleChange}
-                required
-                disabled={!formik.values.selectedWard || saving || formik.isSubmitting}
-              >
-                <option value="">Select a bed</option>
-                {availableBeds.map((bed) => <option key={bed._id} value={bed._id}>{bed.bedNumber}</option>)}
-              </select>
-            </div>
+            <SelectField
+              className="col-md-5"
+              label="Ward"
+              name="selectedWard"
+              id="admission-ward"
+              placeholder="Select a ward"
+              options={wards.map((ward) => {
+                const freeBeds = ward.beds.filter((bed) => !bed.admission).length;
+                return {
+                  value: ward._id,
+                  label: `${ward.name} · ${ward.wardType} (${freeBeds} beds available)`,
+                  disabled: freeBeds === 0,
+                };
+              })}
+              onChange={() => formik.setFieldValue("selectedBed", "")}
+              required
+              disabled={saving || formik.isSubmitting}
+            />
+            <SelectField
+              className="col-md-4"
+              label="Available bed"
+              name="selectedBed"
+              id="admission-bed"
+              placeholder="Select a bed"
+              options={availableBeds.map((bed) => ({ value: bed._id, label: bed.bedNumber }))}
+              required
+              disabled={!formik.values.selectedWard || saving || formik.isSubmitting}
+            />
             <div className="col-md-3">
               <button type="submit" className="btn btn-brand w-100" disabled={!formik.values.selectedBed || saving || formik.isSubmitting}>
                 {saving ? "Saving..." : "Admit to Bed"}
@@ -152,7 +142,8 @@ export default function WardAdmissionPanel({ patient }) {
           {wards.length === 0 && (
             <p className="mt-3 mb-0">No wards exist yet. Create wards in the <Link to="/wards">Wards &amp; Beds</Link> section.</p>
           )}
-        </form>
+          </form>
+        </FormikProvider>
       )}
     </section>
   );
