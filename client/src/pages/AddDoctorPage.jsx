@@ -4,7 +4,7 @@ import DoctorForm from "../components/doctors/DoctorForm";
 import BackButton from "../components/common/BackButton";
 import { createDoctor } from "../api/doctorApi";
 
-export default function AddDoctorPage() {
+function AddDoctorPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
@@ -40,3 +40,5 @@ export default function AddDoctorPage() {
     </div>
   );
 }
+
+export default AddDoctorPage;

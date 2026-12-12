@@ -28,7 +28,7 @@ function NotFound() {
   );
 }
 
-export default function App() {
+function App() {
   return (
     <Routes>
       {/* Public */}
@@ -60,3 +60,5 @@ export default function App() {
     </Routes>
   );
 }
+
+export default App;

@@ -7,7 +7,7 @@ import Pagination from "../components/common/Pagination";
 
 const LIMIT = 10;
 
-export default function PatientSearchPage() {
+function PatientSearchPage() {
   const [patients, setPatients] = useState([]);
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -94,3 +94,5 @@ export default function PatientSearchPage() {
     </>
   );
 }
+
+export default PatientSearchPage;

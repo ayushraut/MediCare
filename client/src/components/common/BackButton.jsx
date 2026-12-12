@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-export default function BackButton({ to, children }) {
+function BackButton({ to, children }) {
   return (
     <Link to={to} className="back-btn">
       <i className="bi bi-arrow-left"></i>
@@ -8,3 +8,5 @@ export default function BackButton({ to, children }) {
     </Link>
   );
 }
+
+export default BackButton;

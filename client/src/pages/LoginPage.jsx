@@ -6,7 +6,7 @@ import InputField from "../components/common/InputField";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 
-export default function LoginPage() {
+function LoginPage() {
     const { user, login } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
@@ -104,3 +104,5 @@ export default function LoginPage() {
         </div>
     );
 }
+
+export default LoginPage;

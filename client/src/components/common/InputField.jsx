@@ -1,6 +1,6 @@
 import { useField } from "formik";
 
-export default function InputField({
+function InputField({
   label,
   name,
   type = "text",
@@ -57,3 +57,5 @@ export default function InputField({
     </div>
   );
 }
+
+export default InputField;

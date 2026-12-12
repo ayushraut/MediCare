@@ -9,7 +9,7 @@ import {
   getWards,
 } from "../../api/wardApi";
 
-export default function WardAdmissionPanel({ patient }) {
+function WardAdmissionPanel({ patient }) {
   const [wards, setWards] = useState([]);
   const [admission, setAdmission] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -148,3 +148,5 @@ export default function WardAdmissionPanel({ patient }) {
     </section>
   );
 }
+
+export default WardAdmissionPanel;

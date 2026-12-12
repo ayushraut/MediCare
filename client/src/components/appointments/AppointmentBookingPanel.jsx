@@ -29,7 +29,7 @@ const formatDate = (date) =>
     year: "numeric",
   });
 
-export default function AppointmentBookingPanel({ patientId }) {
+function AppointmentBookingPanel({ patientId }) {
   const [doctors, setDoctors] = useState([]);
   const [appointments, setAppointments] = useState([]);
   const [month, setMonth] = useState(() => getMonthKey(new Date()));
@@ -343,3 +343,5 @@ export default function AppointmentBookingPanel({ patientId }) {
     </section>
   );
 }
+
+export default AppointmentBookingPanel;

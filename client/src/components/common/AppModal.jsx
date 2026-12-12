@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-export default function AppModal({
+function AppModal({
   variant = "confirm",
   tone = "danger",
   title,
@@ -71,3 +71,5 @@ export default function AppModal({
     </>
   );
 }
+
+export default AppModal;

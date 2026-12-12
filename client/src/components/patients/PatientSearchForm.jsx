@@ -9,7 +9,7 @@ const initialValues = {
   barcode: "", givenName: "", familyName: "", sex: "", birthDate: "", mobile: "",
 };
 
-export default function PatientSearchForm({ onSearch, onClear }) {
+function PatientSearchForm({ onSearch, onClear }) {
   const { isVisible } = useFieldConfig();
   const show = (name) => isVisible("search", name);
 
@@ -79,3 +79,5 @@ export default function PatientSearchForm({ onSearch, onClear }) {
     </FormikProvider>
   );
 }
+
+export default PatientSearchForm;

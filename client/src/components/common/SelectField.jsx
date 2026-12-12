@@ -1,6 +1,6 @@
 import { useField } from "formik";
 
-export default function SelectField({
+function SelectField({
   label,
   name,
   options = [],
@@ -47,3 +47,5 @@ export default function SelectField({
     </div>
   );
 }
+
+export default SelectField;

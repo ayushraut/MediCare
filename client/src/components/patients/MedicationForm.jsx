@@ -8,7 +8,7 @@ import api from "../../api/axios";
 import { useFieldConfig } from "../../context/FieldConfigContext";
 import AppModal from "../common/AppModal";
 
-export default function MedicationForm({ patient, onAdded }) {
+function MedicationForm({ patient, onAdded }) {
   const { isVisible } = useFieldConfig();
   const [dialog, setDialog] = useState(null);
   const show = (name) => isVisible("medication", name);
@@ -89,3 +89,5 @@ export default function MedicationForm({ patient, onAdded }) {
     </>
   );
 }
+
+export default MedicationForm;

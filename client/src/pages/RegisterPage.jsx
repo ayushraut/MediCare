@@ -6,7 +6,7 @@ import InputField from "../components/common/InputField";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 
-export default function RegisterPage() {
+function RegisterPage() {
     const { user } = useAuth();
     const navigate = useNavigate();
     const [error, setError] = useState("");
@@ -75,3 +75,5 @@ export default function RegisterPage() {
         </div>
     );
 }
+
+export default RegisterPage;

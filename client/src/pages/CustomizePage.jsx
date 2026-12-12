@@ -4,7 +4,7 @@ import { FORM_FIELDS } from "../config/fieldConfig";
 import { useFieldConfig } from "../context/FieldConfigContext";
 import AppModal from "../components/common/AppModal";
 
-export default function CustomizePage() {
+function CustomizePage() {
   const { isVisible, resetAll } = useFieldConfig();
   const [showResetConfirmation, setShowResetConfirmation] = useState(false);
 
@@ -84,3 +84,5 @@ export default function CustomizePage() {
     </>
   );
 }
+
+export default CustomizePage;

@@ -1,4 +1,4 @@
-export default function PatientHeader({ patient }) {
+function PatientHeader({ patient }) {
   const initials = `${patient.givenName[0]}${patient.familyName[0]}`.toUpperCase();
 
   return (
@@ -18,3 +18,5 @@ export default function PatientHeader({ patient }) {
     </div>
   );
 }
+
+export default PatientHeader;

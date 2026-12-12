@@ -9,7 +9,7 @@ const initialValues = {
   drEmail: "",
 };
 
-export default function DoctorSearchForm({ onSearch, onClear }) {
+function DoctorSearchForm({ onSearch, onClear }) {
   const formik = useFormik({
     initialValues,
     onSubmit: onSearch,
@@ -69,3 +69,5 @@ export default function DoctorSearchForm({ onSearch, onClear }) {
     </FormikProvider>
   );
 }
+
+export default DoctorSearchForm;

@@ -1,5 +1,7 @@
 import InputField from "./InputField";
 
-export default function DateField(props) {
+function DateField(props) {
   return <InputField {...props} type="date" />;
 }
+
+export default DateField;

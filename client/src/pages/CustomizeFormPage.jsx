@@ -9,7 +9,7 @@ const PREVIEW = {
     medication: { to: "/patients", label: "Open Patients (Medication tab)" },
 };
 
-export default function CustomizeFormPage() {
+function CustomizeFormPage() {
     const { formKey } = useParams();
     const { isVisible, toggle, setAll } = useFieldConfig();
 
@@ -100,3 +100,5 @@ export default function CustomizeFormPage() {
         </div>
     );
 }
+
+export default CustomizeFormPage;

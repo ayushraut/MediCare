@@ -5,7 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import InputField from "../components/common/InputField";
 import api from "../api/axios";
 
-export default function ForgotPasswordPage() {
+function ForgotPasswordPage() {
   const navigate = useNavigate();
   const [error, setError] = useState("");
 
@@ -62,3 +62,5 @@ export default function ForgotPasswordPage() {
     </div>
   );
 }
+
+export default ForgotPasswordPage;

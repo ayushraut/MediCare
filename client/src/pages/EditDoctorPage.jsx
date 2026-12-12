@@ -4,7 +4,7 @@ import DoctorForm from "../components/doctors/DoctorForm";
 import BackButton from "../components/common/BackButton";
 import { getDoctorById, updateDoctor } from "../api/doctorApi";
 
-export default function EditDoctorPage() {
+function EditDoctorPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [doctor, setDoctor] = useState(null);
@@ -55,3 +55,5 @@ export default function EditDoctorPage() {
     </div>
   );
 }
+
+export default EditDoctorPage;

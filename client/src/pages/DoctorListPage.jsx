@@ -5,7 +5,7 @@ import DoctorSearchForm from "../components/doctors/DoctorSearchForm";
 import BackButton from "../components/common/BackButton";
 import AppModal from "../components/common/AppModal";
 
-export default function DoctorListPage() {
+function DoctorListPage() {
   const [doctors, setDoctors] = useState([]);
   const [filters, setFilters] = useState({});
   const [searched, setSearched] = useState(false);
@@ -189,3 +189,5 @@ export default function DoctorListPage() {
     </>
   );
 }
+
+export default DoctorListPage;

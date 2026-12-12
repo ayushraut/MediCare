@@ -9,7 +9,7 @@ import SelectField from "../components/common/SelectField";
 const initialForm = { name: "", wardType: "General", floor: "", bedCount: "10" };
 const wardTypes = ["General", "ICU", "Maternity", "Pediatric", "Emergency", "Other"];
 
-export default function WardPage() {
+function WardPage() {
   const [wards, setWards] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deletingWard, setDeletingWard] = useState("");
@@ -194,3 +194,5 @@ export default function WardPage() {
     </>
   );
 }
+
+export default WardPage;

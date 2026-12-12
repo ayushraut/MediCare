@@ -1,4 +1,4 @@
-export default function Pagination({ page, totalPages, total, limit = 10, onPageChange }) {
+function Pagination({ page, totalPages, total, limit = 10, onPageChange }) {
   if (total === 0) return null;
 
   const from = (page - 1) * limit + 1;
@@ -62,3 +62,5 @@ export default function Pagination({ page, totalPages, total, limit = 10, onPage
     </div>
   );
 }
+
+export default Pagination;

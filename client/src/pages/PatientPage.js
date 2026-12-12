@@ -6,7 +6,7 @@ import AddPatientForm from "../components/patients/AddPatientForm";
 import MedicationForm from "../components/patients/MedicationForm";
 import MedicationList from "../components/patients/MedicationList";
 
-export default function PatientPage() {
+function PatientPage() {
   const [patients, setPatients] = useState([]);
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [medications, setMedications] = useState([]);
@@ -86,3 +86,5 @@ export default function PatientPage() {
     </div>
   );
 }
+
+export default PatientPage;

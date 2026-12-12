@@ -15,7 +15,7 @@ function DoctorNames({ doctors }) {
   );
 }
 
-export default function PatientList({ patients }) {
+function PatientList({ patients }) {
   const navigate = useNavigate();
 
   if (!patients.length) {
@@ -112,3 +112,5 @@ export default function PatientList({ patients }) {
     </>
   );
 }
+
+export default PatientList;
