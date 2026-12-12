@@ -4,8 +4,10 @@ import DoctorSearchForm from "../components/doctors/DoctorSearchForm";
 import BackButton from "../components/common/BackButton";
 import AppModal from "../components/common/AppModal";
 import useDoctorApi from "../hooks/useDoctorApi";
+import useTranslation from "../hooks/useTranslation";
 
 const DoctorListPage = () => {
+  const { t } = useTranslation("doctors");
   const [filters, setFilters] = useState({});
   const [searched, setSearched] = useState(false);
   const [doctorToDelete, setDoctorToDelete] = useState(null);
@@ -59,13 +61,13 @@ const DoctorListPage = () => {
   return (
     <div>
       <div className="mb-3">
-        <BackButton to="/">Back to Home</BackButton>
+        <BackButton to="/">{t("list.backHome")}</BackButton>
       </div>
 
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h3 className="mb-0">Search Doctor</h3>
+        <h3 className="mb-0">{t("list.title")}</h3>
         <Link to="/doctors/add" className="btn btn-outline-brand">
-          <i className="bi bi-person-plus me-1"></i>Add Doctor
+          <i className="bi bi-person-plus me-1"></i>{t("list.add")}
         </Link>
       </div>
 
@@ -89,14 +91,14 @@ const DoctorListPage = () => {
       {searched && !loading && (
         <div className="card fade-in">
           {filtered.length === 0 ? (
-            <div className="card-body text-center text-muted py-4">No doctors found</div>
+            <div className="card-body text-center text-muted py-4">{t("list.noResults")}</div>
           ) : (
             <div>
               <div className="d-md-none p-3">
                 {filtered.map((doctor) => (
                   <article className="card border mb-3" key={doctor._id}>
                     <div className="card-body">
-                      <h5 className="mb-1">Dr. {doctor.drName} {doctor.drSurname}</h5>
+                      <h5 className="mb-1">{t("list.name", { name: `${doctor.drName} ${doctor.drSurname}` })}</h5>
                       <div className="small text-muted text-break mb-3">
                         <div>{doctor.drMobile}</div>
                         <div>{doctor.drEmail}</div>
@@ -105,16 +107,16 @@ const DoctorListPage = () => {
                         <Link
                           to={`/doctors/edit/${doctor._id}`}
                           className="btn btn-sm btn-outline-primary flex-fill"
-                          aria-label={`Edit Dr. ${doctor.drName} ${doctor.drSurname}`}
+                          aria-label={t("list.editAria", { name: `${doctor.drName} ${doctor.drSurname}` })}
                         >
-                          <i className="bi bi-pencil me-1"></i>Edit
+                          <i className="bi bi-pencil me-1"></i>{t("list.edit")}
                         </Link>
                         <button
                           className="btn btn-sm btn-outline-danger flex-fill"
                           onClick={() => setDoctorToDelete(doctor)}
-                          aria-label={`Delete Dr. ${doctor.drName} ${doctor.drSurname}`}
+                          aria-label={t("list.deleteAria", { name: `${doctor.drName} ${doctor.drSurname}` })}
                         >
-                          <i className="bi bi-trash me-1"></i>Delete
+                          <i className="bi bi-trash me-1"></i>{t("list.delete")}
                         </button>
                       </div>
                     </div>
@@ -125,17 +127,17 @@ const DoctorListPage = () => {
                 <table className="table table-hover align-middle mb-0">
                   <thead>
                     <tr>
-                      <th>First Name</th>
-                      <th>Surname</th>
-                      <th>Mobile</th>
-                      <th>Email</th>
-                      <th className="text-end">Actions</th>
+                      <th>{t("field.firstName")}</th>
+                      <th>{t("field.surname")}</th>
+                      <th>{t("field.mobile")}</th>
+                      <th>{t("field.email")}</th>
+                      <th className="text-end">{t("list.actions")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filtered.map((doctor) => (
                       <tr key={doctor._id}>
-                        <td>Dr. {doctor.drName}</td>
+                        <td>{t("list.prefix")} {doctor.drName}</td>
                         <td>{doctor.drSurname}</td>
                         <td>{doctor.drMobile}</td>
                         <td>{doctor.drEmail}</td>
@@ -143,14 +145,14 @@ const DoctorListPage = () => {
                           <Link
                             to={`/doctors/edit/${doctor._id}`}
                             className="btn btn-sm btn-outline-primary me-2"
-                            aria-label={`Edit Dr. ${doctor.drName} ${doctor.drSurname}`}
+                            aria-label={t("list.editAria", { name: `${doctor.drName} ${doctor.drSurname}` })}
                           >
                             <i className="bi bi-pencil"></i>
                           </Link>
                           <button
                             className="btn btn-sm btn-outline-danger"
                             onClick={() => setDoctorToDelete(doctor)}
-                            aria-label={`Delete Dr. ${doctor.drName} ${doctor.drSurname}`}
+                            aria-label={t("list.deleteAria", { name: `${doctor.drName} ${doctor.drSurname}` })}
                           >
                             <i className="bi bi-trash"></i>
                           </button>
@@ -166,10 +168,10 @@ const DoctorListPage = () => {
       )}
       {doctorToDelete && (
         <AppModal
-          title="Delete Doctor"
-          message={`Dr. ${doctorToDelete.drName} ${doctorToDelete.drSurname}`}
-          details="This doctor will be permanently deleted. This action cannot be undone."
-          confirmText="Delete Doctor"
+          title={t("list.deleteTitle")}
+          message={t("list.name", { name: `${doctorToDelete.drName} ${doctorToDelete.drSurname}` })}
+          details={t("list.deleteDetails")}
+          confirmText={t("list.confirmDelete")}
           loading={deletingDoctor}
           onConfirm={handleDelete}
           onCancel={() => setDoctorToDelete(null)}
@@ -178,7 +180,7 @@ const DoctorListPage = () => {
       {deleteError && (
         <AppModal
           variant="alert"
-          title="Unable to delete doctor"
+          title={t("list.deleteFailedTitle")}
           message={deleteError}
           onClose={() => {
             clearDeleteError();

@@ -1,4 +1,7 @@
+import useTranslation from "../../hooks/useTranslation";
+
 const Pagination = ({ page, totalPages, total, limit = 10, onPageChange }) => {
+  const { t } = useTranslation("common");
   if (total === 0) return null;
 
   const from = (page - 1) * limit + 1;
@@ -25,14 +28,14 @@ const Pagination = ({ page, totalPages, total, limit = 10, onPageChange }) => {
   return (
     <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 p-3">
       <small className="text-muted">
-        Showing <strong>{from}</strong> to <strong>{to}</strong> of <strong>{total}</strong>
+        {t("paginationSummary", { from, to, total })}
       </small>
 
       {totalPages > 1 && (
         <nav>
           <ul className="pagination pagination-sm mb-0">
             <li className={`page-item ${page === 1 ? "disabled" : ""}`}>
-              <button className="page-link" onClick={() => onPageChange(page - 1)}>
+              <button className="page-link" aria-label={t("previousPage")} onClick={() => onPageChange(page - 1)}>
                 <i className="bi bi-chevron-left"></i>
               </button>
             </li>
@@ -52,7 +55,7 @@ const Pagination = ({ page, totalPages, total, limit = 10, onPageChange }) => {
             )}
 
             <li className={`page-item ${page === totalPages ? "disabled" : ""}`}>
-              <button className="page-link" onClick={() => onPageChange(page + 1)}>
+              <button className="page-link" aria-label={t("nextPage")} onClick={() => onPageChange(page + 1)}>
                 <i className="bi bi-chevron-right"></i>
               </button>
             </li>

@@ -7,27 +7,29 @@ import {
   updateDoctor as updateDoctorRequest,
 } from "../api/doctorApi";
 import useApiRequest from "./useApiRequest";
+import useTranslation from "./useTranslation";
 
 const useDoctorApi = () => {
+  const { t } = useTranslation("doctors");
   const [doctors, setDoctors] = useState([]);
   const {
     execute: executeList,
     loading,
     error: loadError,
     clearError: clearLoadError,
-  } = useApiRequest(getDoctorsRequest, "Could not load doctors");
+  } = useApiRequest(getDoctorsRequest, t("list.loadFailed"));
   const { execute: executeGet, loading: loadingDoctor, error: doctorError } =
-    useApiRequest(getDoctorByIdRequest, "Doctor not found");
+    useApiRequest(getDoctorByIdRequest, t("edit.notFound"));
   const { execute: executeCreate, loading: creatingDoctor, error: createError } =
-    useApiRequest(createDoctorRequest, "Could not add doctor");
+    useApiRequest(createDoctorRequest, t("create.failed"));
   const { execute: executeUpdate, loading: updatingDoctor, error: updateError } =
-    useApiRequest(updateDoctorRequest, "Could not update doctor");
+    useApiRequest(updateDoctorRequest, t("edit.failed"));
   const {
     execute: executeDelete,
     loading: deletingDoctor,
     error: deleteError,
     clearError: clearDeleteError,
-  } = useApiRequest(deleteDoctorRequest, "Could not delete doctor");
+  } = useApiRequest(deleteDoctorRequest, t("list.deleteFailed"));
 
   const fetchDoctors = useCallback(async () => {
     try {

@@ -6,12 +6,17 @@ import InputField from "../common/InputField";
 import SelectField from "../common/SelectField";
 import { useFieldConfig } from "../../context/FieldConfigContext";
 import AppModal from "../common/AppModal";
-import { MEDICATION_FREQUENCY_OPTIONS } from "./data/medicationOptions";
+import {
+  getMedicationFrequencyLabel,
+  MEDICATION_FREQUENCY_OPTIONS,
+} from "./data/medicationOptions";
 import usePatientApi from "../../hooks/usePatientApi";
+import useTranslation from "../../hooks/useTranslation";
 
 const MedicationForm = ({ patient, onAdded }) => {
   const { isVisible } = useFieldConfig();
   const { createMedication } = usePatientApi();
+  const { t } = useTranslation("patients");
   const [dialog, setDialog] = useState(null);
   const show = (name) => isVisible("medication", name);
 
@@ -25,7 +30,7 @@ const MedicationForm = ({ patient, onAdded }) => {
       resetForm();
       onAdded();
     } catch (error) {
-      setDialog(error.response?.data?.message || "Something went wrong");
+      setDialog(error.response?.data?.message || t("medication.error"));
     } finally {
       setSubmitting(false);
     }
@@ -41,14 +46,16 @@ const MedicationForm = ({ patient, onAdded }) => {
       notes: "",
     },
     validationSchema: Yup.object({
-      medicineName: Yup.string().trim().required("Medicine name required"),
-      dosage: Yup.string().trim().required("Dosage required"),
-      frequency: Yup.string().required("Frequency required"),
-      startDate: Yup.date().typeError("Start date required").required("Start date required"),
+      medicineName: Yup.string().trim().required(t("validation.medicineNameRequired")),
+      dosage: Yup.string().trim().required(t("validation.dosageRequired")),
+      frequency: Yup.string().required(t("validation.frequencyRequired")),
+      startDate: Yup.date()
+        .typeError(t("validation.startDateRequired"))
+        .required(t("validation.startDateRequired")),
       endDate: Yup.date()
         .nullable()
         .transform((value, originalValue) => (originalValue === "" ? null : value))
-        .min(Yup.ref("startDate"), "End date cannot be before start date"),
+        .min(Yup.ref("startDate"), t("validation.endDateBeforeStart")),
     }),
     onSubmit: handleSubmit,
   });
@@ -60,7 +67,7 @@ const MedicationForm = ({ patient, onAdded }) => {
           <InputField
             column={6}
             className="mb-3"
-            label="Medicine Name"
+            label={t("field.medicineName")}
             name="medicineName"
             type="text"
             value={formik.values.medicineName}
@@ -73,7 +80,7 @@ const MedicationForm = ({ patient, onAdded }) => {
           <InputField
             column={3}
             className="mb-3"
-            label="Dosage (500mg)"
+            label={t("field.dosageExample")}
             name="dosage"
             type="text"
             value={formik.values.dosage}
@@ -86,7 +93,7 @@ const MedicationForm = ({ patient, onAdded }) => {
           <SelectField
             column={3}
             className="mb-3"
-            label="Frequency"
+            label={t("field.frequency")}
             name="frequency"
             value={formik.values.frequency}
             onChange={formik.handleChange}
@@ -94,12 +101,15 @@ const MedicationForm = ({ patient, onAdded }) => {
             error={formik.errors.frequency}
             touched={formik.touched.frequency}
             required
-            options={MEDICATION_FREQUENCY_OPTIONS}
+            options={MEDICATION_FREQUENCY_OPTIONS.map((frequency) => ({
+              value: frequency,
+              label: getMedicationFrequencyLabel(frequency, t),
+            }))}
           />
           <DateField
             column={show("endDate") ? 6 : 12}
             className="mb-3"
-            label="Start Date"
+            label={t("field.startDate")}
             name="startDate"
             value={formik.values.startDate}
             onChange={formik.handleChange}
@@ -112,7 +122,7 @@ const MedicationForm = ({ patient, onAdded }) => {
             <DateField
               column={6}
               className="mb-3"
-              label="End Date"
+              label={t("field.endDate")}
               name="endDate"
               value={formik.values.endDate}
               onChange={formik.handleChange}
@@ -125,7 +135,7 @@ const MedicationForm = ({ patient, onAdded }) => {
             <InputField
               column={12}
               className="mb-3"
-              label="Notes"
+              label={t("field.notes")}
               name="notes"
               as="textarea"
               rows={3}
@@ -140,13 +150,13 @@ const MedicationForm = ({ patient, onAdded }) => {
 
         <button type="submit" className="btn btn-brand" disabled={formik.isSubmitting}>
           {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
-          <i className="bi bi-capsule me-1"></i>Add Medication
+          <i className="bi bi-capsule me-1"></i>{t("medication.add")}
         </button>
       </form>
       {dialog && (
         <AppModal
           variant="alert"
-          title="Unable to add medication"
+          title={t("medication.errorTitle")}
           message={dialog}
           onClose={() => setDialog(null)}
         />

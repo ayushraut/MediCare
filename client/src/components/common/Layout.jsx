@@ -1,16 +1,18 @@
 import { Outlet, Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import useTranslation from "../../hooks/useTranslation";
 
 const Layout = () => {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
+    const { t } = useTranslation("common");
 
     const handleLogout = () => {
         logout();
         navigate("/login");
     };
 
-    const initials = (user?.name || "U")
+    const initials = (user?.name || t("userInitialFallback"))
         .split(" ")
         .map((w) => w[0])
         .slice(0, 2)
@@ -32,6 +34,7 @@ const Layout = () => {
                     <button
                         className="navbar-toggler border-0"
                         type="button"
+                        aria-label={t("toggleNavigation")}
                         data-bs-toggle="collapse"
                         data-bs-target="#nav"
                     >
@@ -67,12 +70,12 @@ const Layout = () => {
                                 <li><hr className="dropdown-divider" /></li>
                                 <li>
                                     <Link className="dropdown-item" to="/customize">
-                                        <i className="bi bi-sliders me-2"></i>Customize Fields
+                                        <i className="bi bi-sliders me-2"></i>{t("customizeFields")}
                                     </Link>
                                 </li>
                                 <li>
                                     <button className="dropdown-item text-danger" onClick={handleLogout}>
-                                        <i className="bi bi-box-arrow-right me-2"></i>Logout
+                                        <i className="bi bi-box-arrow-right me-2"></i>{t("logout")}
                                     </button>
                                 </li>
                             </ul>

@@ -1,6 +1,7 @@
 import { useFormik } from "formik";
 import InputField from "../common/InputField";
 import { onlyAlphabets, onlyNumbers } from "../../utils/inputFilters";
+import useTranslation from "../../hooks/useTranslation";
 
 const initialValues = {
   drName: "",
@@ -10,6 +11,7 @@ const initialValues = {
 };
 
 const DoctorSearchForm = ({ onSearch, onClear }) => {
+  const { t } = useTranslation("doctors");
   const formik = useFormik({
     initialValues,
     onSubmit: onSearch,
@@ -20,7 +22,7 @@ const DoctorSearchForm = ({ onSearch, onClear }) => {
       <div className="row g-3">
         <InputField
           column={6}
-          label="First Name"
+          label={t("field.firstName")}
           name="drName"
           type="text"
           value={formik.values.drName}
@@ -31,7 +33,7 @@ const DoctorSearchForm = ({ onSearch, onClear }) => {
         />
         <InputField
           column={6}
-          label="Surname"
+          label={t("field.surname")}
           name="drSurname"
           type="text"
           value={formik.values.drSurname}
@@ -42,7 +44,7 @@ const DoctorSearchForm = ({ onSearch, onClear }) => {
         />
         <InputField
           column={6}
-          label="Mobile"
+          label={t("field.mobile")}
           name="drMobile"
           type="text"
           inputMode="numeric"
@@ -55,7 +57,7 @@ const DoctorSearchForm = ({ onSearch, onClear }) => {
         />
         <InputField
           column={6}
-          label="Email"
+          label={t("field.email")}
           name="drEmail"
           type="text"
           value={formik.values.drEmail}
@@ -68,7 +70,7 @@ const DoctorSearchForm = ({ onSearch, onClear }) => {
 
       <div className="d-flex flex-column flex-sm-row gap-2 mt-3">
         <button type="submit" className="btn btn-brand">
-          <i className="bi bi-search me-1"></i>Search
+          <i className="bi bi-search me-1"></i>{t("list.search")}
         </button>
         <button
           type="button"
@@ -78,7 +80,7 @@ const DoctorSearchForm = ({ onSearch, onClear }) => {
             onClear();
           }}
         >
-          Clear
+          {t("list.clear")}
         </button>
       </div>
     </form>

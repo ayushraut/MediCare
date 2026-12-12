@@ -1,4 +1,5 @@
 import { useId } from "react";
+import useTranslation from "../../hooks/useTranslation";
 
 const AppModal = ({
   variant = "confirm",
@@ -6,16 +7,19 @@ const AppModal = ({
   title,
   message,
   details,
-  confirmText = "Confirm",
-  cancelText = "Cancel",
+  confirmText,
+  cancelText,
   loading = false,
   onConfirm,
   onCancel,
   onClose,
 }) => {
+  const { t } = useTranslation("common");
   const titleId = useId();
   const isConfirmation = variant === "confirm";
   const close = onCancel || onClose;
+  const confirmLabel = confirmText || t("confirm");
+  const cancelLabel = cancelText || t("cancel");
   const icon = {
     danger: "bi-exclamation-triangle-fill",
     info: "bi-info-circle-fill",
@@ -50,7 +54,7 @@ const AppModal = ({
               <div className="d-flex justify-content-center gap-2">
                 {isConfirmation && (
                   <button className="btn btn-outline-secondary" onClick={close} disabled={loading}>
-                    {cancelText}
+                    {cancelLabel}
                   </button>
                 )}
                 <button
@@ -60,7 +64,7 @@ const AppModal = ({
                   autoFocus
                 >
                   {loading && <span className="spinner-border spinner-border-sm me-2" />}
-                  {isConfirmation ? confirmText : "Close"}
+                  {isConfirmation ? confirmLabel : t("close")}
                 </button>
               </div>
             </div>

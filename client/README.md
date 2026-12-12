@@ -93,6 +93,10 @@ Use Formik's `useFormik` hook to define `initialValues`, `validationSchema`, and
 
 Keep endpoint paths in `src/api/apiEndpoints.js`, HTTP requests in `src/api` modules, and call those methods through a feature hook in `src/hooks`. API methods return `response.data`; components await the hook methods and keep UI-specific state locally.
 
+## UI translations
+
+Keep visible text and validation messages in `src/translations/en`, organized by feature. Use `useTranslation("<feature>")` in a component and call `t("<key>")`; pass interpolation values as the second argument, for example `t("list.count", { count })`. Add keys to the feature dictionary rather than hardcoding user-facing text in components. Keep API option values unchanged and translate only their displayed labels.
+
 ```js
 // api/userApi.js
 import api from "./axios";

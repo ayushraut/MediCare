@@ -5,6 +5,7 @@ import AddPatientForm from "../components/patients/AddPatientForm";
 import MedicationForm from "../components/patients/MedicationForm";
 import MedicationList from "../components/patients/MedicationList";
 import usePatientApi from "../hooks/usePatientApi";
+import useTranslation from "../hooks/useTranslation";
 
 const PatientPage = () => {
   const [patients, setPatients] = useState([]);
@@ -14,6 +15,7 @@ const PatientPage = () => {
   const [searched, setSearched] = useState(false);
   const [error, setError] = useState("");
   const { searchPatients, getPatientMedications } = usePatientApi();
+  const { t } = useTranslation("patients");
 
   const handleSearch = async (values) => {
     try {
@@ -27,7 +29,7 @@ const PatientPage = () => {
       setShowAdd(false);
       setError("");
     } catch (requestError) {
-      setError(requestError.response?.data?.message || "Could not search patients");
+      setError(requestError.response?.data?.message || t("legacy.searchFailed"));
     }
   };
 
@@ -37,7 +39,7 @@ const PatientPage = () => {
       setMedications(result);
       setError("");
     } catch (requestError) {
-      setError(requestError.response?.data?.message || "Could not load patient medications");
+      setError(requestError.response?.data?.message || t("legacy.medicationsLoadFailed"));
     }
   };
 
@@ -55,7 +57,7 @@ const PatientPage = () => {
 
   return (
     <div style={{ maxWidth: 900, margin: "20px auto", padding: 16 }}>
-      <h1>Hospital Management</h1>
+      <h1>{t("legacy.title")}</h1>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
       {showAdd ? (
@@ -66,7 +68,7 @@ const PatientPage = () => {
 
       {searched && !showAdd && (
         <div>
-          <h3>Patients</h3>
+          <h3>{t("legacy.patients")}</h3>
           <PatientList
             patients={patients}
             selectedId={selectedPatient?._id}
@@ -81,7 +83,7 @@ const PatientPage = () => {
             patient={selectedPatient}
             onAdded={() => fetchMedications(selectedPatient._id)}
           />
-          <h3>Medications</h3>
+          <h3>{t("legacy.medications")}</h3>
           <MedicationList
             medications={medications}
             onDeleted={() => fetchMedications(selectedPatient._id)}

@@ -8,10 +8,12 @@ import { onlyNumbers, onlyAlphabets } from "../../utils/inputFilters";
 import AppModal from "../common/AppModal";
 import { PATIENT_SEX_OPTIONS } from "./data/patientOptions";
 import usePatientApi from "../../hooks/usePatientApi";
+import useTranslation from "../../hooks/useTranslation";
 
 const AddPatientForm = ({ onSuccess, onCancel }) => {
   const [dialog, setDialog] = useState(null);
   const { createPatient } = usePatientApi();
+  const { t } = useTranslation("patients");
 
   const handleSubmit = async (values, { resetForm, setSubmitting }) => {
     try {
@@ -19,7 +21,7 @@ const AddPatientForm = ({ onSuccess, onCancel }) => {
       resetForm();
       onSuccess(patient);
     } catch (error) {
-      setDialog(error.response?.data?.message || "Something went wrong");
+      setDialog(error.response?.data?.message || t("create.error"));
     } finally {
       setSubmitting(false);
     }
@@ -34,16 +36,16 @@ const AddPatientForm = ({ onSuccess, onCancel }) => {
       mobile: "",
     },
     validationSchema: Yup.object({
-      givenName: Yup.string().trim().required("Given name required"),
-      familyName: Yup.string().trim().required("Family name required"),
-      sex: Yup.string().required("Sex required"),
+      givenName: Yup.string().trim().required(t("validation.givenNameRequired")),
+      familyName: Yup.string().trim().required(t("validation.familyNameRequired")),
+      sex: Yup.string().required(t("validation.sexRequired")),
       birthDate: Yup.date()
-        .typeError("Born date required")
-        .max(new Date(), "Born date cannot be in the future")
-        .required("Born date required"),
+        .typeError(t("validation.birthDateRequired"))
+        .max(new Date(), t("validation.birthDateFuture"))
+        .required(t("validation.birthDateRequired")),
       mobile: Yup.string()
-        .matches(/^[0-9]{10}$/, "Mobile must be 10 digits")
-        .required("Mobile required"),
+        .matches(/^[0-9]{10}$/, t("validation.mobileDigits"))
+        .required(t("validation.mobileDigits")),
     }),
     onSubmit: handleSubmit,
   });
@@ -54,7 +56,7 @@ const AddPatientForm = ({ onSuccess, onCancel }) => {
         <div className="row g-3">
           <InputField
             column={6}
-            label="Given Name"
+            label={t("field.givenName")}
             name="givenName"
             type="text"
             value={formik.values.givenName}
@@ -66,7 +68,7 @@ const AddPatientForm = ({ onSuccess, onCancel }) => {
           />
           <InputField
             column={6}
-            label="Family Name"
+            label={t("field.familyName")}
             name="familyName"
             type="text"
             value={formik.values.familyName}
@@ -78,7 +80,7 @@ const AddPatientForm = ({ onSuccess, onCancel }) => {
           />
           <SelectField
             column={6}
-            label="Sex"
+            label={t("field.sex")}
             name="sex"
             value={formik.values.sex}
             onChange={formik.handleChange}
@@ -86,11 +88,14 @@ const AddPatientForm = ({ onSuccess, onCancel }) => {
             error={formik.errors.sex}
             touched={formik.touched.sex}
             required
-            options={PATIENT_SEX_OPTIONS}
+            options={PATIENT_SEX_OPTIONS.map((sex) => ({
+              value: sex,
+              label: t(`field.sex.${sex.toLowerCase()}`),
+            }))}
           />
           <DateField
             column={6}
-            label="Born Date"
+            label={t("field.birthDate")}
             name="birthDate"
             value={formik.values.birthDate}
             onChange={formik.handleChange}
@@ -101,7 +106,7 @@ const AddPatientForm = ({ onSuccess, onCancel }) => {
           />
           <InputField
             column={6}
-            label="Mobile"
+            label={t("field.mobile")}
             name="mobile"
             type="text"
             inputMode="numeric"
@@ -118,17 +123,17 @@ const AddPatientForm = ({ onSuccess, onCancel }) => {
         <div className="d-flex flex-column flex-sm-row gap-2 mt-3">
           <button type="submit" className="btn btn-brand" disabled={formik.isSubmitting}>
             {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
-            Save Patient
+            {t("create.submit")}
           </button>
           <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>
-            Cancel
+            {t("create.cancel")}
           </button>
         </div>
       </form>
       {dialog && (
         <AppModal
           variant="alert"
-          title="Unable to save patient"
+          title={t("create.errorTitle")}
           message={dialog}
           onClose={() => setDialog(null)}
         />

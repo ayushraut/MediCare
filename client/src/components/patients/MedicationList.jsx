@@ -2,6 +2,8 @@ import { useState } from "react";
 import Pagination from "../common/Pagination";
 import AppModal from "../common/AppModal";
 import usePatientApi from "../../hooks/usePatientApi";
+import useTranslation from "../../hooks/useTranslation";
+import { getMedicationFrequencyLabel } from "./data/medicationOptions";
 
 const LIMIT = 10;
 
@@ -10,6 +12,7 @@ const MedicationList = ({ medications, onDeleted }) => {
   const [toDelete, setToDelete] = useState(null); // delete karaychi medication
   const [deleteError, setDeleteError] = useState("");
   const { deleteMedication, deletingMedication } = usePatientApi();
+  const { t } = useTranslation("patients");
 
   const total = medications.length;
   const totalPages = Math.max(1, Math.ceil(total / LIMIT));
@@ -25,7 +28,7 @@ const MedicationList = ({ medications, onDeleted }) => {
       onDeleted();
     } catch (err) {
       setToDelete(null);
-      setDeleteError(err.response?.data?.message || "Failed to delete medication");
+      setDeleteError(err.response?.data?.message || t("medication.deleteFailed"));
     }
   };
 
@@ -33,7 +36,7 @@ const MedicationList = ({ medications, onDeleted }) => {
     return (
       <div className="text-center text-muted py-4">
         <i className="bi bi-capsule fs-2 d-block mb-2"></i>
-        No medications added yet
+        {t("medication.listEmpty")}
       </div>
     );
   }
@@ -51,25 +54,25 @@ const MedicationList = ({ medications, onDeleted }) => {
                 <button
                   type="button"
                   className="btn btn-sm btn-outline-danger flex-shrink-0"
-                  aria-label={`Delete ${medication.medicineName}`}
+                  aria-label={t("medication.deleteAria", { name: medication.medicineName })}
                   onClick={() => setToDelete(medication)}
                 >
                   <i className="bi bi-trash"></i>
                 </button>
               </div>
               <div className="small">
-                <div><strong>Dosage:</strong> {medication.dosage}</div>
-                <div><strong>Frequency:</strong> {medication.frequency}</div>
-                <div><strong>Start:</strong> {new Date(medication.startDate).toLocaleDateString()}</div>
-                <div><strong>End:</strong> {medication.endDate ? new Date(medication.endDate).toLocaleDateString() : "-"}</div>
+                <div><strong>{t("medication.dosage")}</strong> {medication.dosage}</div>
+                <div><strong>{t("medication.frequency")}</strong> {getMedicationFrequencyLabel(medication.frequency, t)}</div>
+                <div><strong>{t("medication.start")}</strong> {new Date(medication.startDate).toLocaleDateString()}</div>
+                <div><strong>{t("medication.end")}</strong> {medication.endDate ? new Date(medication.endDate).toLocaleDateString() : "-"}</div>
                 <div className="mt-2">
-                  <strong className="me-1">Status:</strong>
+                  <strong className="me-1">{t("medication.status")}</strong>
                   <span className={`badge ${isActive(medication) ? "text-bg-success" : "text-bg-secondary"}`}>
-                    {isActive(medication) ? "Active" : "Completed"}
+                    {isActive(medication) ? t("medication.active") : t("medication.completed")}
                   </span>
                 </div>
                 {medication.notes && (
-                  <div className="mt-2 text-break"><strong>Notes:</strong> {medication.notes}</div>
+                  <div className="mt-2 text-break"><strong>{t("field.notes")}:</strong> {medication.notes}</div>
                 )}
               </div>
             </div>
@@ -81,8 +84,8 @@ const MedicationList = ({ medications, onDeleted }) => {
         <table className="table align-middle mb-0">
           <thead>
             <tr>
-              <th>Medicine</th><th>Dosage</th><th>Frequency</th>
-              <th>Start</th><th>End</th><th>Status</th><th>Notes</th><th></th>
+              <th>{t("field.medicineName")}</th><th>{t("field.dosage")}</th><th>{t("field.frequency")}</th>
+              <th>{t("medication.start")}</th><th>{t("medication.end")}</th><th>{t("medication.status")}</th><th>{t("field.notes")}</th><th></th>
             </tr>
           </thead>
           <tbody>
@@ -90,12 +93,12 @@ const MedicationList = ({ medications, onDeleted }) => {
               <tr key={m._id}>
                 <td className="fw-semibold">{m.medicineName}</td>
                 <td>{m.dosage}</td>
-                <td>{m.frequency}</td>
+                <td>{getMedicationFrequencyLabel(m.frequency, t)}</td>
                 <td>{new Date(m.startDate).toLocaleDateString()}</td>
                 <td>{m.endDate ? new Date(m.endDate).toLocaleDateString() : "-"}</td>
                 <td>
                   <span className={`badge ${isActive(m) ? "text-bg-success" : "text-bg-secondary"}`}>
-                    {isActive(m) ? "Active" : "Completed"}
+                    {isActive(m) ? t("medication.active") : t("medication.completed")}
                   </span>
                 </td>
                 <td>{m.notes || "-"}</td>
@@ -120,10 +123,10 @@ const MedicationList = ({ medications, onDeleted }) => {
 
       {toDelete && (
         <AppModal
-          title="Delete Medication"
+          title={t("medication.deleteTitle")}
           message={`${toDelete.medicineName} (${toDelete.dosage})`}
-          details="This medication will be permanently deleted from the database. This action cannot be undone."
-          confirmText="Yes, Delete"
+          details={t("medication.deleteDetails")}
+          confirmText={t("medication.confirmDelete")}
           loading={deletingMedication}
           onConfirm={handleDelete}
           onCancel={() => setToDelete(null)}
@@ -132,7 +135,7 @@ const MedicationList = ({ medications, onDeleted }) => {
       {deleteError && (
         <AppModal
           variant="alert"
-          title="Unable to delete medication"
+          title={t("medication.deleteFailedTitle")}
           message={deleteError}
           onClose={() => setDeleteError("")}
         />

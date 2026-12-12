@@ -57,6 +57,6 @@ test("books a patient into a selected available calendar slot", async () => {
       })
     );
   });
-  expect(await screen.findByText("booked")).toBeInTheDocument();
+  expect(await screen.findByText("Booked")).toBeInTheDocument();
   expect(getDoctorAvailability).toHaveBeenCalled();
 });

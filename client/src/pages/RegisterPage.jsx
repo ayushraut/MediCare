@@ -4,10 +4,12 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import InputField from "../components/common/InputField";
 import { useAuth } from "../context/AuthContext";
 import useAuthApi from "../hooks/useAuthApi";
+import useTranslation from "../hooks/useTranslation";
 
 const RegisterPage = () => {
   const { user } = useAuth();
   const { register, registerError } = useAuthApi();
+  const { t } = useTranslation("auth");
   const navigate = useNavigate();
 
   const formik = useFormik({
@@ -18,12 +20,12 @@ const RegisterPage = () => {
       confirmPassword: "",
     },
     validationSchema: Yup.object({
-      name: Yup.string().trim().required("Name required"),
-      email: Yup.string().trim().email("Enter a valid email").required("Email required"),
-      password: Yup.string().min(6, "Minimum 6 characters").required("Password required"),
+      name: Yup.string().trim().required(t("register.nameRequired")),
+      email: Yup.string().trim().email(t("register.emailInvalid")).required(t("register.emailRequired")),
+      password: Yup.string().min(6, t("register.passwordMin")).required(t("register.passwordRequired")),
       confirmPassword: Yup.string()
-        .oneOf([Yup.ref("password")], "Passwords do not match")
-        .required("Confirm your password"),
+        .oneOf([Yup.ref("password")], t("register.passwordsMismatch"))
+        .required(t("register.confirmPasswordRequired")),
     }),
     onSubmit: async (values, { setSubmitting }) => {
       try {
@@ -48,15 +50,15 @@ const RegisterPage = () => {
             <div className="icon-circle mx-auto mb-3">
               <i className="bi bi-person-plus"></i>
             </div>
-            <h3 className="mb-1">Create account</h3>
-            <p className="text-muted mb-0">Register to use MediCare HMS</p>
+            <h3 className="mb-1">{t("register.title")}</h3>
+            <p className="text-muted mb-0">{t("register.subtitle")}</p>
           </div>
 
           {registerError && <div className="alert alert-danger py-2">{registerError}</div>}
 
           <form onSubmit={formik.handleSubmit} noValidate>
             <InputField
-              label="Full Name"
+              label={t("register.fullName")}
               name="name"
               type="text"
               value={formik.values.name}
@@ -67,7 +69,7 @@ const RegisterPage = () => {
               required
             />
             <InputField
-              label="Email"
+              label={t("register.email")}
               name="email"
               type="email"
               value={formik.values.email}
@@ -78,7 +80,7 @@ const RegisterPage = () => {
               required
             />
             <InputField
-              label="Password"
+              label={t("register.password")}
               name="password"
               type="password"
               value={formik.values.password}
@@ -89,7 +91,7 @@ const RegisterPage = () => {
               required
             />
             <InputField
-              label="Confirm Password"
+              label={t("register.confirmPassword")}
               name="confirmPassword"
               type="password"
               value={formik.values.confirmPassword}
@@ -102,12 +104,12 @@ const RegisterPage = () => {
 
             <button type="submit" className="btn btn-brand w-100 mt-2" disabled={formik.isSubmitting}>
               {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
-              Create Account
+              {t("register.submit")}
             </button>
           </form>
 
           <p className="text-center mt-4 mb-0 small">
-            <Link to="/login">Login</Link>
+            <Link to="/login">{t("register.login")}</Link>
           </p>
         </div>
       </div>

@@ -12,11 +12,14 @@ import WardAdmissionPanel from "../components/wards/WardAdmissionPanel";
 import AppointmentBookingPanel from "../components/appointments/AppointmentBookingPanel";
 import useDoctorApi from "../hooks/useDoctorApi";
 import usePatientApi from "../hooks/usePatientApi";
+import useTranslation from "../hooks/useTranslation";
+import { getPatientSexLabel } from "../components/patients/data/patientOptions";
 
 const PatientDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useTranslation("patients");
 
   const [patient, setPatient] = useState(null);
   const [medications, setMedications] = useState([]);
@@ -52,14 +55,14 @@ const PatientDetailPage = () => {
         setPatient(patientResult);
         await fetchMedications();
       } catch (err) {
-        setError(err.response?.data?.message || "Failed to load patient details");
+        setError(err.response?.data?.message || t("detail.loadFailed"));
         return;
       }
 
       try {
         await fetchDoctors();
       } catch (err) {
-        setDoctorError(err.response?.data?.message || "Failed to load doctors");
+        setDoctorError(err.response?.data?.message || t("detail.doctorsLoadFailed"));
       }
     };
     load();
@@ -79,7 +82,7 @@ const PatientDetailPage = () => {
         setPatient(updatedPatient);
         resetForm();
       } catch (err) {
-        setDoctorError(err.response?.data?.message || "Failed to assign doctor");
+        setDoctorError(err.response?.data?.message || t("detail.assignDoctorFailed"));
       }
     },
   });
@@ -90,7 +93,7 @@ const PatientDetailPage = () => {
       const updatedPatient = await removeDoctorFromPatient(id, doctorId);
       setPatient(updatedPatient);
     } catch (err) {
-      setDoctorError(err.response?.data?.message || "Failed to remove doctor");
+      setDoctorError(err.response?.data?.message || t("detail.removeDoctorFailed"));
     }
   };
 
@@ -114,25 +117,25 @@ const PatientDetailPage = () => {
 
   const assignedDoctors = (patient.doctors || []).filter(Boolean);
   const tabs = [
-    { key: "overview", label: "Overview", icon: "bi-person-vcard" },
-    { key: "doctors", label: `Doctors (${assignedDoctors.length})`, icon: "bi-person-plus" },
-    { key: "appointments", label: "Appointments", icon: "bi-calendar-check" },
-    { key: "ward", label: "Ward & Bed", icon: "bi-hospital" },
-    { key: "medications", label: `Medications (${medications.length})`, icon: "bi-capsule" },
-    { key: "add", label: "Add Medication", icon: "bi-plus-circle" },
+    { key: "overview", label: t("detail.overview"), icon: "bi-person-vcard" },
+    { key: "doctors", label: t("detail.doctorsTab", { count: assignedDoctors.length }), icon: "bi-person-plus" },
+    { key: "appointments", label: t("detail.appointmentsTab"), icon: "bi-calendar-check" },
+    { key: "ward", label: t("detail.wardTab"), icon: "bi-hospital" },
+    { key: "medications", label: t("detail.medicationsTab", { count: medications.length }), icon: "bi-capsule" },
+    { key: "add", label: t("detail.addMedicationTab"), icon: "bi-plus-circle" },
   ];
 
   return (
     <div>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <BackButton to="/patients">Back to Search</BackButton>
+        <BackButton to="/patients">{t("detail.backToSearch")}</BackButton>
 
         <div className="d-flex flex-wrap gap-2">
           <button className="btn btn-outline-brand btn-sm" onClick={() => setTab("doctors")}>
-            <i className="bi bi-person-plus me-1"></i>Emergency Doctor
+            <i className="bi bi-person-plus me-1"></i>{t("detail.emergencyDoctor")}
           </button>
           <button className="btn btn-outline-danger btn-sm" onClick={() => setShowDelete(true)}>
-            <i className="bi bi-heartbreak me-1"></i>Death Patient
+            <i className="bi bi-heartbreak me-1"></i>{t("detail.removePatient")}
           </button>
         </div>
       </div>
@@ -156,21 +159,23 @@ const PatientDetailPage = () => {
         <div className="card-body">
           {tab === "overview" && (
             <div className="row g-3">
-              <div className="col-md-6"><strong>Barcode:</strong> {patient.barcode}</div>
-              <div className="col-md-6"><strong>Sex:</strong> {patient.sex}</div>
+              <div className="col-md-6"><strong>{t("detail.barcode")}</strong> {patient.barcode}</div>
               <div className="col-md-6">
-                <strong>Born Date:</strong> {new Date(patient.birthDate).toLocaleDateString()}
+                <strong>{t("detail.sex")}</strong> {getPatientSexLabel(patient.sex, t)}
               </div>
-              <div className="col-md-6"><strong>Mobile:</strong> {patient.mobile}</div>
               <div className="col-md-6">
-                <strong>Registered:</strong> {new Date(patient.createdAt).toLocaleDateString()}
+                <strong>{t("detail.birthDate")}</strong> {new Date(patient.birthDate).toLocaleDateString()}
+              </div>
+              <div className="col-md-6"><strong>{t("detail.mobile")}</strong> {patient.mobile}</div>
+              <div className="col-md-6">
+                <strong>{t("detail.registered")}</strong> {new Date(patient.createdAt).toLocaleDateString()}
               </div>
             </div>
           )}
 
           {tab === "doctors" && (
-            <section aria-label="Assigned doctors">
-              <h5 className="mb-3">Assigned Doctors</h5>
+            <section aria-label={t("detail.assignedDoctors")}>
+              <h5 className="mb-3">{t("detail.assignedDoctors")}</h5>
               {(doctorError || doctorsLoadError) && (
                 <div className="alert alert-danger">{doctorError || doctorsLoadError}</div>
               )}
@@ -178,7 +183,7 @@ const PatientDetailPage = () => {
                 type="checkbox"
                 className="mb-3"
                 labelClassName="form-check-label fw-semibold"
-                label="Emergency case — assign a doctor immediately"
+                label={t("detail.emergencyCase")}
                 name="emergencyCase"
                 id="emergency-case"
                 value={doctorAssignmentForm.values.emergencyCase}
@@ -200,8 +205,8 @@ const PatientDetailPage = () => {
                     className="flex-grow-1 mb-0"
                     selectClassName="doctor-assignment-select"
                     name="selectedDoctor"
-                    aria-label="Select a doctor"
-                    placeholder="Select a doctor"
+                    aria-label={t("detail.selectDoctor")}
+                    placeholder={t("detail.selectDoctor")}
                     value={doctorAssignmentForm.values.selectedDoctor}
                     onChange={doctorAssignmentForm.handleChange}
                     onBlur={doctorAssignmentForm.handleBlur}
@@ -211,18 +216,18 @@ const PatientDetailPage = () => {
                       .filter((doctor) => !assignedDoctors.some((assigned) => assigned._id === doctor._id))
                       .map((doctor) => ({
                         value: doctor._id,
-                        label: `Dr. ${doctor.drName} ${doctor.drSurname}`,
+                        label: t("detail.doctorOption", { name: `${doctor.drName} ${doctor.drSurname}` }),
                       }))}
                     disabled={savingDoctor}
                     required
                   />
                   <button className="btn btn-brand doctor-assignment-submit" type="submit" disabled={!doctorAssignmentForm.values.selectedDoctor || savingDoctor}>
-                    {savingDoctor ? "Saving..." : "Assign Emergency Doctor"}
+                    {savingDoctor ? t("detail.saving") : t("detail.assignEmergencyDoctor")}
                   </button>
                 </form>
               ) : (
                 <p className="text-muted mb-4">
-                  For non-emergency care, book an appointment first from the Appointments tab.
+                  {t("detail.nonEmergencyInfo")}
                 </p>
               )}
 
@@ -231,22 +236,24 @@ const PatientDetailPage = () => {
                   {assignedDoctors.map((doctor) => (
                     <li className="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2" key={doctor._id}>
                       <span className="doctor-assigned-name">
-                        <strong>Dr. {doctor.drName} {doctor.drSurname}</strong>
+                        <strong>{t("detail.doctorOption", { name: `${doctor.drName} ${doctor.drSurname}` })}</strong>
                       </span>
                       <button
                         type="button"
                         className="btn btn-sm btn-outline-danger"
                         disabled={savingDoctor}
                         onClick={() => handleRemoveDoctor(doctor._id)}
-                        aria-label={`Remove Dr. ${doctor.drName} ${doctor.drSurname}`}
+                        aria-label={t("detail.removeDoctorAria", {
+                          name: `${doctor.drName} ${doctor.drSurname}`,
+                        })}
                       >
-                        Remove
+                        {t("detail.removeDoctor")}
                       </button>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-muted mb-0">No doctors are assigned to this patient yet.</p>
+                <p className="text-muted mb-0">{t("detail.noDoctorsAssigned")}</p>
               )}
             </section>
           )}
@@ -273,10 +280,10 @@ const PatientDetailPage = () => {
 
       {showDelete && (
         <AppModal
-          title="Remove Patient"
+          title={t("detail.removePatientTitle")}
           message={`${patient.givenName} ${patient.familyName} (${patient.barcode})`}
-          details="This patient and all their medications will be permanently removed. This action cannot be undone."
-          confirmText="Yes, Remove"
+          details={t("detail.removePatientDetails")}
+          confirmText={t("detail.confirmRemovePatient")}
           loading={deletingPatient}
           onConfirm={handleDeletePatient}
           onCancel={() => setShowDelete(false)}
@@ -285,7 +292,7 @@ const PatientDetailPage = () => {
       {deletePatientError && (
         <AppModal
           variant="alert"
-          title="Unable to remove patient"
+          title={t("detail.removePatientFailedTitle")}
           message={deletePatientError}
           onClose={() => {
             clearDeletePatientError();

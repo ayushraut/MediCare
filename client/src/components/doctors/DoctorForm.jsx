@@ -2,6 +2,7 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import InputField from "../common/InputField";
 import { onlyAlphabets, onlyNumbers } from "../../utils/inputFilters";
+import useTranslation from "../../hooks/useTranslation";
 
 const empty = {
   drName: "",
@@ -11,20 +12,21 @@ const empty = {
 };
 
 const DoctorForm = ({ initialData, onSubmit, loading, submitText }) => {
+  const { t } = useTranslation("doctors");
   const formik = useFormik({
     initialValues: { ...empty, ...initialData },
     enableReinitialize: true,
     validateOnChange: false,
     validateOnBlur: false,
     validationSchema: Yup.object({
-      drName: Yup.string().trim().required("First name is required"),
-      drSurname: Yup.string().trim().required("Surname is required"),
+      drName: Yup.string().trim().required(t("validation.firstNameRequired")),
+      drSurname: Yup.string().trim().required(t("validation.surnameRequired")),
       drMobile: Yup.string()
-        .matches(/^\d{10}$/, "Enter a 10 digit mobile number")
-        .required("Enter a 10 digit mobile number"),
+        .matches(/^\d{10}$/, t("validation.mobileDigits"))
+        .required(t("validation.mobileDigits")),
       drEmail: Yup.string()
-        .matches(/^\S+@\S+\.\S+$/, "Enter a valid email")
-        .required("Enter a valid email"),
+        .matches(/^\S+@\S+\.\S+$/, t("validation.emailInvalid"))
+        .required(t("validation.emailInvalid")),
     }),
     onSubmit: async (values) => {
       await onSubmit(values);
@@ -36,7 +38,7 @@ const DoctorForm = ({ initialData, onSubmit, loading, submitText }) => {
       <div className="row g-3">
         <InputField
           column={6}
-          label="First Name"
+          label={t("field.firstName")}
           name="drName"
           value={formik.values.drName}
           onChange={(event) => formik.setFieldValue("drName", onlyAlphabets(event.target.value))}
@@ -47,7 +49,7 @@ const DoctorForm = ({ initialData, onSubmit, loading, submitText }) => {
         />
         <InputField
           column={6}
-          label="Surname"
+          label={t("field.surname")}
           name="drSurname"
           value={formik.values.drSurname}
           onChange={(event) => formik.setFieldValue("drSurname", onlyAlphabets(event.target.value))}
@@ -58,7 +60,7 @@ const DoctorForm = ({ initialData, onSubmit, loading, submitText }) => {
         />
         <InputField
           column={6}
-          label="Mobile"
+          label={t("field.mobile")}
           name="drMobile"
           inputMode="numeric"
           maxLength={10}
@@ -71,7 +73,7 @@ const DoctorForm = ({ initialData, onSubmit, loading, submitText }) => {
         />
         <InputField
           column={6}
-          label="Email"
+          label={t("field.email")}
           name="drEmail"
           type="email"
           value={formik.values.drEmail}
@@ -84,7 +86,7 @@ const DoctorForm = ({ initialData, onSubmit, loading, submitText }) => {
       </div>
       <div className="d-flex flex-column flex-sm-row gap-2 mt-4">
         <button className="btn btn-brand" disabled={loading || formik.isSubmitting}>
-          {loading ? "Saving..." : submitText}
+          {loading ? t("create.saving") : submitText}
         </button>
       </div>
     </form>

@@ -5,12 +5,14 @@ import {
   getPatientAppointments as getPatientAppointmentsRequest,
 } from "../api/appointmentApi";
 import useApiRequest from "./useApiRequest";
+import useTranslation from "./useTranslation";
 
 const useAppointmentApi = () => {
-  const getAppointments = useApiRequest(getPatientAppointmentsRequest, "Unable to load appointments");
-  const getAvailability = useApiRequest(getDoctorAvailabilityRequest, "Unable to load doctor availability");
-  const book = useApiRequest(bookAppointmentRequest, "Unable to book appointment");
-  const cancel = useApiRequest(cancelAppointmentRequest, "Unable to cancel appointment");
+  const { t } = useTranslation("appointments");
+  const getAppointments = useApiRequest(getPatientAppointmentsRequest, t("booking.loadErrorTitle"));
+  const getAvailability = useApiRequest(getDoctorAvailabilityRequest, t("booking.availabilityFailed"));
+  const book = useApiRequest(bookAppointmentRequest, t("booking.errorTitle"));
+  const cancel = useApiRequest(cancelAppointmentRequest, t("booking.cancelFailed"));
 
   return {
     getPatientAppointments: getAppointments.execute,

@@ -6,6 +6,7 @@ import InputField from "../components/common/InputField";
 import SelectField from "../components/common/SelectField";
 import { WARD_TYPE_OPTIONS } from "../components/wards/data/wardOptions";
 import useWardApi from "../hooks/useWardApi";
+import useTranslation from "../hooks/useTranslation";
 
 const initialForm = {
   name: "",
@@ -21,6 +22,7 @@ const WardPage = () => {
   const [deleteError, setDeleteError] = useState("");
   const [error, setError] = useState("");
   const { getWards, createWard, deleteWard } = useWardApi();
+  const { t } = useTranslation("wards");
 
   const loadWards = useCallback(async () => {
     try {
@@ -29,11 +31,11 @@ const WardPage = () => {
       const wardList = await getWards();
       setWards(wardList);
     } catch (requestError) {
-      setError(requestError.response?.data?.message || "Failed to load wards");
+      setError(requestError.response?.data?.message || t("list.loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, [getWards]);
+  }, [getWards, t]);
 
   useEffect(() => {
     loadWards();
@@ -48,7 +50,7 @@ const WardPage = () => {
         resetForm();
         await loadWards();
       } catch (requestError) {
-        setError(requestError.response?.data?.message || "Failed to create ward");
+        setError(requestError.response?.data?.message || t("create.failed"));
       }
     },
   });
@@ -62,7 +64,7 @@ const WardPage = () => {
       await loadWards();
     } catch (requestError) {
       setWardToDelete(null);
-      setDeleteError(requestError.response?.data?.message || "Failed to delete ward");
+      setDeleteError(requestError.response?.data?.message || t("list.deleteFailed"));
     } finally {
       setDeletingWard("");
     }
@@ -72,21 +74,21 @@ const WardPage = () => {
     <div>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
-          <h3 className="mb-1">Wards &amp; Beds</h3>
-          <p className="text-muted mb-0">Manage ward capacity and view current patient locations.</p>
+          <h3 className="mb-1">{t("page.title")}</h3>
+          <p className="text-muted mb-0">{t("page.description")}</p>
         </div>
       </div>
 
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
-      <section className="card mb-4" aria-label="Create ward">
+      <section className="card mb-4" aria-label={t("page.createTitle")}>
         <div className="card-body">
-          <h5 className="mb-3">Create a ward</h5>
+          <h5 className="mb-3">{t("page.createTitle")}</h5>
           <form onSubmit={formik.handleSubmit}>
             <div className="row g-3 align-items-end">
               <InputField
                 column={3}
-                label="Ward name"
+                label={t("field.name")}
                 name="name"
                 id="ward-name"
                 value={formik.values.name}
@@ -98,7 +100,7 @@ const WardPage = () => {
               />
               <SelectField
                 column={3}
-                label="Ward type"
+                label={t("field.type")}
                 name="wardType"
                 id="ward-type"
                 value={formik.values.wardType}
@@ -107,12 +109,15 @@ const WardPage = () => {
                 error={formik.errors.wardType}
                 touched={formik.touched.wardType}
                 required
-                options={WARD_TYPE_OPTIONS}
+                options={WARD_TYPE_OPTIONS.map((wardType) => ({
+                  value: wardType,
+                  label: t(`type.${wardType.toLowerCase()}`),
+                }))}
                 includeEmpty={false}
               />
               <InputField
                 column={2}
-                label="Floor / location"
+                label={t("field.floor")}
                 name="floor"
                 id="ward-floor"
                 value={formik.values.floor}
@@ -124,7 +129,7 @@ const WardPage = () => {
               />
               <InputField
                 column={2}
-                label="Number of beds"
+                label={t("field.bedCount")}
                 name="bedCount"
                 id="ward-beds"
                 type="number"
@@ -139,7 +144,7 @@ const WardPage = () => {
               />
               <div className="col-md-2">
                 <button className="btn btn-brand w-100" type="submit" disabled={formik.isSubmitting}>
-                  {formik.isSubmitting ? "Creating..." : "Create Ward"}
+                  {formik.isSubmitting ? t("create.creating") : t("create.submit")}
                 </button>
               </div>
             </div>
@@ -148,9 +153,9 @@ const WardPage = () => {
       </section>
 
       {loading ? (
-        <div className="text-center py-4"><div className="spinner-border text-primary" /></div>
+        <div className="text-center py-4"><div className="spinner-border text-primary" role="status" aria-label={t("list.loading")} /></div>
       ) : wards.length === 0 ? (
-        <div className="card"><div className="card-body text-muted">No wards yet. Create a ward to add beds.</div></div>
+        <div className="card"><div className="card-body text-muted">{t("list.empty")}</div></div>
       ) : (
         <div className="row g-3">
           {wards.map((ward) => {
@@ -162,20 +167,24 @@ const WardPage = () => {
                     <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
                       <div>
                         <h5 className="mb-1">{ward.name}</h5>
-                        <span className="text-muted">{ward.wardType} · {ward.floor}</span>
+                        <span className="text-muted">{t(`type.${ward.wardType.toLowerCase()}`)} · {ward.floor}</span>
                       </div>
                       <div className="d-flex flex-wrap align-items-center gap-2">
                         <span className="badge text-bg-light border">
-                          {occupied} / {ward.beds.length} occupied · {ward.beds.length - occupied} available
+                          {t("list.capacity", {
+                            occupied,
+                            total: ward.beds.length,
+                            available: ward.beds.length - occupied,
+                          })}
                         </span>
                         <button
                           type="button"
                           className="btn btn-sm btn-outline-danger"
                           onClick={() => setWardToDelete(ward)}
                           disabled={occupied > 0 || deletingWard === ward._id}
-                          title={occupied > 0 ? "Discharge all patients before deleting this ward" : "Delete empty ward"}
+                          title={occupied > 0 ? t("list.deleteDisabled") : t("list.deleteEmpty")}
                         >
-                          {deletingWard === ward._id ? "Deleting..." : "Delete Ward"}
+                          {deletingWard === ward._id ? t("list.deleting") : t("list.delete")}
                         </button>
                       </div>
                     </div>
@@ -186,7 +195,7 @@ const WardPage = () => {
                             <div className="d-flex justify-content-between gap-2">
                               <strong>{bed.bedNumber}</strong>
                               <span className={`badge ${bed.admission ? "text-bg-warning" : "text-bg-success"}`}>
-                                {bed.admission ? "Occupied" : "Available"}
+                                {bed.admission ? t("list.occupied") : t("list.available")}
                               </span>
                             </div>
                             {bed.admission?.patient ? (
@@ -195,7 +204,7 @@ const WardPage = () => {
                                 <small className="d-block text-muted">{bed.admission.patient.barcode}</small>
                               </Link>
                             ) : (
-                              <small className="d-block mt-2 text-muted">No patient assigned</small>
+                              <small className="d-block mt-2 text-muted">{t("list.noPatient")}</small>
                             )}
                           </div>
                         </div>
@@ -210,10 +219,10 @@ const WardPage = () => {
       )}
       {wardToDelete && (
         <AppModal
-          title="Delete Ward"
+          title={t("list.deleteTitle")}
           message={wardToDelete.name}
-          details="This ward and its beds will be permanently deleted. Only empty wards can be deleted."
-          confirmText="Delete Ward"
+          details={t("list.deleteDetails")}
+          confirmText={t("list.delete")}
           loading={deletingWard === wardToDelete._id}
           onConfirm={() => handleDeleteWard(wardToDelete)}
           onCancel={() => setWardToDelete(null)}
@@ -222,7 +231,7 @@ const WardPage = () => {
       {deleteError && (
         <AppModal
           variant="alert"
-          title="Unable to delete ward"
+          title={t("list.deleteFailedTitle")}
           message={deleteError}
           onClose={() => setDeleteError("")}
         />

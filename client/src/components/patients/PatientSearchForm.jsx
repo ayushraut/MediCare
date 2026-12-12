@@ -1,10 +1,12 @@
 import { useFormik } from "formik";
+import { Link } from "react-router-dom";
 import DateField from "../common/DateField";
 import InputField from "../common/InputField";
 import SelectField from "../common/SelectField";
 import { useFieldConfig } from "../../context/FieldConfigContext";
 import { onlyNumbers, onlyAlphabets } from "../../utils/inputFilters";
 import { PATIENT_SEX_OPTIONS } from "./data/patientOptions";
+import useTranslation from "../../hooks/useTranslation";
 
 const initialValues = {
   barcode: "",
@@ -17,6 +19,7 @@ const initialValues = {
 
 const PatientSearchForm = ({ onSearch, onClear }) => {
   const { isVisible } = useFieldConfig();
+  const { t } = useTranslation("patients");
   const show = (name) => isVisible("search", name);
 
   const noFields = Object.keys(initialValues).every((n) => !show(n));
@@ -37,8 +40,8 @@ const PatientSearchForm = ({ onSearch, onClear }) => {
     <form onSubmit={formik.handleSubmit}>
       {noFields && (
         <div className="alert alert-warning py-2">
-          All search fields are hidden. Please enable the fields from <a href="/customize">Customize</a>.
-          Clicking Search will display all patients.
+          {t("search.hiddenFieldsBefore")} <Link to="/customize">{t("search.customizeLink")}</Link>.
+          {" "}{t("search.hiddenFieldsAfter")}
         </div>
       )}
 
@@ -46,7 +49,7 @@ const PatientSearchForm = ({ onSearch, onClear }) => {
         {show("barcode") && (
           <InputField
             column={6}
-            label="Barcode"
+            label={t("field.barcode")}
             name="barcode"
             type="text"
             inputMode="numeric"
@@ -60,7 +63,7 @@ const PatientSearchForm = ({ onSearch, onClear }) => {
         {show("givenName") && (
           <InputField
             column={6}
-            label="Given Name"
+            label={t("field.givenName")}
             name="givenName"
             type="text"
             value={formik.values.givenName}
@@ -73,7 +76,7 @@ const PatientSearchForm = ({ onSearch, onClear }) => {
         {show("familyName") && (
           <InputField
             column={6}
-            label="Family Name"
+            label={t("field.familyName")}
             name="familyName"
             type="text"
             value={formik.values.familyName}
@@ -86,20 +89,23 @@ const PatientSearchForm = ({ onSearch, onClear }) => {
         {show("sex") && (
           <SelectField
             column={6}
-            label="Sex"
+            label={t("field.sex")}
             name="sex"
             value={formik.values.sex}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             error={formik.errors.sex}
             touched={formik.touched.sex}
-            options={PATIENT_SEX_OPTIONS}
+            options={PATIENT_SEX_OPTIONS.map((sex) => ({
+              value: sex,
+              label: t(`field.sex.${sex.toLowerCase()}`),
+            }))}
           />
         )}
         {show("birthDate") && (
           <DateField
             column={6}
-            label="Born Date"
+            label={t("field.birthDate")}
             name="birthDate"
             value={formik.values.birthDate}
             onChange={formik.handleChange}
@@ -111,7 +117,7 @@ const PatientSearchForm = ({ onSearch, onClear }) => {
         {show("mobile") && (
           <InputField
             column={6}
-            label="Mobile"
+            label={t("field.mobile")}
             name="mobile"
             type="text"
             inputMode="numeric"
@@ -127,7 +133,7 @@ const PatientSearchForm = ({ onSearch, onClear }) => {
 
       <div className="d-flex flex-column flex-sm-row gap-2 mt-3">
         <button type="submit" className="btn btn-brand">
-          <i className="bi bi-search me-1"></i>Search
+          <i className="bi bi-search me-1"></i>{t("search.submit")}
         </button>
         <button
           type="button"
@@ -137,7 +143,7 @@ const PatientSearchForm = ({ onSearch, onClear }) => {
             onClear();
           }}
         >
-          Clear
+          {t("search.clear")}
         </button>
       </div>
     </form>

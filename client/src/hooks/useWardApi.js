@@ -7,14 +7,16 @@ import {
   getWards as getWardsRequest,
 } from "../api/wardApi";
 import useApiRequest from "./useApiRequest";
+import useTranslation from "./useTranslation";
 
 const useWardApi = () => {
-  const get = useApiRequest(getWardsRequest, "Failed to load wards");
-  const create = useApiRequest(createWardRequest, "Failed to create ward");
-  const remove = useApiRequest(deleteWardRequest, "Failed to delete ward");
-  const getAdmission = useApiRequest(getPatientAdmissionRequest, "Failed to load ward assignment");
-  const assign = useApiRequest(assignPatientToBedRequest, "Failed to assign bed");
-  const discharge = useApiRequest(dischargePatientRequest, "Failed to discharge patient");
+  const { t } = useTranslation("wards");
+  const get = useApiRequest(getWardsRequest, t("list.loadFailed"));
+  const create = useApiRequest(createWardRequest, t("create.failed"));
+  const remove = useApiRequest(deleteWardRequest, t("list.deleteFailed"));
+  const getAdmission = useApiRequest(getPatientAdmissionRequest, t("admission.loadFailed"));
+  const assign = useApiRequest(assignPatientToBedRequest, t("admission.assignFailed"));
+  const discharge = useApiRequest(dischargePatientRequest, t("admission.dischargeFailed"));
 
   return {
     getWards: get.execute,

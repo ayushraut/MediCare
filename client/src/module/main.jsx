@@ -1,7 +1,9 @@
 import useUsers from "../hooks/useUsers";
+import useTranslation from "../hooks/useTranslation";
 
 const Main = () => {
   const { users, loading, error, fetchUsers } = useUsers();
+  const { t } = useTranslation("users");
 
   const handleFetchUsers = async () => {
     try{
@@ -13,9 +15,9 @@ const Main = () => {
 
   return (
     <div>
-      <h1>HI Ayush</h1>
+      <h1>{t("page.title")}</h1>
       <button onClick={handleFetchUsers} disabled={loading}>
-        {loading ? "Loading..." : "Get Users List"}
+        {loading ? t("list.loading") : t("list.fetch")}
       </button>
       {error && <p role="alert">{error}</p>}
 

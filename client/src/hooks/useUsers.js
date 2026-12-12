@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { getUsers } from "../api/userApi";
+import useTranslation from "./useTranslation";
 
 const useUsers = () => {
+  const { t } = useTranslation("users");
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -15,7 +17,7 @@ const useUsers = () => {
       setUsers(result);
       return result;
     } catch (requestError) {
-      setError(requestError.response?.data?.message || "Failed to fetch users");
+      setError(requestError.response?.data?.message || t("list.failed"));
       throw requestError;
     } finally {
       setLoading(false);

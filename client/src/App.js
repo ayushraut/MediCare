@@ -11,6 +11,7 @@ import CustomizePage from "./pages/CustomizePage";
 import CustomizeFormPage from "./pages/CustomizeFormPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
+import useTranslation from "./hooks/useTranslation";
 
 // NEW: doctor pages
 import DoctorListPage from "./pages/DoctorListPage";
@@ -20,10 +21,11 @@ import WardPage from "./pages/WardPage";
 import PharmacyPage from "./pages/PharmacyPage";
 
 const NotFound = () => {
+  const { t } = useTranslation("common");
   return (
     <div className="text-center py-5">
-      <h2>404 - Page not found</h2>
-      <Link to="/" className="btn btn-brand mt-3">Go Home</Link>
+      <h2>{t("notFoundTitle")}</h2>
+      <Link to="/" className="btn btn-brand mt-3">{t("goHome")}</Link>
     </div>
   );
 }

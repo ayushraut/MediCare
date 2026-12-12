@@ -3,9 +3,11 @@ import { Link } from "react-router-dom";
 import { FORM_FIELDS } from "../config/fieldConfig";
 import { useFieldConfig } from "../context/FieldConfigContext";
 import AppModal from "../components/common/AppModal";
+import useTranslation from "../hooks/useTranslation";
 
 const CustomizePage = () => {
   const { isVisible, resetAll } = useFieldConfig();
+  const { t } = useTranslation("customize");
   const [showResetConfirmation, setShowResetConfirmation] = useState(false);
 
   return (
@@ -13,15 +15,15 @@ const CustomizePage = () => {
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
           <h3 className="mb-1">
-            Customize
+            {t("page.title")}
           </h3>
-          <p className="text-muted mb-0">Select which form you want to customize.</p>
+          <p className="text-muted mb-0">{t("page.description")}</p>
         </div>
         <button
           className="btn btn-outline-secondary"
           onClick={() => setShowResetConfirmation(true)}
         >
-          <i className="bi bi-arrow-counterclockwise me-1"></i>Reset All
+          <i className="bi bi-arrow-counterclockwise me-1"></i>{t("page.resetAll")}
         </button>
       </div>
 
@@ -39,8 +41,8 @@ const CustomizePage = () => {
                         <i className={`bi ${form.icon}`}></i>
                       </div>
                       <div className="flex-grow-1">
-                        <h5 className="mb-0">{form.title}</h5>
-                        <small className="text-muted">{form.description}</small>
+                        <h5 className="mb-0">{t(form.titleKey)}</h5>
+                        <small className="text-muted">{t(form.descriptionKey)}</small>
                       </div>
                       <i className="bi bi-chevron-right text-primary fs-5"></i>
                     </div>
@@ -53,13 +55,13 @@ const CustomizePage = () => {
                             isVisible(formKey, f.name) ? "text-bg-info" : "text-bg-light border text-muted"
                           }`}
                         >
-                          {f.label}
+                          {t(f.labelKey)}
                         </span>
                       ))}
                     </div>
 
                     <div className="mt-3 small text-muted">
-                      {visible} / {form.fields.length} fields visible
+                      {t("page.visibleFields", { visible, total: form.fields.length })}
                     </div>
                   </div>
                 </div>
@@ -70,10 +72,10 @@ const CustomizePage = () => {
       </div>
       {showResetConfirmation && (
         <AppModal
-          title="Reset form fields?"
-          message="All customized fields will return to their defaults."
+          title={t("page.resetTitle")}
+          message={t("page.resetMessage")}
           tone="warning"
-          confirmText="Reset Fields"
+          confirmText={t("page.resetConfirm")}
           onConfirm={() => {
             resetAll();
             setShowResetConfirmation(false);

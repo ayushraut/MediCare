@@ -2,16 +2,18 @@ import { Link, useParams, Navigate } from "react-router-dom";
 import { FORM_FIELDS } from "../config/fieldConfig";
 import { useFieldConfig } from "../context/FieldConfigContext";
 import BackButton from "../components/common/BackButton";
+import useTranslation from "../hooks/useTranslation";
 
 // kuthe preview karaycha
 const PREVIEW = {
-    search: { to: "/patients", label: "Preview Search page" },
-    medication: { to: "/patients", label: "Open Patients (Medication tab)" },
+    search: { to: "/patients", labelKey: "form.search.preview" },
+    medication: { to: "/patients", labelKey: "form.medication.preview" },
 };
 
 const CustomizeFormPage = () => {
     const { formKey } = useParams();
     const { isVisible, toggle, setAll } = useFieldConfig();
+    const { t } = useTranslation("customize");
 
     const form = FORM_FIELDS[formKey];
     if (!form) return <Navigate to="/customize" replace />;
@@ -23,7 +25,7 @@ const CustomizeFormPage = () => {
         <div className="row justify-content-center">
             <div className="col-lg-8">
                 <div className="mb-3">
-                    <BackButton to="/customize">Back to Customize</BackButton>
+                    <BackButton to="/customize">{t("form.back")}</BackButton>
                 </div>
 
                 <div className="card">
@@ -33,8 +35,8 @@ const CustomizeFormPage = () => {
                                 <i className={`bi ${form.icon}`}></i>
                             </div>
                             <div className="flex-grow-1">
-                                <h4 className="mb-0">{form.title}</h4>
-                                <small className="text-muted">{form.description}</small>
+                                <h4 className="mb-0">{t(form.titleKey)}</h4>
+                                <small className="text-muted">{t(form.descriptionKey)}</small>
                             </div>
                             <span className="badge text-bg-info fs-6">
                                 {visibleCount}/{form.fields.length}
@@ -43,10 +45,10 @@ const CustomizeFormPage = () => {
 
                         <div className="d-flex gap-2 mb-3">
                             <button className="btn btn-sm btn-outline-brand" onClick={() => setAll(formKey, true)}>
-                                Show all
+                                {t("form.showAll")}
                             </button>
                             <button className="btn btn-sm btn-outline-secondary" onClick={() => setAll(formKey, false)}>
-                                Hide all
+                                {t("form.hideAll")}
                             </button>
                         </div>
 
@@ -59,10 +61,10 @@ const CustomizeFormPage = () => {
                                         className="list-group-item d-flex justify-content-between align-items-center px-0 py-3 bg-transparent"
                                     >
                                         <span className={on ? "" : "text-muted text-decoration-line-through"}>
-                                            {f.label}
+                                            {t(f.labelKey)}
                                             {f.locked && (
                                                 <span className="badge text-bg-light border ms-2">
-                                                    <i className="bi bi-lock-fill me-1"></i>Required
+                                                    <i className="bi bi-lock-fill me-1"></i>{t("form.required")}
                                                 </span>
                                             )}
                                         </span>
@@ -85,13 +87,13 @@ const CustomizeFormPage = () => {
 
                     <div className="card-footer bg-white border-0 px-4 pb-4 d-flex flex-wrap gap-2">
                         <Link to={PREVIEW[formKey].to} className="btn btn-brand">
-                            <i className="bi bi-eye me-1"></i>{PREVIEW[formKey].label}
+                            <i className="bi bi-eye me-1"></i>{t(PREVIEW[formKey].labelKey)}
                         </Link>
 
                         {otherKeys.map((k) => (
                             <Link key={k} to={`/customize/${k}`} className="btn btn-outline-brand">
                                 <i className={`bi ${FORM_FIELDS[k].icon} me-1`}></i>
-                                Customize {FORM_FIELDS[k].title}
+                                {t("form.customize", { name: t(FORM_FIELDS[k].titleKey) })}
                             </Link>
                         ))}
                     </div>

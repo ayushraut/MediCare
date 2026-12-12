@@ -10,17 +10,19 @@ import {
   searchPatients as searchPatientsRequest,
 } from "../api/patientApi";
 import useApiRequest from "./useApiRequest";
+import useTranslation from "./useTranslation";
 
 const usePatientApi = () => {
-  const search = useApiRequest(searchPatientsRequest, "Could not search patients");
-  const get = useApiRequest(getPatientRequest, "Failed to load patient details");
-  const create = useApiRequest(createPatientRequest, "Could not save patient");
-  const remove = useApiRequest(deletePatientRequest, "Failed to remove patient");
-  const medications = useApiRequest(getPatientMedicationsRequest, "Failed to load medications");
-  const createMedication = useApiRequest(createMedicationRequest, "Could not add medication");
-  const deleteMedication = useApiRequest(deleteMedicationRequest, "Failed to delete medication");
-  const addDoctor = useApiRequest(addDoctorToPatientRequest, "Failed to assign doctor");
-  const removeDoctor = useApiRequest(removeDoctorFromPatientRequest, "Failed to remove doctor");
+  const { t } = useTranslation("patients");
+  const search = useApiRequest(searchPatientsRequest, t("search.error"));
+  const get = useApiRequest(getPatientRequest, t("detail.loadFailed"));
+  const create = useApiRequest(createPatientRequest, t("create.requestError"));
+  const remove = useApiRequest(deletePatientRequest, t("detail.removePatientFailed"));
+  const medications = useApiRequest(getPatientMedicationsRequest, t("medication.loadFailed"));
+  const createMedication = useApiRequest(createMedicationRequest, t("medication.requestError"));
+  const deleteMedication = useApiRequest(deleteMedicationRequest, t("medication.deleteFailed"));
+  const addDoctor = useApiRequest(addDoctorToPatientRequest, t("detail.assignDoctorFailed"));
+  const removeDoctor = useApiRequest(removeDoctorFromPatientRequest, t("detail.removeDoctorFailed"));
 
   return {
     searchPatients: search.execute,

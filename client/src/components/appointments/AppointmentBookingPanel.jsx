@@ -4,6 +4,7 @@ import AppModal from "../common/AppModal";
 import SelectField from "../common/SelectField";
 import useAppointmentApi from "../../hooks/useAppointmentApi";
 import useDoctorApi from "../../hooks/useDoctorApi";
+import useTranslation from "../../hooks/useTranslation";
 
 const getMonthKey = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
@@ -32,6 +33,7 @@ const AppointmentBookingPanel = ({ patientId }) => {
     getDoctorAvailability,
     getPatientAppointments,
   } = useAppointmentApi();
+  const { t } = useTranslation("appointments");
   const [doctors, setDoctors] = useState([]);
   const [appointments, setAppointments] = useState([]);
   const [month, setMonth] = useState(() => getMonthKey(new Date()));
@@ -67,8 +69,8 @@ const AppointmentBookingPanel = ({ patientId }) => {
         setRefreshAvailability((value) => value + 1);
       } catch (error) {
         setDialog({
-          title: "Unable to book appointment",
-          message: error.response?.data?.message || "Please select another available time.",
+          title: t("booking.errorTitle"),
+          message: error.response?.data?.message || t("booking.error"),
         });
         setRefreshAvailability((value) => value + 1);
       } finally {
@@ -95,8 +97,8 @@ const AppointmentBookingPanel = ({ patientId }) => {
       } catch (error) {
         if (active) {
           setDialog({
-            title: "Unable to load appointments",
-            message: error.response?.data?.message || "Please try again.",
+            title: t("booking.loadErrorTitle"),
+            message: error.response?.data?.message || t("booking.loadError"),
           });
         }
       } finally {
@@ -105,7 +107,7 @@ const AppointmentBookingPanel = ({ patientId }) => {
     };
     load();
     return () => { active = false; };
-  }, [fetchDoctors, getPatientAppointments, patientId]);
+  }, [fetchDoctors, getPatientAppointments, patientId, t]);
 
   useEffect(() => {
     setSelectedDate("");
@@ -125,8 +127,8 @@ const AppointmentBookingPanel = ({ patientId }) => {
       .catch((error) => {
         if (active) {
           setDialog({
-            title: "Unable to load doctor availability",
-            message: error.response?.data?.message || "Please try again.",
+            title: t("booking.availabilityErrorTitle"),
+            message: error.response?.data?.message || t("booking.availabilityError"),
           });
         }
       })
@@ -135,7 +137,7 @@ const AppointmentBookingPanel = ({ patientId }) => {
       });
 
     return () => { active = false; };
-  }, [doctorId, getDoctorAvailability, month, refreshAvailability, setBookingFieldValue]);
+  }, [doctorId, getDoctorAvailability, month, refreshAvailability, setBookingFieldValue, t]);
 
   const daysByDate = useMemo(
     () => new Map(availability.days.map((day) => [day.date, day.availableSlots])),
@@ -169,8 +171,8 @@ const AppointmentBookingPanel = ({ patientId }) => {
       setRefreshAvailability((value) => value + 1);
     } catch (error) {
       setDialog({
-        title: "Unable to cancel appointment",
-        message: error.response?.data?.message || "Please try again.",
+        title: t("appointments.cancelErrorTitle"),
+        message: error.response?.data?.message || t("booking.cancelError"),
       });
     }
   };
@@ -180,11 +182,9 @@ const AppointmentBookingPanel = ({ patientId }) => {
   }
 
   return (
-    <section aria-label="Book an appointment">
-      <h5 className="mb-1">Book an Appointment</h5>
-      <p className="text-muted">
-        Choose a doctor and an available time. Appointments are 15 minutes, Monday–Friday, 9 AM–5 PM hospital local time.
-      </p>
+    <section aria-label={t("page.ariaLabel")}>
+      <h5 className="mb-1">{t("page.title")}</h5>
+      <p className="text-muted">{t("page.instructions")}</p>
 
       <div className="row g-3">
         <form className="col-lg-7" onSubmit={bookingFormik.handleSubmit}>
@@ -192,10 +192,10 @@ const AppointmentBookingPanel = ({ patientId }) => {
             <div className="card-body">
               <SelectField
                 className="mb-3"
-                label="Doctor"
+                label={t("field.doctor")}
                 name="doctorId"
                 id="appointment-doctor"
-                placeholder="Select a doctor"
+                placeholder={t("field.selectDoctor")}
                 value={bookingFormik.values.doctorId}
                 onChange={bookingFormik.handleChange}
                 onBlur={bookingFormik.handleBlur}
@@ -204,7 +204,7 @@ const AppointmentBookingPanel = ({ patientId }) => {
                 required
                 options={doctors.map((doctor) => ({
                   value: doctor._id,
-                  label: `Dr. ${doctor.drName} ${doctor.drSurname}`,
+                  label: t("doctor.option", { name: `${doctor.drName} ${doctor.drSurname}` }),
                 }))}
               />
 
@@ -216,7 +216,7 @@ const AppointmentBookingPanel = ({ patientId }) => {
                       className="btn btn-sm btn-outline-secondary"
                       onClick={() => moveMonth(-1)}
                       disabled={calendarLoading || month <= currentMonth}
-                      aria-label="Previous month"
+                      aria-label={t("calendar.previousMonth")}
                     >
                       <i className="bi bi-chevron-left"></i>
                     </button>
@@ -226,7 +226,7 @@ const AppointmentBookingPanel = ({ patientId }) => {
                       className="btn btn-sm btn-outline-secondary"
                       onClick={() => moveMonth(1)}
                       disabled={calendarLoading}
-                      aria-label="Next month"
+                      aria-label={t("calendar.nextMonth")}
                     >
                       <i className="bi bi-chevron-right"></i>
                     </button>
@@ -235,10 +235,10 @@ const AppointmentBookingPanel = ({ patientId }) => {
                   {calendarLoading ? (
                     <div className="text-center py-4"><div className="spinner-border spinner-border-sm text-primary" /></div>
                   ) : (
-                    <div className="appointment-calendar" aria-label="Doctor availability calendar">
-                      {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((weekday) => (
+                    <div className="appointment-calendar" aria-label={t("calendar.ariaLabel")}>
+                      {["sun", "mon", "tue", "wed", "thu", "fri", "sat"].map((weekday) => (
                         <div className="text-center small fw-semibold text-muted py-2" key={weekday}>
-                          {weekday}
+                          {t(`calendar.weekday.${weekday}`)}
                         </div>
                       ))}
                       {calendarCells.map((day, index) => {
@@ -258,10 +258,10 @@ const AppointmentBookingPanel = ({ patientId }) => {
                               setSelectedDate(date);
                               bookingFormik.setFieldValue("selectedTime", "");
                             }}
-                            aria-label={`${date}, ${slots.length} available slots`}
+                            aria-label={t("calendar.availableSlotsAria", { date, count: slots.length })}
                           >
                             <span>{day}</span>
-                            {available && <small>{slots.length} slots</small>}
+                            {available && <small>{t("calendar.slots", { count: slots.length })}</small>}
                           </button>
                         );
                       })}
@@ -270,7 +270,7 @@ const AppointmentBookingPanel = ({ patientId }) => {
 
                   {selectedDate && (
                     <div className="mt-3">
-                      <p className="mb-2 fw-semibold">{formatDate(selectedDate)} — choose a time</p>
+                      <p className="mb-2 fw-semibold">{t("calendar.chooseTime", { date: formatDate(selectedDate) })}</p>
                       <div className="d-flex flex-wrap gap-2">
                         {selectedSlots.map((time) => (
                           <button
@@ -282,7 +282,7 @@ const AppointmentBookingPanel = ({ patientId }) => {
                             {formatTime(time)}
                           </button>
                         ))}
-                        {selectedSlots.length === 0 && <span className="text-muted">No times remain for this day.</span>}
+                        {selectedSlots.length === 0 && <span className="text-muted">{t("calendar.noSlots")}</span>}
                       </div>
                     </div>
                   )}
@@ -292,20 +292,20 @@ const AppointmentBookingPanel = ({ patientId }) => {
                     className="btn btn-brand mt-3"
                     disabled={!selectedDate || !selectedTime || saving || calendarLoading || bookingFormik.isSubmitting}
                   >
-                    {saving ? "Booking..." : "Book Appointment"}
+                    {saving ? t("booking.submitting") : t("booking.submit")}
                   </button>
                 </div>
               )}
-              {doctors.length === 0 && <p className="text-muted mb-0">No doctors are registered yet.</p>}
+              {doctors.length === 0 && <p className="text-muted mb-0">{t("doctors.empty")}</p>}
             </div>
           </div>
         </form>
         <div className="col-lg-5">
           <div className="card h-100">
             <div className="card-body">
-              <h6 className="mb-3">Patient Appointments</h6>
+              <h6 className="mb-3">{t("appointments.title")}</h6>
               {appointments.length === 0 ? (
-                <p className="text-muted mb-0">No appointments booked.</p>
+                <p className="text-muted mb-0">{t("appointments.empty")}</p>
               ) : (
                 <ul className="list-group list-group-flush">
                   {appointments.map((appointment) => (
@@ -314,11 +314,11 @@ const AppointmentBookingPanel = ({ patientId }) => {
                         <div>
                           <strong>{appointment.doctorId
                             ? `Dr. ${appointment.doctorId.drName} ${appointment.doctorId.drSurname}`
-                            : "Doctor unavailable"}
+                            : t("appointments.doctorUnavailable")}
                           </strong>
                           <div>{formatDate(appointment.appointmentDate)} · {formatTime(appointment.startTime)}</div>
                           <span className={`badge ${appointment.status === "booked" ? "text-bg-success" : "text-bg-secondary"}`}>
-                            {appointment.status}
+                            {t(`status.${appointment.status}`)}
                           </span>
                         </div>
                         {appointment.status === "booked" && (
@@ -326,9 +326,9 @@ const AppointmentBookingPanel = ({ patientId }) => {
                             type="button"
                             className="btn btn-sm btn-outline-danger"
                             onClick={() => handleCancel(appointment._id)}
-                            aria-label={`Cancel appointment with Dr. ${appointment.doctorId?.drName || ""}`}
+                            aria-label={t("appointments.cancelAria", { name: appointment.doctorId?.drName || "" })}
                           >
-                            Cancel
+                            {t("appointments.cancel")}
                           </button>
                         )}
                       </div>

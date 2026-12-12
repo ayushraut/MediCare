@@ -4,6 +4,7 @@ import PatientSearchForm from "../components/patients/PatientSearchForm";
 import PatientList from "../components/patients/PatientList";
 import Pagination from "../components/common/Pagination";
 import usePatientApi from "../hooks/usePatientApi";
+import useTranslation from "../hooks/useTranslation";
 
 const LIMIT = 10;
 
@@ -20,6 +21,7 @@ const PatientSearchPage = () => {
     searchError,
     clearSearchError,
   } = usePatientApi();
+  const { t } = useTranslation("patients");
 
   const fetchPatients = async (values, pageNo = 1) => {
     try {
@@ -59,9 +61,9 @@ const PatientSearchPage = () => {
   return (
     <div>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h3 className="mb-0">Search Patient</h3>
+        <h3 className="mb-0">{t("search.pageTitle")}</h3>
         <Link to="/patients/add" className="btn btn-outline-brand">
-          <i className="bi bi-person-plus me-1"></i>Add Patient
+          <i className="bi bi-person-plus me-1"></i>{t("search.addPatient")}
         </Link>
       </div>
 

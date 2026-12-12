@@ -4,13 +4,15 @@ import {
   requestPasswordReset as requestPasswordResetRequest,
   resetPassword as resetPasswordRequest,
 } from "../api/authApi";
+import useTranslation from "./useTranslation";
 import useApiRequest from "./useApiRequest";
 
 const useAuthApi = () => {
-  const login = useApiRequest(loginRequest, "Server error, try again");
-  const register = useApiRequest(registerRequest, "Server error, try again");
-  const requestPasswordReset = useApiRequest(requestPasswordResetRequest, "Server error, try again");
-  const resetPassword = useApiRequest(resetPasswordRequest, "Server error, try again");
+  const { t } = useTranslation("auth");
+  const login = useApiRequest(loginRequest, t("login.requestError"));
+  const register = useApiRequest(registerRequest, t("register.requestError"));
+  const requestPasswordReset = useApiRequest(requestPasswordResetRequest, t("forgot.requestError"));
+  const resetPassword = useApiRequest(resetPasswordRequest, t("reset.requestError"));
 
   return {
     login: login.execute,
