@@ -54,8 +54,8 @@ const PharmacyPage = () => {
         resetForm();
       } catch (requestError) {
         setDialog({
-          title: t("bill.createFailedTitle"),
-          message: requestError.response?.data?.message || t("bill.createFailed"),
+          title: t("billCreateFailedTitle"),
+          message: requestError.response?.data?.message || t("billCreateFailed"),
         });
       }
     },
@@ -77,8 +77,8 @@ const PharmacyPage = () => {
       .catch((requestError) => {
         if (active) {
           setDialog({
-            title: t("records.loadFailedTitle"),
-            message: requestError.response?.data?.message || t("records.loadFailed"),
+            title: t("recordsLoadFailedTitle"),
+            message: requestError.response?.data?.message || t("recordsLoadFailed"),
           });
         }
       })
@@ -123,7 +123,7 @@ const PharmacyPage = () => {
         .filter(([, value]) => value)
     );
     if (Object.keys(filters).length === 0) {
-      setError(t("search.emptyFields"));
+      setError(t("searchEmptyFields"));
       return;
     }
     try {
@@ -134,7 +134,7 @@ const PharmacyPage = () => {
       setHasSearched(true);
     } catch (requestError) {
       setPatients([]);
-      setError(requestError.response?.data?.message || t("search.failed"));
+      setError(requestError.response?.data?.message || t("searchFailed"));
       setHasSearched(false);
     }
   };
@@ -162,16 +162,16 @@ const PharmacyPage = () => {
   return (
     <div className="pharmacy-page">
       <div className="mb-4 pharmacy-no-print">
-        <h3 className="mb-1">{t("page.title")}</h3>
-        <p className="text-muted mb-0">{t("page.description")}</p>
+        <h3 className="mb-1">{t("pageTitle")}</h3>
+        <p className="text-muted mb-0">{t("pageDescription")}</p>
       </div>
 
-      <section className="card mb-4 pharmacy-no-print" aria-label={t("search.title")}>
+      <section className="card mb-4 pharmacy-no-print" aria-label={t("searchTitle")}>
         <div className="card-body">
           <form className="row g-3 align-items-end" onSubmit={searchFormik.handleSubmit}>
             <InputField
               column={4}
-              label={t("search.firstName")}
+              label={t("searchFirstName")}
               id="pharmacy-first-name"
               name="givenName"
               value={searchFormik.values.givenName}
@@ -187,7 +187,7 @@ const PharmacyPage = () => {
             />
             <InputField
               column={4}
-              label={t("search.lastName")}
+              label={t("searchLastName")}
               id="pharmacy-last-name"
               name="familyName"
               value={searchFormik.values.familyName}
@@ -203,7 +203,7 @@ const PharmacyPage = () => {
             />
             <InputField
               column={4}
-              label={t("search.barcode")}
+              label={t("searchBarcode")}
               id="pharmacy-barcode"
               name="barcode"
               value={searchFormik.values.barcode}
@@ -219,7 +219,7 @@ const PharmacyPage = () => {
             />
             <div className="col-12 d-flex justify-content-end">
               <button type="submit" className="btn btn-brand" disabled={searchFormik.isSubmitting}>
-                {searchFormik.isSubmitting ? t("search.searching") : t("search.submit")}
+                {searchFormik.isSubmitting ? t("searchSearching") : t("searchSubmit")}
               </button>
             </div>
           </form>
@@ -241,7 +241,7 @@ const PharmacyPage = () => {
             </div>
           )}
           {!searchFormik.isSubmitting && hasSearched && patients.length === 0 && !error && (
-            <p className="text-muted mt-3 mb-0">{t("search.noResults")}</p>
+            <p className="text-muted mt-3 mb-0">{t("searchNoResults")}</p>
           )}
         </div>
       </section>
@@ -256,12 +256,12 @@ const PharmacyPage = () => {
                   <span className="text-muted">{patient.barcode} · {patient.mobile}</span>
                 </div>
                 {loadingPatientData ? (
-                  <div className="text-center py-4"><div className="spinner-border text-primary" role="status" aria-label={t("records.loading")} /></div>
+                  <div className="text-center py-4"><div className="spinner-border text-primary" role="status" aria-label={t("recordsLoading")} /></div>
                 ) : medications.length === 0 ? (
-                  <p className="text-muted mb-0">{t("records.noMedications")}</p>
+                  <p className="text-muted mb-0">{t("recordsNoMedications")}</p>
                 ) : (
                   <div>
-                    <h6 className="mb-3">{t("records.prescribedMedications")}</h6>
+                    <h6 className="mb-3">{t("recordsPrescribedMedications")}</h6>
                     <div className="d-flex flex-column gap-2">
                       {medications.map((medication) => {
                         const medicationId = String(medication._id);
@@ -301,21 +301,21 @@ const PharmacyPage = () => {
                                   disabled={billed || loadingPatientData || billingFormik.isSubmitting}
                                 />
                                 <small className="text-muted">
-                                  {medication.dosage} · {getMedicationFrequencyLabel(medication.frequency, translatePatient)} · {t("records.prescribedDate", { date: formatDate(medication.startDate) })}
+                                  {medication.dosage} · {getMedicationFrequencyLabel(medication.frequency, translatePatient)} · {t("recordsPrescribedDate", { date: formatDate(medication.startDate) })}
                                 </small>
                               </div>
-                              {billed && <span className="badge text-bg-success align-self-start">{t("records.billed")}</span>}
+                              {billed && <span className="badge text-bg-success align-self-start">{t("recordsBilled")}</span>}
                             </div>
                             {selected && (
                               <div className="row g-2 mt-2">
                                 <div className="col-12 text-end small text-muted">
                                   {validLine
-                                    ? t("records.lineTotal", { total: formatMoney(Math.round(unitPrice * 100) * quantity) })
-                                    : t("records.invalidLine")}
+                                    ? t("recordsLineTotal", { total: formatMoney(Math.round(unitPrice * 100) * quantity) })
+                                    : t("recordsInvalidLine")}
                                 </div>
                                 <InputField
                                   className="col-6"
-                                  label={t("records.quantity")}
+                                  label={t("recordsQuantity")}
                                   id={`quantity-${medicationId}`}
                                   name={`items.${medicationId}.quantity`}
                                   type="number"
@@ -331,13 +331,13 @@ const PharmacyPage = () => {
                                 />
                                 <InputField
                                   className="col-6"
-                                  label={t("records.unitPrice")}
+                                  label={t("recordsUnitPrice")}
                                   id={`price-${medicationId}`}
                                   name={`items.${medicationId}.unitPrice`}
                                   type="number"
                                   min="0"
                                   step="0.01"
-                                  placeholder={t("records.pricePlaceholder")}
+                                  placeholder={t("recordsPricePlaceholder")}
                                   value={billingFormik.values.items[medicationId]?.unitPrice ?? ""}
                                   onChange={billingFormik.handleChange}
                                   onBlur={billingFormik.handleBlur}
@@ -352,16 +352,16 @@ const PharmacyPage = () => {
                       })}
                     </div>
                     {availableMedications.length === 0 && (
-                      <p className="text-muted mt-3 mb-0">{t("records.allBilled")}</p>
+                      <p className="text-muted mt-3 mb-0">{t("recordsAllBilled")}</p>
                     )}
                     <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4">
-                      <strong>{t("records.selectedTotal", { total: formatMoney(invoiceTotalPaise) })}</strong>
+                      <strong>{t("recordsSelectedTotal", { total: formatMoney(invoiceTotalPaise) })}</strong>
                       <button
                         type="submit"
                         className="btn btn-brand"
                         disabled={!canCreateBill || billingFormik.isSubmitting || loadingPatientData}
                       >
-                        {billingFormik.isSubmitting ? t("records.generating") : t("records.generateBill")}
+                        {billingFormik.isSubmitting ? t("recordsGenerating") : t("recordsGenerateBill")}
                       </button>
                     </div>
                   </div>
@@ -372,9 +372,9 @@ const PharmacyPage = () => {
           <div className="col-lg-5">
             <section className="card h-100">
               <div className="card-body">
-                <h6 className="mb-3">{t("records.previousBills")}</h6>
+                <h6 className="mb-3">{t("recordsPreviousBills")}</h6>
                 {bills.length === 0 ? (
-                  <p className="text-muted mb-0">{t("records.noBills")}</p>
+                  <p className="text-muted mb-0">{t("recordsNoBills")}</p>
                 ) : (
                   <div className="list-group">
                     {bills.map((bill) => (
@@ -403,15 +403,15 @@ const PharmacyPage = () => {
         <section className="card mt-4 pharmacy-print-area">
           <div className="card-body p-4 p-md-5">
             <div className="d-flex flex-wrap justify-content-between gap-3 mb-4 pharmacy-no-print">
-              <h5 className="mb-0">{t("bill.invoicePreview")}</h5>
+              <h5 className="mb-0">{t("billInvoicePreview")}</h5>
               <button type="button" className="btn btn-brand" onClick={() => window.print()}>
-                <i className="bi bi-printer me-2"></i>{t("bill.print")}
+                <i className="bi bi-printer me-2"></i>{t("billPrint")}
               </button>
             </div>
             <div className="d-flex justify-content-between align-items-start border-bottom pb-3 mb-4">
               <div>
                 <h2 className="mb-1">MediCare HMS</h2>
-                <div className="text-muted">{t("bill.title")}</div>
+                <div className="text-muted">{t("billTitle")}</div>
               </div>
               <div className="text-end">
                 <strong>{selectedBill.invoiceNumber}</strong>
@@ -419,7 +419,7 @@ const PharmacyPage = () => {
               </div>
             </div>
             <div className="mb-4">
-              <h6>{t("bill.to")}</h6>
+              <h6>{t("billTo")}</h6>
               <div>{selectedBill.patient.givenName} {selectedBill.patient.familyName}</div>
               <div>{selectedBill.patient.barcode} · {selectedBill.patient.mobile}</div>
             </div>
@@ -427,11 +427,11 @@ const PharmacyPage = () => {
               <table className="table align-middle">
                 <thead>
                   <tr>
-                    <th>{t("bill.medication")}</th>
-                    <th>{t("bill.dosage")}</th>
-                    <th className="text-end">{t("bill.quantity")}</th>
-                    <th className="text-end">{t("bill.unitPrice")}</th>
-                    <th className="text-end">{t("bill.total")}</th>
+                    <th>{t("billMedication")}</th>
+                    <th>{t("billDosage")}</th>
+                    <th className="text-end">{t("billQuantity")}</th>
+                    <th className="text-end">{t("billUnitPrice")}</th>
+                    <th className="text-end">{t("billTotal")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -447,13 +447,13 @@ const PharmacyPage = () => {
                 </tbody>
                 <tfoot>
                   <tr>
-                    <th colSpan="4" className="text-end">{t("bill.invoiceTotal")}</th>
+                    <th colSpan="4" className="text-end">{t("billInvoiceTotal")}</th>
                     <th className="text-end">{formatMoney(selectedBill.totalPaise)}</th>
                   </tr>
                 </tfoot>
               </table>
             </div>
-            <p className="text-muted small mb-0">{t("bill.generatedBy")}</p>
+            <p className="text-muted small mb-0">{t("billGeneratedBy")}</p>
           </div>
         </section>
       )}

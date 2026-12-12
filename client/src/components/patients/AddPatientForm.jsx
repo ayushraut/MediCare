@@ -21,7 +21,7 @@ const AddPatientForm = ({ onSuccess, onCancel }) => {
       resetForm();
       onSuccess(patient);
     } catch (error) {
-      setDialog(error.response?.data?.message || t("create.error"));
+      setDialog(error.response?.data?.message || t("createError"));
     } finally {
       setSubmitting(false);
     }
@@ -36,16 +36,16 @@ const AddPatientForm = ({ onSuccess, onCancel }) => {
       mobile: "",
     },
     validationSchema: Yup.object({
-      givenName: Yup.string().trim().required(t("validation.givenNameRequired")),
-      familyName: Yup.string().trim().required(t("validation.familyNameRequired")),
-      sex: Yup.string().required(t("validation.sexRequired")),
+      givenName: Yup.string().trim().required(t("givenNameRequired")),
+      familyName: Yup.string().trim().required(t("familyNameRequired")),
+      sex: Yup.string().required(t("sexRequired")),
       birthDate: Yup.date()
-        .typeError(t("validation.birthDateRequired"))
-        .max(new Date(), t("validation.birthDateFuture"))
-        .required(t("validation.birthDateRequired")),
+        .typeError(t("birthDateRequired"))
+        .max(new Date(), t("birthDateFuture"))
+        .required(t("birthDateRequired")),
       mobile: Yup.string()
-        .matches(/^[0-9]{10}$/, t("validation.mobileDigits"))
-        .required(t("validation.mobileDigits")),
+        .matches(/^[0-9]{10}$/, t("mobileDigits"))
+        .required(t("mobileDigits")),
     }),
     onSubmit: handleSubmit,
   });
@@ -56,7 +56,7 @@ const AddPatientForm = ({ onSuccess, onCancel }) => {
         <div className="row g-3">
           <InputField
             column={6}
-            label={t("field.givenName")}
+            label={t("givenName")}
             name="givenName"
             type="text"
             value={formik.values.givenName}
@@ -68,7 +68,7 @@ const AddPatientForm = ({ onSuccess, onCancel }) => {
           />
           <InputField
             column={6}
-            label={t("field.familyName")}
+            label={t("familyName")}
             name="familyName"
             type="text"
             value={formik.values.familyName}
@@ -80,7 +80,7 @@ const AddPatientForm = ({ onSuccess, onCancel }) => {
           />
           <SelectField
             column={6}
-            label={t("field.sex")}
+            label={t("sex")}
             name="sex"
             value={formik.values.sex}
             onChange={formik.handleChange}
@@ -90,12 +90,12 @@ const AddPatientForm = ({ onSuccess, onCancel }) => {
             required
             options={PATIENT_SEX_OPTIONS.map((sex) => ({
               value: sex,
-              label: t(`field.sex.${sex.toLowerCase()}`),
+              label: t(`sex${sex}`),
             }))}
           />
           <DateField
             column={6}
-            label={t("field.birthDate")}
+            label={t("birthDate")}
             name="birthDate"
             value={formik.values.birthDate}
             onChange={formik.handleChange}
@@ -106,7 +106,7 @@ const AddPatientForm = ({ onSuccess, onCancel }) => {
           />
           <InputField
             column={6}
-            label={t("field.mobile")}
+            label={t("mobile")}
             name="mobile"
             type="text"
             inputMode="numeric"
@@ -123,17 +123,17 @@ const AddPatientForm = ({ onSuccess, onCancel }) => {
         <div className="d-flex flex-column flex-sm-row gap-2 mt-3">
           <button type="submit" className="btn btn-brand" disabled={formik.isSubmitting}>
             {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
-            {t("create.submit")}
+            {t("createSubmit")}
           </button>
           <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>
-            {t("create.cancel")}
+            {t("createCancel")}
           </button>
         </div>
       </form>
       {dialog && (
         <AppModal
           variant="alert"
-          title={t("create.errorTitle")}
+          title={t("createErrorTitle")}
           message={dialog}
           onClose={() => setDialog(null)}
         />

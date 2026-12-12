@@ -17,19 +17,19 @@ const useDoctorApi = () => {
     loading,
     error: loadError,
     clearError: clearLoadError,
-  } = useApiRequest(getDoctorsRequest, t("list.loadFailed"));
+  } = useApiRequest(getDoctorsRequest, t("listLoadFailed"));
   const { execute: executeGet, loading: loadingDoctor, error: doctorError } =
-    useApiRequest(getDoctorByIdRequest, t("edit.notFound"));
+    useApiRequest(getDoctorByIdRequest, t("editNotFound"));
   const { execute: executeCreate, loading: creatingDoctor, error: createError } =
-    useApiRequest(createDoctorRequest, t("create.failed"));
+    useApiRequest(createDoctorRequest, t("createFailed"));
   const { execute: executeUpdate, loading: updatingDoctor, error: updateError } =
-    useApiRequest(updateDoctorRequest, t("edit.failed"));
+    useApiRequest(updateDoctorRequest, t("editFailed"));
   const {
     execute: executeDelete,
     loading: deletingDoctor,
     error: deleteError,
     clearError: clearDeleteError,
-  } = useApiRequest(deleteDoctorRequest, t("list.deleteFailed"));
+  } = useApiRequest(deleteDoctorRequest, t("listDeleteFailed"));
 
   const fetchDoctors = useCallback(async () => {
     try {

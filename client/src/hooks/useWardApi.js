@@ -11,12 +11,12 @@ import useTranslation from "./useTranslation";
 
 const useWardApi = () => {
   const { t } = useTranslation("wards");
-  const get = useApiRequest(getWardsRequest, t("list.loadFailed"));
-  const create = useApiRequest(createWardRequest, t("create.failed"));
-  const remove = useApiRequest(deleteWardRequest, t("list.deleteFailed"));
-  const getAdmission = useApiRequest(getPatientAdmissionRequest, t("admission.loadFailed"));
-  const assign = useApiRequest(assignPatientToBedRequest, t("admission.assignFailed"));
-  const discharge = useApiRequest(dischargePatientRequest, t("admission.dischargeFailed"));
+  const get = useApiRequest(getWardsRequest, t("listLoadFailed"));
+  const create = useApiRequest(createWardRequest, t("createFailed"));
+  const remove = useApiRequest(deleteWardRequest, t("listDeleteFailed"));
+  const getAdmission = useApiRequest(getPatientAdmissionRequest, t("admissionLoadFailed"));
+  const assign = useApiRequest(assignPatientToBedRequest, t("admissionAssignFailed"));
+  const discharge = useApiRequest(dischargePatientRequest, t("admissionDischargeFailed"));
 
   return {
     getWards: get.execute,

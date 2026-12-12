@@ -7,11 +7,11 @@ export const MEDICATION_FREQUENCY_OPTIONS = [
 ];
 
 export const MEDICATION_FREQUENCY_TRANSLATION_KEYS = {
-  "Once a day": "frequency.once",
-  "Twice a day": "frequency.twice",
-  "Thrice a day": "frequency.thrice",
-  "Every 6 hours": "frequency.everySixHours",
-  "As needed": "frequency.asNeeded",
+  "Once a day": "frequencyOnce",
+  "Twice a day": "frequencyTwice",
+  "Thrice a day": "frequencyThrice",
+  "Every 6 hours": "frequencyEverySixHours",
+  "As needed": "frequencyAsNeeded",
 };
 
 export const getMedicationFrequencyLabel = (frequency, translate) => {

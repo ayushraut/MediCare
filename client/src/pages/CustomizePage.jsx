@@ -15,15 +15,15 @@ const CustomizePage = () => {
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
           <h3 className="mb-1">
-            {t("page.title")}
+            {t("pageTitle")}
           </h3>
-          <p className="text-muted mb-0">{t("page.description")}</p>
+          <p className="text-muted mb-0">{t("pageDescription")}</p>
         </div>
         <button
           className="btn btn-outline-secondary"
           onClick={() => setShowResetConfirmation(true)}
         >
-          <i className="bi bi-arrow-counterclockwise me-1"></i>{t("page.resetAll")}
+          <i className="bi bi-arrow-counterclockwise me-1"></i>{t("pageResetAll")}
         </button>
       </div>
 
@@ -61,7 +61,7 @@ const CustomizePage = () => {
                     </div>
 
                     <div className="mt-3 small text-muted">
-                      {t("page.visibleFields", { visible, total: form.fields.length })}
+                      {t("pageVisibleFields", { visible, total: form.fields.length })}
                     </div>
                   </div>
                 </div>
@@ -72,10 +72,10 @@ const CustomizePage = () => {
       </div>
       {showResetConfirmation && (
         <AppModal
-          title={t("page.resetTitle")}
-          message={t("page.resetMessage")}
+          title={t("pageResetTitle")}
+          message={t("pageResetMessage")}
           tone="warning"
-          confirmText={t("page.resetConfirm")}
+          confirmText={t("pageResetConfirm")}
           onConfirm={() => {
             resetAll();
             setShowResetConfirmation(false);

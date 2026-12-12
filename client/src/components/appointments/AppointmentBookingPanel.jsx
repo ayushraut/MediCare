@@ -69,8 +69,8 @@ const AppointmentBookingPanel = ({ patientId }) => {
         setRefreshAvailability((value) => value + 1);
       } catch (error) {
         setDialog({
-          title: t("booking.errorTitle"),
-          message: error.response?.data?.message || t("booking.error"),
+          title: t("bookingErrorTitle"),
+          message: error.response?.data?.message || t("bookingError"),
         });
         setRefreshAvailability((value) => value + 1);
       } finally {
@@ -97,8 +97,8 @@ const AppointmentBookingPanel = ({ patientId }) => {
       } catch (error) {
         if (active) {
           setDialog({
-            title: t("booking.loadErrorTitle"),
-            message: error.response?.data?.message || t("booking.loadError"),
+            title: t("bookingLoadErrorTitle"),
+            message: error.response?.data?.message || t("bookingLoadError"),
           });
         }
       } finally {
@@ -127,8 +127,8 @@ const AppointmentBookingPanel = ({ patientId }) => {
       .catch((error) => {
         if (active) {
           setDialog({
-            title: t("booking.availabilityErrorTitle"),
-            message: error.response?.data?.message || t("booking.availabilityError"),
+            title: t("bookingAvailabilityErrorTitle"),
+            message: error.response?.data?.message || t("bookingAvailabilityError"),
           });
         }
       })
@@ -171,8 +171,8 @@ const AppointmentBookingPanel = ({ patientId }) => {
       setRefreshAvailability((value) => value + 1);
     } catch (error) {
       setDialog({
-        title: t("appointments.cancelErrorTitle"),
-        message: error.response?.data?.message || t("booking.cancelError"),
+        title: t("appointmentsCancelErrorTitle"),
+        message: error.response?.data?.message || t("bookingCancelError"),
       });
     }
   };
@@ -182,9 +182,9 @@ const AppointmentBookingPanel = ({ patientId }) => {
   }
 
   return (
-    <section aria-label={t("page.ariaLabel")}>
-      <h5 className="mb-1">{t("page.title")}</h5>
-      <p className="text-muted">{t("page.instructions")}</p>
+    <section aria-label={t("pageAriaLabel")}>
+      <h5 className="mb-1">{t("pageTitle")}</h5>
+      <p className="text-muted">{t("pageInstructions")}</p>
 
       <div className="row g-3">
         <form className="col-lg-7" onSubmit={bookingFormik.handleSubmit}>
@@ -192,10 +192,10 @@ const AppointmentBookingPanel = ({ patientId }) => {
             <div className="card-body">
               <SelectField
                 className="mb-3"
-                label={t("field.doctor")}
+                label={t("doctor")}
                 name="doctorId"
                 id="appointment-doctor"
-                placeholder={t("field.selectDoctor")}
+                placeholder={t("selectDoctor")}
                 value={bookingFormik.values.doctorId}
                 onChange={bookingFormik.handleChange}
                 onBlur={bookingFormik.handleBlur}
@@ -204,7 +204,7 @@ const AppointmentBookingPanel = ({ patientId }) => {
                 required
                 options={doctors.map((doctor) => ({
                   value: doctor._id,
-                  label: t("doctor.option", { name: `${doctor.drName} ${doctor.drSurname}` }),
+                  label: t("doctorOption", { name: `${doctor.drName} ${doctor.drSurname}` }),
                 }))}
               />
 
@@ -216,7 +216,7 @@ const AppointmentBookingPanel = ({ patientId }) => {
                       className="btn btn-sm btn-outline-secondary"
                       onClick={() => moveMonth(-1)}
                       disabled={calendarLoading || month <= currentMonth}
-                      aria-label={t("calendar.previousMonth")}
+                      aria-label={t("calendarPreviousMonth")}
                     >
                       <i className="bi bi-chevron-left"></i>
                     </button>
@@ -226,7 +226,7 @@ const AppointmentBookingPanel = ({ patientId }) => {
                       className="btn btn-sm btn-outline-secondary"
                       onClick={() => moveMonth(1)}
                       disabled={calendarLoading}
-                      aria-label={t("calendar.nextMonth")}
+                      aria-label={t("calendarNextMonth")}
                     >
                       <i className="bi bi-chevron-right"></i>
                     </button>
@@ -235,10 +235,10 @@ const AppointmentBookingPanel = ({ patientId }) => {
                   {calendarLoading ? (
                     <div className="text-center py-4"><div className="spinner-border spinner-border-sm text-primary" /></div>
                   ) : (
-                    <div className="appointment-calendar" aria-label={t("calendar.ariaLabel")}>
+                    <div className="appointment-calendar" aria-label={t("calendarAriaLabel")}>
                       {["sun", "mon", "tue", "wed", "thu", "fri", "sat"].map((weekday) => (
                         <div className="text-center small fw-semibold text-muted py-2" key={weekday}>
-                          {t(`calendar.weekday.${weekday}`)}
+                          {t(`calendarWeekday${weekday[0].toUpperCase()}${weekday.slice(1)}`)}
                         </div>
                       ))}
                       {calendarCells.map((day, index) => {
@@ -258,10 +258,10 @@ const AppointmentBookingPanel = ({ patientId }) => {
                               setSelectedDate(date);
                               bookingFormik.setFieldValue("selectedTime", "");
                             }}
-                            aria-label={t("calendar.availableSlotsAria", { date, count: slots.length })}
+                            aria-label={t("calendarAvailableSlotsAria", { date, count: slots.length })}
                           >
                             <span>{day}</span>
-                            {available && <small>{t("calendar.slots", { count: slots.length })}</small>}
+                            {available && <small>{t("calendarSlots", { count: slots.length })}</small>}
                           </button>
                         );
                       })}
@@ -270,7 +270,7 @@ const AppointmentBookingPanel = ({ patientId }) => {
 
                   {selectedDate && (
                     <div className="mt-3">
-                      <p className="mb-2 fw-semibold">{t("calendar.chooseTime", { date: formatDate(selectedDate) })}</p>
+                      <p className="mb-2 fw-semibold">{t("calendarChooseTime", { date: formatDate(selectedDate) })}</p>
                       <div className="d-flex flex-wrap gap-2">
                         {selectedSlots.map((time) => (
                           <button
@@ -282,7 +282,7 @@ const AppointmentBookingPanel = ({ patientId }) => {
                             {formatTime(time)}
                           </button>
                         ))}
-                        {selectedSlots.length === 0 && <span className="text-muted">{t("calendar.noSlots")}</span>}
+                        {selectedSlots.length === 0 && <span className="text-muted">{t("calendarNoSlots")}</span>}
                       </div>
                     </div>
                   )}
@@ -292,20 +292,20 @@ const AppointmentBookingPanel = ({ patientId }) => {
                     className="btn btn-brand mt-3"
                     disabled={!selectedDate || !selectedTime || saving || calendarLoading || bookingFormik.isSubmitting}
                   >
-                    {saving ? t("booking.submitting") : t("booking.submit")}
+                    {saving ? t("bookingSubmitting") : t("bookingSubmit")}
                   </button>
                 </div>
               )}
-              {doctors.length === 0 && <p className="text-muted mb-0">{t("doctors.empty")}</p>}
+              {doctors.length === 0 && <p className="text-muted mb-0">{t("doctorsEmpty")}</p>}
             </div>
           </div>
         </form>
         <div className="col-lg-5">
           <div className="card h-100">
             <div className="card-body">
-              <h6 className="mb-3">{t("appointments.title")}</h6>
+              <h6 className="mb-3">{t("appointmentsTitle")}</h6>
               {appointments.length === 0 ? (
-                <p className="text-muted mb-0">{t("appointments.empty")}</p>
+                <p className="text-muted mb-0">{t("appointmentsEmpty")}</p>
               ) : (
                 <ul className="list-group list-group-flush">
                   {appointments.map((appointment) => (
@@ -314,11 +314,11 @@ const AppointmentBookingPanel = ({ patientId }) => {
                         <div>
                           <strong>{appointment.doctorId
                             ? `Dr. ${appointment.doctorId.drName} ${appointment.doctorId.drSurname}`
-                            : t("appointments.doctorUnavailable")}
+                            : t("appointmentsDoctorUnavailable")}
                           </strong>
                           <div>{formatDate(appointment.appointmentDate)} · {formatTime(appointment.startTime)}</div>
                           <span className={`badge ${appointment.status === "booked" ? "text-bg-success" : "text-bg-secondary"}`}>
-                            {t(`status.${appointment.status}`)}
+                            {t(`status${appointment.status[0].toUpperCase()}${appointment.status.slice(1)}`)}
                           </span>
                         </div>
                         {appointment.status === "booked" && (
@@ -326,9 +326,9 @@ const AppointmentBookingPanel = ({ patientId }) => {
                             type="button"
                             className="btn btn-sm btn-outline-danger"
                             onClick={() => handleCancel(appointment._id)}
-                            aria-label={t("appointments.cancelAria", { name: appointment.doctorId?.drName || "" })}
+                            aria-label={t("appointmentsCancelAria", { name: appointment.doctorId?.drName || "" })}
                           >
-                            {t("appointments.cancel")}
+                            {t("appointmentsCancel")}
                           </button>
                         )}
                       </div>

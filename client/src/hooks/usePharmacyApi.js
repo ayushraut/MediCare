@@ -8,9 +8,9 @@ import useTranslation from "./useTranslation";
 
 const usePharmacyApi = () => {
   const { t } = useTranslation("pharmacy");
-  const search = useApiRequest(searchPharmacyPatientsRequest, t("search.failed"));
-  const getBills = useApiRequest(getPatientBillsRequest, t("records.loadError"));
-  const createBill = useApiRequest(createPharmacyBillRequest, t("bill.createError"));
+  const search = useApiRequest(searchPharmacyPatientsRequest, t("searchFailed"));
+  const getBills = useApiRequest(getPatientBillsRequest, t("recordsLoadError"));
+  const createBill = useApiRequest(createPharmacyBillRequest, t("billCreateError"));
 
   return {
     searchPharmacyPatients: search.execute,

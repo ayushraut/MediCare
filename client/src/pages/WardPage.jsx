@@ -4,7 +4,10 @@ import { Link } from "react-router-dom";
 import AppModal from "../components/common/AppModal";
 import InputField from "../components/common/InputField";
 import SelectField from "../components/common/SelectField";
-import { WARD_TYPE_OPTIONS } from "../components/wards/data/wardOptions";
+import {
+  WARD_TYPE_OPTIONS,
+  WARD_TYPE_TRANSLATION_KEYS,
+} from "../components/wards/data/wardOptions";
 import useWardApi from "../hooks/useWardApi";
 import useTranslation from "../hooks/useTranslation";
 
@@ -31,7 +34,7 @@ const WardPage = () => {
       const wardList = await getWards();
       setWards(wardList);
     } catch (requestError) {
-      setError(requestError.response?.data?.message || t("list.loadFailed"));
+      setError(requestError.response?.data?.message || t("listLoadFailed"));
     } finally {
       setLoading(false);
     }
@@ -50,7 +53,7 @@ const WardPage = () => {
         resetForm();
         await loadWards();
       } catch (requestError) {
-        setError(requestError.response?.data?.message || t("create.failed"));
+        setError(requestError.response?.data?.message || t("createFailed"));
       }
     },
   });
@@ -64,7 +67,7 @@ const WardPage = () => {
       await loadWards();
     } catch (requestError) {
       setWardToDelete(null);
-      setDeleteError(requestError.response?.data?.message || t("list.deleteFailed"));
+      setDeleteError(requestError.response?.data?.message || t("listDeleteFailed"));
     } finally {
       setDeletingWard("");
     }
@@ -74,21 +77,21 @@ const WardPage = () => {
     <div>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
-          <h3 className="mb-1">{t("page.title")}</h3>
-          <p className="text-muted mb-0">{t("page.description")}</p>
+          <h3 className="mb-1">{t("pageTitle")}</h3>
+          <p className="text-muted mb-0">{t("pageDescription")}</p>
         </div>
       </div>
 
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
-      <section className="card mb-4" aria-label={t("page.createTitle")}>
+      <section className="card mb-4" aria-label={t("pageCreateTitle")}>
         <div className="card-body">
-          <h5 className="mb-3">{t("page.createTitle")}</h5>
+          <h5 className="mb-3">{t("pageCreateTitle")}</h5>
           <form onSubmit={formik.handleSubmit}>
             <div className="row g-3 align-items-end">
               <InputField
                 column={3}
-                label={t("field.name")}
+                label={t("name")}
                 name="name"
                 id="ward-name"
                 value={formik.values.name}
@@ -100,7 +103,7 @@ const WardPage = () => {
               />
               <SelectField
                 column={3}
-                label={t("field.type")}
+                label={t("type")}
                 name="wardType"
                 id="ward-type"
                 value={formik.values.wardType}
@@ -111,13 +114,13 @@ const WardPage = () => {
                 required
                 options={WARD_TYPE_OPTIONS.map((wardType) => ({
                   value: wardType,
-                  label: t(`type.${wardType.toLowerCase()}`),
+                  label: t(WARD_TYPE_TRANSLATION_KEYS[wardType]),
                 }))}
                 includeEmpty={false}
               />
               <InputField
                 column={2}
-                label={t("field.floor")}
+                label={t("floor")}
                 name="floor"
                 id="ward-floor"
                 value={formik.values.floor}
@@ -129,7 +132,7 @@ const WardPage = () => {
               />
               <InputField
                 column={2}
-                label={t("field.bedCount")}
+                label={t("bedCount")}
                 name="bedCount"
                 id="ward-beds"
                 type="number"
@@ -144,7 +147,7 @@ const WardPage = () => {
               />
               <div className="col-md-2">
                 <button className="btn btn-brand w-100" type="submit" disabled={formik.isSubmitting}>
-                  {formik.isSubmitting ? t("create.creating") : t("create.submit")}
+                  {formik.isSubmitting ? t("createCreating") : t("createSubmit")}
                 </button>
               </div>
             </div>
@@ -153,9 +156,9 @@ const WardPage = () => {
       </section>
 
       {loading ? (
-        <div className="text-center py-4"><div className="spinner-border text-primary" role="status" aria-label={t("list.loading")} /></div>
+        <div className="text-center py-4"><div className="spinner-border text-primary" role="status" aria-label={t("listLoading")} /></div>
       ) : wards.length === 0 ? (
-        <div className="card"><div className="card-body text-muted">{t("list.empty")}</div></div>
+        <div className="card"><div className="card-body text-muted">{t("listEmpty")}</div></div>
       ) : (
         <div className="row g-3">
           {wards.map((ward) => {
@@ -167,11 +170,11 @@ const WardPage = () => {
                     <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
                       <div>
                         <h5 className="mb-1">{ward.name}</h5>
-                        <span className="text-muted">{t(`type.${ward.wardType.toLowerCase()}`)} · {ward.floor}</span>
+                        <span className="text-muted">{t(WARD_TYPE_TRANSLATION_KEYS[ward.wardType])} · {ward.floor}</span>
                       </div>
                       <div className="d-flex flex-wrap align-items-center gap-2">
                         <span className="badge text-bg-light border">
-                          {t("list.capacity", {
+                          {t("listCapacity", {
                             occupied,
                             total: ward.beds.length,
                             available: ward.beds.length - occupied,
@@ -182,9 +185,9 @@ const WardPage = () => {
                           className="btn btn-sm btn-outline-danger"
                           onClick={() => setWardToDelete(ward)}
                           disabled={occupied > 0 || deletingWard === ward._id}
-                          title={occupied > 0 ? t("list.deleteDisabled") : t("list.deleteEmpty")}
+                          title={occupied > 0 ? t("listDeleteDisabled") : t("listDeleteEmpty")}
                         >
-                          {deletingWard === ward._id ? t("list.deleting") : t("list.delete")}
+                          {deletingWard === ward._id ? t("listDeleting") : t("listDelete")}
                         </button>
                       </div>
                     </div>
@@ -195,7 +198,7 @@ const WardPage = () => {
                             <div className="d-flex justify-content-between gap-2">
                               <strong>{bed.bedNumber}</strong>
                               <span className={`badge ${bed.admission ? "text-bg-warning" : "text-bg-success"}`}>
-                                {bed.admission ? t("list.occupied") : t("list.available")}
+                                {bed.admission ? t("listOccupied") : t("listAvailable")}
                               </span>
                             </div>
                             {bed.admission?.patient ? (
@@ -204,7 +207,7 @@ const WardPage = () => {
                                 <small className="d-block text-muted">{bed.admission.patient.barcode}</small>
                               </Link>
                             ) : (
-                              <small className="d-block mt-2 text-muted">{t("list.noPatient")}</small>
+                              <small className="d-block mt-2 text-muted">{t("listNoPatient")}</small>
                             )}
                           </div>
                         </div>
@@ -219,10 +222,10 @@ const WardPage = () => {
       )}
       {wardToDelete && (
         <AppModal
-          title={t("list.deleteTitle")}
+          title={t("listDeleteTitle")}
           message={wardToDelete.name}
-          details={t("list.deleteDetails")}
-          confirmText={t("list.delete")}
+          details={t("listDeleteDetails")}
+          confirmText={t("listDelete")}
           loading={deletingWard === wardToDelete._id}
           onConfirm={() => handleDeleteWard(wardToDelete)}
           onCancel={() => setWardToDelete(null)}
@@ -231,7 +234,7 @@ const WardPage = () => {
       {deleteError && (
         <AppModal
           variant="alert"
-          title={t("list.deleteFailedTitle")}
+          title={t("listDeleteFailedTitle")}
           message={deleteError}
           onClose={() => setDeleteError("")}
         />

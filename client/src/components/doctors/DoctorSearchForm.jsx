@@ -22,7 +22,7 @@ const DoctorSearchForm = ({ onSearch, onClear }) => {
       <div className="row g-3">
         <InputField
           column={6}
-          label={t("field.firstName")}
+          label={t("firstName")}
           name="drName"
           type="text"
           value={formik.values.drName}
@@ -33,7 +33,7 @@ const DoctorSearchForm = ({ onSearch, onClear }) => {
         />
         <InputField
           column={6}
-          label={t("field.surname")}
+          label={t("surname")}
           name="drSurname"
           type="text"
           value={formik.values.drSurname}
@@ -44,7 +44,7 @@ const DoctorSearchForm = ({ onSearch, onClear }) => {
         />
         <InputField
           column={6}
-          label={t("field.mobile")}
+          label={t("mobile")}
           name="drMobile"
           type="text"
           inputMode="numeric"
@@ -57,7 +57,7 @@ const DoctorSearchForm = ({ onSearch, onClear }) => {
         />
         <InputField
           column={6}
-          label={t("field.email")}
+          label={t("email")}
           name="drEmail"
           type="text"
           value={formik.values.drEmail}
@@ -70,7 +70,7 @@ const DoctorSearchForm = ({ onSearch, onClear }) => {
 
       <div className="d-flex flex-column flex-sm-row gap-2 mt-3">
         <button type="submit" className="btn btn-brand">
-          <i className="bi bi-search me-1"></i>{t("list.search")}
+          <i className="bi bi-search me-1"></i>{t("listSearch")}
         </button>
         <button
           type="button"
@@ -80,7 +80,7 @@ const DoctorSearchForm = ({ onSearch, onClear }) => {
             onClear();
           }}
         >
-          {t("list.clear")}
+          {t("listClear")}
         </button>
       </div>
     </form>

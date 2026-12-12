@@ -44,12 +44,12 @@ const EditDoctorPage = () => {
     <div className="row justify-content-center">
       <div className="col-lg-8">
         <div className="mb-3">
-          <BackButton to="/doctors">{t("create.back")}</BackButton>
+          <BackButton to="/doctors">{t("createBack")}</BackButton>
         </div>
 
         <div className="card">
           <div className="card-body p-4">
-            <h3 className="mb-4">{t("edit.title")}</h3>
+            <h3 className="mb-4">{t("editTitle")}</h3>
             {(doctorError || updateError) && (
               <div className="alert alert-danger">{updateError || doctorError}</div>
             )}
@@ -59,7 +59,7 @@ const EditDoctorPage = () => {
                 initialData={doctor}
                 onSubmit={handleSubmit}
                 loading={updatingDoctor}
-                submitText={t("edit.submit")}
+                submitText={t("editSubmit")}
               />
             )}
           </div>

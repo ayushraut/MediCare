@@ -30,7 +30,7 @@ const MedicationForm = ({ patient, onAdded }) => {
       resetForm();
       onAdded();
     } catch (error) {
-      setDialog(error.response?.data?.message || t("medication.error"));
+      setDialog(error.response?.data?.message || t("medicationError"));
     } finally {
       setSubmitting(false);
     }
@@ -46,16 +46,16 @@ const MedicationForm = ({ patient, onAdded }) => {
       notes: "",
     },
     validationSchema: Yup.object({
-      medicineName: Yup.string().trim().required(t("validation.medicineNameRequired")),
-      dosage: Yup.string().trim().required(t("validation.dosageRequired")),
-      frequency: Yup.string().required(t("validation.frequencyRequired")),
+      medicineName: Yup.string().trim().required(t("medicineNameRequired")),
+      dosage: Yup.string().trim().required(t("dosageRequired")),
+      frequency: Yup.string().required(t("frequencyRequired")),
       startDate: Yup.date()
-        .typeError(t("validation.startDateRequired"))
-        .required(t("validation.startDateRequired")),
+        .typeError(t("startDateRequired"))
+        .required(t("startDateRequired")),
       endDate: Yup.date()
         .nullable()
         .transform((value, originalValue) => (originalValue === "" ? null : value))
-        .min(Yup.ref("startDate"), t("validation.endDateBeforeStart")),
+        .min(Yup.ref("startDate"), t("endDateBeforeStart")),
     }),
     onSubmit: handleSubmit,
   });
@@ -67,7 +67,7 @@ const MedicationForm = ({ patient, onAdded }) => {
           <InputField
             column={6}
             className="mb-3"
-            label={t("field.medicineName")}
+            label={t("medicineName")}
             name="medicineName"
             type="text"
             value={formik.values.medicineName}
@@ -80,7 +80,7 @@ const MedicationForm = ({ patient, onAdded }) => {
           <InputField
             column={3}
             className="mb-3"
-            label={t("field.dosageExample")}
+            label={t("dosageExample")}
             name="dosage"
             type="text"
             value={formik.values.dosage}
@@ -93,7 +93,7 @@ const MedicationForm = ({ patient, onAdded }) => {
           <SelectField
             column={3}
             className="mb-3"
-            label={t("field.frequency")}
+            label={t("frequency")}
             name="frequency"
             value={formik.values.frequency}
             onChange={formik.handleChange}
@@ -109,7 +109,7 @@ const MedicationForm = ({ patient, onAdded }) => {
           <DateField
             column={show("endDate") ? 6 : 12}
             className="mb-3"
-            label={t("field.startDate")}
+            label={t("startDate")}
             name="startDate"
             value={formik.values.startDate}
             onChange={formik.handleChange}
@@ -122,7 +122,7 @@ const MedicationForm = ({ patient, onAdded }) => {
             <DateField
               column={6}
               className="mb-3"
-              label={t("field.endDate")}
+              label={t("endDate")}
               name="endDate"
               value={formik.values.endDate}
               onChange={formik.handleChange}
@@ -135,7 +135,7 @@ const MedicationForm = ({ patient, onAdded }) => {
             <InputField
               column={12}
               className="mb-3"
-              label={t("field.notes")}
+              label={t("notes")}
               name="notes"
               as="textarea"
               rows={3}
@@ -150,13 +150,13 @@ const MedicationForm = ({ patient, onAdded }) => {
 
         <button type="submit" className="btn btn-brand" disabled={formik.isSubmitting}>
           {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
-          <i className="bi bi-capsule me-1"></i>{t("medication.add")}
+          <i className="bi bi-capsule me-1"></i>{t("medicationAdd")}
         </button>
       </form>
       {dialog && (
         <AppModal
           variant="alert"
-          title={t("medication.errorTitle")}
+          title={t("medicationErrorTitle")}
           message={dialog}
           onClose={() => setDialog(null)}
         />

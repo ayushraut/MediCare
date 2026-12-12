@@ -20,12 +20,12 @@ const RegisterPage = () => {
       confirmPassword: "",
     },
     validationSchema: Yup.object({
-      name: Yup.string().trim().required(t("register.nameRequired")),
-      email: Yup.string().trim().email(t("register.emailInvalid")).required(t("register.emailRequired")),
-      password: Yup.string().min(6, t("register.passwordMin")).required(t("register.passwordRequired")),
+      name: Yup.string().trim().required(t("registerNameRequired")),
+      email: Yup.string().trim().email(t("registerEmailInvalid")).required(t("registerEmailRequired")),
+      password: Yup.string().min(6, t("registerPasswordMin")).required(t("registerPasswordRequired")),
       confirmPassword: Yup.string()
-        .oneOf([Yup.ref("password")], t("register.passwordsMismatch"))
-        .required(t("register.confirmPasswordRequired")),
+        .oneOf([Yup.ref("password")], t("registerPasswordsMismatch"))
+        .required(t("registerConfirmPasswordRequired")),
     }),
     onSubmit: async (values, { setSubmitting }) => {
       try {
@@ -50,15 +50,15 @@ const RegisterPage = () => {
             <div className="icon-circle mx-auto mb-3">
               <i className="bi bi-person-plus"></i>
             </div>
-            <h3 className="mb-1">{t("register.title")}</h3>
-            <p className="text-muted mb-0">{t("register.subtitle")}</p>
+            <h3 className="mb-1">{t("registerTitle")}</h3>
+            <p className="text-muted mb-0">{t("registerSubtitle")}</p>
           </div>
 
           {registerError && <div className="alert alert-danger py-2">{registerError}</div>}
 
           <form onSubmit={formik.handleSubmit} noValidate>
             <InputField
-              label={t("register.fullName")}
+              label={t("registerFullName")}
               name="name"
               type="text"
               value={formik.values.name}
@@ -69,7 +69,7 @@ const RegisterPage = () => {
               required
             />
             <InputField
-              label={t("register.email")}
+              label={t("registerEmail")}
               name="email"
               type="email"
               value={formik.values.email}
@@ -80,7 +80,7 @@ const RegisterPage = () => {
               required
             />
             <InputField
-              label={t("register.password")}
+              label={t("registerPassword")}
               name="password"
               type="password"
               value={formik.values.password}
@@ -91,7 +91,7 @@ const RegisterPage = () => {
               required
             />
             <InputField
-              label={t("register.confirmPassword")}
+              label={t("registerConfirmPassword")}
               name="confirmPassword"
               type="password"
               value={formik.values.confirmPassword}
@@ -104,12 +104,12 @@ const RegisterPage = () => {
 
             <button type="submit" className="btn btn-brand w-100 mt-2" disabled={formik.isSubmitting}>
               {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
-              {t("register.submit")}
+              {t("registerSubmit")}
             </button>
           </form>
 
           <p className="text-center mt-4 mb-0 small">
-            <Link to="/login">{t("register.login")}</Link>
+            <Link to="/login">{t("registerLogin")}</Link>
           </p>
         </div>
       </div>

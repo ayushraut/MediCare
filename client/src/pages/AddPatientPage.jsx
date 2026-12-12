@@ -11,13 +11,13 @@ const AddPatientPage = () => {
         <div className="row justify-content-center">
             <div className="col-lg-8">
                 <div className="mb-3">
-                    <BackButton to="/patients">{t("detail.backToSearch")}</BackButton>
+                    <BackButton to="/patients">{t("detailBackToSearch")}</BackButton>
                 </div>
 
                 <div className="card">
                     <div className="card-body p-3 p-md-4">
                         <h3 className="mb-4">
-                           {t("search.addPatient")}
+                           {t("searchAddPatient")}
                         </h3>
                         <AddPatientForm
                             onSuccess={(patient) => navigate(`/patients/${patient._id}`)}

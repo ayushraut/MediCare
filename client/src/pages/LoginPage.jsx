@@ -25,8 +25,8 @@ const LoginPage = () => {
       password: "",
     },
     validationSchema: Yup.object({
-      email: Yup.string().trim().email(t("login.emailInvalid")).required(t("login.emailRequired")),
-      password: Yup.string().required(t("login.passwordRequired")),
+      email: Yup.string().trim().email(t("loginEmailInvalid")).required(t("loginEmailRequired")),
+      password: Yup.string().required(t("loginPasswordRequired")),
     }),
     onSubmit: async (values, { setSubmitting }) => {
       try {
@@ -51,28 +51,28 @@ const LoginPage = () => {
             <div className="icon-circle mx-auto mb-3">
               <i className="bi bi-heart-pulse-fill"></i>
             </div>
-            <h3 className="mb-1">{t("login.welcome")}</h3>
-            <p className="text-muted mb-0">{t("login.subtitle")}</p>
+            <h3 className="mb-1">{t("loginWelcome")}</h3>
+            <p className="text-muted mb-0">{t("loginSubtitle")}</p>
           </div>
 
           {registered && (
             <div className="alert alert-success py-2 mb-0 text-nowrap">
-              {t("login.registered")}
+              {t("loginRegistered")}
             </div>
           )}
           {passwordReset && (
             <div className="alert alert-success py-2">
-              {t("login.passwordReset")}
+              {t("loginPasswordReset")}
             </div>
           )}
           {loginError && <div className="alert alert-danger py-2">{loginError}</div>}
 
           <form onSubmit={formik.handleSubmit} noValidate>
             <InputField
-              label={t("login.emailAddress")}
+              label={t("loginEmailAddress")}
               name="email"
               type="email"
-              placeholder={t("login.emailPlaceholder")}
+              placeholder={t("loginEmailPlaceholder")}
               value={formik.values.email}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
@@ -83,10 +83,10 @@ const LoginPage = () => {
 
             <div className="position-relative">
               <InputField
-                label={t("login.password")}
+                label={t("loginPassword")}
                 name="password"
                 type={show ? "text" : "password"}
-                placeholder={t("login.passwordPlaceholder")}
+                placeholder={t("loginPasswordPlaceholder")}
                 value={formik.values.password}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -105,17 +105,17 @@ const LoginPage = () => {
             </div>
 
             <div className="text-end mb-2">
-              <Link to="/forgot-password" className="small">{t("login.forgotPassword")}</Link>
+              <Link to="/forgot-password" className="small">{t("loginForgotPassword")}</Link>
             </div>
 
             <button type="submit" className="btn btn-brand w-100 mt-2" disabled={formik.isSubmitting}>
               {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
-              {t("login.submit")}
+              {t("loginSubmit")}
             </button>
           </form>
 
           <p className="text-center mt-4 mb-0 small">
-            {t("login.noAccount")} <Link to="/register">{t("login.createAccount")}</Link>
+            {t("loginNoAccount")} <Link to="/register">{t("loginCreateAccount")}</Link>
           </p>
         </div>
       </div>

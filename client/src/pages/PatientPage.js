@@ -29,7 +29,7 @@ const PatientPage = () => {
       setShowAdd(false);
       setError("");
     } catch (requestError) {
-      setError(requestError.response?.data?.message || t("legacy.searchFailed"));
+      setError(requestError.response?.data?.message || t("legacySearchFailed"));
     }
   };
 
@@ -39,7 +39,7 @@ const PatientPage = () => {
       setMedications(result);
       setError("");
     } catch (requestError) {
-      setError(requestError.response?.data?.message || t("legacy.medicationsLoadFailed"));
+      setError(requestError.response?.data?.message || t("legacyMedicationsLoadFailed"));
     }
   };
 
@@ -57,7 +57,7 @@ const PatientPage = () => {
 
   return (
     <div style={{ maxWidth: 900, margin: "20px auto", padding: 16 }}>
-      <h1>{t("legacy.title")}</h1>
+      <h1>{t("legacyTitle")}</h1>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
       {showAdd ? (
@@ -68,7 +68,7 @@ const PatientPage = () => {
 
       {searched && !showAdd && (
         <div>
-          <h3>{t("legacy.patients")}</h3>
+          <h3>{t("legacyPatients")}</h3>
           <PatientList
             patients={patients}
             selectedId={selectedPatient?._id}
@@ -83,7 +83,7 @@ const PatientPage = () => {
             patient={selectedPatient}
             onAdded={() => fetchMedications(selectedPatient._id)}
           />
-          <h3>{t("legacy.medications")}</h3>
+          <h3>{t("legacyMedications")}</h3>
           <MedicationList
             medications={medications}
             onDeleted={() => fetchMedications(selectedPatient._id)}

@@ -7,13 +7,13 @@ const assignedDoctors = (patient) => (patient.doctors || []).filter(Boolean);
 const DoctorNames = ({ doctors }) => {
   const { t } = useTranslation("patients");
   const activeDoctors = (doctors || []).filter(Boolean);
-  if (!activeDoctors.length) return <span className="text-muted">{t("list.noneAssigned")}</span>;
+  if (!activeDoctors.length) return <span className="text-muted">{t("listNoneAssigned")}</span>;
 
   return (
     <div className="d-flex flex-column">
       {activeDoctors.map((doctor) => (
         <span key={doctor._id}>
-          {t("detail.doctorOption", { name: `${doctor.drName} ${doctor.drSurname}` })}
+          {t("detailDoctorOption", { name: `${doctor.drName} ${doctor.drSurname}` })}
         </span>
       ))}
     </div>
@@ -27,7 +27,7 @@ const PatientList = ({ patients }) => {
   if (!patients.length) {
     return (
       <div className="text-center text-muted py-4">
-        {t("list.noPatients")}
+        {t("listNoPatients")}
       </div>
     );
   }
@@ -52,7 +52,7 @@ const PatientList = ({ patients }) => {
                 {getPatientSexLabel(patient.sex, t)}, {new Date(patient.birthDate).toLocaleDateString()}, {patient.mobile}
               </div>
               <div className="small mb-3">
-                <strong className="d-block mb-1">{t("list.assignedDoctors")}</strong>
+                <strong className="d-block mb-1">{t("listAssignedDoctors")}</strong>
                 <DoctorNames doctors={assignedDoctors(patient)} />
               </div>
               <div className="d-grid gap-2">
@@ -61,14 +61,14 @@ const PatientList = ({ patients }) => {
                   className="btn btn-outline-secondary"
                   onClick={() => openPatient(patient._id)}
                 >
-                  {t("list.viewPatient")}
+                  {t("listViewPatient")}
                 </button>
                 <button
                   type="button"
                   className="btn btn-outline-brand"
                   onClick={(event) => openDoctorAssignments(event, patient._id)}
                 >
-                  <i className="bi bi-person-plus me-1"></i>{t("list.assignDoctor")}
+                  <i className="bi bi-person-plus me-1"></i>{t("listAssignDoctor")}
                 </button>
               </div>
             </div>
@@ -80,13 +80,13 @@ const PatientList = ({ patients }) => {
         <table className="table table-hover align-middle mb-0">
           <thead>
             <tr>
-              <th>{t("field.barcode")}</th>
-              <th>{t("field.givenName")}</th>
-              <th>{t("field.familyName")}</th>
-              <th>{t("field.sex")}</th>
-              <th>{t("field.birthDate")}</th>
-              <th>{t("field.mobile")}</th>
-              <th>{t("list.assignedDoctors")}</th>
+              <th>{t("barcode")}</th>
+              <th>{t("givenName")}</th>
+              <th>{t("familyName")}</th>
+              <th>{t("sex")}</th>
+              <th>{t("birthDate")}</th>
+              <th>{t("mobile")}</th>
+              <th>{t("listAssignedDoctors")}</th>
               <th></th>
             </tr>
           </thead>
@@ -106,7 +106,7 @@ const PatientList = ({ patients }) => {
                     className="btn btn-sm btn-outline-brand me-2"
                     onClick={(event) => openDoctorAssignments(event, patient._id)}
                   >
-                    <i className="bi bi-person-plus me-1"></i>{t("list.assignDoctor")}
+                    <i className="bi bi-person-plus me-1"></i>{t("listAssignDoctor")}
                   </button>
                   <i className="bi bi-chevron-right text-primary" aria-hidden="true"></i>
                 </td>

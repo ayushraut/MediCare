@@ -6,8 +6,8 @@ import useTranslation from "../hooks/useTranslation";
 
 // kuthe preview karaycha
 const PREVIEW = {
-    search: { to: "/patients", labelKey: "form.search.preview" },
-    medication: { to: "/patients", labelKey: "form.medication.preview" },
+    search: { to: "/patients", labelKey: "formSearchPreview" },
+    medication: { to: "/patients", labelKey: "formMedicationPreview" },
 };
 
 const CustomizeFormPage = () => {
@@ -25,7 +25,7 @@ const CustomizeFormPage = () => {
         <div className="row justify-content-center">
             <div className="col-lg-8">
                 <div className="mb-3">
-                    <BackButton to="/customize">{t("form.back")}</BackButton>
+                    <BackButton to="/customize">{t("formBack")}</BackButton>
                 </div>
 
                 <div className="card">
@@ -45,10 +45,10 @@ const CustomizeFormPage = () => {
 
                         <div className="d-flex gap-2 mb-3">
                             <button className="btn btn-sm btn-outline-brand" onClick={() => setAll(formKey, true)}>
-                                {t("form.showAll")}
+                                {t("formShowAll")}
                             </button>
                             <button className="btn btn-sm btn-outline-secondary" onClick={() => setAll(formKey, false)}>
-                                {t("form.hideAll")}
+                                {t("formHideAll")}
                             </button>
                         </div>
 
@@ -64,7 +64,7 @@ const CustomizeFormPage = () => {
                                             {t(f.labelKey)}
                                             {f.locked && (
                                                 <span className="badge text-bg-light border ms-2">
-                                                    <i className="bi bi-lock-fill me-1"></i>{t("form.required")}
+                                                    <i className="bi bi-lock-fill me-1"></i>{t("formRequired")}
                                                 </span>
                                             )}
                                         </span>
@@ -93,7 +93,7 @@ const CustomizeFormPage = () => {
                         {otherKeys.map((k) => (
                             <Link key={k} to={`/customize/${k}`} className="btn btn-outline-brand">
                                 <i className={`bi ${FORM_FIELDS[k].icon} me-1`}></i>
-                                {t("form.customize", { name: t(FORM_FIELDS[k].titleKey) })}
+                                {t("formCustomize", { name: t(FORM_FIELDS[k].titleKey) })}
                             </Link>
                         ))}
                     </div>

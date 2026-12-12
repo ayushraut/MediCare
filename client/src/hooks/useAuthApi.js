@@ -9,10 +9,10 @@ import useApiRequest from "./useApiRequest";
 
 const useAuthApi = () => {
   const { t } = useTranslation("auth");
-  const login = useApiRequest(loginRequest, t("login.requestError"));
-  const register = useApiRequest(registerRequest, t("register.requestError"));
-  const requestPasswordReset = useApiRequest(requestPasswordResetRequest, t("forgot.requestError"));
-  const resetPassword = useApiRequest(resetPasswordRequest, t("reset.requestError"));
+  const login = useApiRequest(loginRequest, t("loginRequestError"));
+  const register = useApiRequest(registerRequest, t("registerRequestError"));
+  const requestPasswordReset = useApiRequest(requestPasswordResetRequest, t("forgotRequestError"));
+  const resetPassword = useApiRequest(resetPasswordRequest, t("resetRequestError"));
 
   return {
     login: login.execute,

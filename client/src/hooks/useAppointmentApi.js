@@ -9,10 +9,10 @@ import useTranslation from "./useTranslation";
 
 const useAppointmentApi = () => {
   const { t } = useTranslation("appointments");
-  const getAppointments = useApiRequest(getPatientAppointmentsRequest, t("booking.loadErrorTitle"));
-  const getAvailability = useApiRequest(getDoctorAvailabilityRequest, t("booking.availabilityFailed"));
-  const book = useApiRequest(bookAppointmentRequest, t("booking.errorTitle"));
-  const cancel = useApiRequest(cancelAppointmentRequest, t("booking.cancelFailed"));
+  const getAppointments = useApiRequest(getPatientAppointmentsRequest, t("bookingLoadErrorTitle"));
+  const getAvailability = useApiRequest(getDoctorAvailabilityRequest, t("bookingAvailabilityFailed"));
+  const book = useApiRequest(bookAppointmentRequest, t("bookingErrorTitle"));
+  const cancel = useApiRequest(cancelAppointmentRequest, t("bookingCancelFailed"));
 
   return {
     getPatientAppointments: getAppointments.execute,

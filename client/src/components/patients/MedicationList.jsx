@@ -28,7 +28,7 @@ const MedicationList = ({ medications, onDeleted }) => {
       onDeleted();
     } catch (err) {
       setToDelete(null);
-      setDeleteError(err.response?.data?.message || t("medication.deleteFailed"));
+      setDeleteError(err.response?.data?.message || t("medicationDeleteFailed"));
     }
   };
 
@@ -36,7 +36,7 @@ const MedicationList = ({ medications, onDeleted }) => {
     return (
       <div className="text-center text-muted py-4">
         <i className="bi bi-capsule fs-2 d-block mb-2"></i>
-        {t("medication.listEmpty")}
+        {t("medicationListEmpty")}
       </div>
     );
   }
@@ -54,25 +54,25 @@ const MedicationList = ({ medications, onDeleted }) => {
                 <button
                   type="button"
                   className="btn btn-sm btn-outline-danger flex-shrink-0"
-                  aria-label={t("medication.deleteAria", { name: medication.medicineName })}
+                  aria-label={t("medicationDeleteAria", { name: medication.medicineName })}
                   onClick={() => setToDelete(medication)}
                 >
                   <i className="bi bi-trash"></i>
                 </button>
               </div>
               <div className="small">
-                <div><strong>{t("medication.dosage")}</strong> {medication.dosage}</div>
-                <div><strong>{t("medication.frequency")}</strong> {getMedicationFrequencyLabel(medication.frequency, t)}</div>
-                <div><strong>{t("medication.start")}</strong> {new Date(medication.startDate).toLocaleDateString()}</div>
-                <div><strong>{t("medication.end")}</strong> {medication.endDate ? new Date(medication.endDate).toLocaleDateString() : "-"}</div>
+                <div><strong>{t("medicationDosage")}</strong> {medication.dosage}</div>
+                <div><strong>{t("medicationFrequency")}</strong> {getMedicationFrequencyLabel(medication.frequency, t)}</div>
+                <div><strong>{t("medicationStart")}</strong> {new Date(medication.startDate).toLocaleDateString()}</div>
+                <div><strong>{t("medicationEnd")}</strong> {medication.endDate ? new Date(medication.endDate).toLocaleDateString() : "-"}</div>
                 <div className="mt-2">
-                  <strong className="me-1">{t("medication.status")}</strong>
+                  <strong className="me-1">{t("medicationStatus")}</strong>
                   <span className={`badge ${isActive(medication) ? "text-bg-success" : "text-bg-secondary"}`}>
-                    {isActive(medication) ? t("medication.active") : t("medication.completed")}
+                    {isActive(medication) ? t("medicationActive") : t("medicationCompleted")}
                   </span>
                 </div>
                 {medication.notes && (
-                  <div className="mt-2 text-break"><strong>{t("field.notes")}:</strong> {medication.notes}</div>
+                  <div className="mt-2 text-break"><strong>{t("notes")}:</strong> {medication.notes}</div>
                 )}
               </div>
             </div>
@@ -84,8 +84,8 @@ const MedicationList = ({ medications, onDeleted }) => {
         <table className="table align-middle mb-0">
           <thead>
             <tr>
-              <th>{t("field.medicineName")}</th><th>{t("field.dosage")}</th><th>{t("field.frequency")}</th>
-              <th>{t("medication.start")}</th><th>{t("medication.end")}</th><th>{t("medication.status")}</th><th>{t("field.notes")}</th><th></th>
+              <th>{t("medicineName")}</th><th>{t("dosage")}</th><th>{t("frequency")}</th>
+              <th>{t("medicationStart")}</th><th>{t("medicationEnd")}</th><th>{t("medicationStatus")}</th><th>{t("notes")}</th><th></th>
             </tr>
           </thead>
           <tbody>
@@ -98,7 +98,7 @@ const MedicationList = ({ medications, onDeleted }) => {
                 <td>{m.endDate ? new Date(m.endDate).toLocaleDateString() : "-"}</td>
                 <td>
                   <span className={`badge ${isActive(m) ? "text-bg-success" : "text-bg-secondary"}`}>
-                    {isActive(m) ? t("medication.active") : t("medication.completed")}
+                    {isActive(m) ? t("medicationActive") : t("medicationCompleted")}
                   </span>
                 </td>
                 <td>{m.notes || "-"}</td>
@@ -123,10 +123,10 @@ const MedicationList = ({ medications, onDeleted }) => {
 
       {toDelete && (
         <AppModal
-          title={t("medication.deleteTitle")}
+          title={t("medicationDeleteTitle")}
           message={`${toDelete.medicineName} (${toDelete.dosage})`}
-          details={t("medication.deleteDetails")}
-          confirmText={t("medication.confirmDelete")}
+          details={t("medicationDeleteDetails")}
+          confirmText={t("medicationConfirmDelete")}
           loading={deletingMedication}
           onConfirm={handleDelete}
           onCancel={() => setToDelete(null)}
@@ -135,7 +135,7 @@ const MedicationList = ({ medications, onDeleted }) => {
       {deleteError && (
         <AppModal
           variant="alert"
-          title={t("medication.deleteFailedTitle")}
+          title={t("medicationDeleteFailedTitle")}
           message={deleteError}
           onClose={() => setDeleteError("")}
         />

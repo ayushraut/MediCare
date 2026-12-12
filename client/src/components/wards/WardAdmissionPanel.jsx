@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import SelectField from "../common/SelectField";
 import useWardApi from "../../hooks/useWardApi";
 import useTranslation from "../../hooks/useTranslation";
+import { WARD_TYPE_TRANSLATION_KEYS } from "./data/wardOptions";
 
 const WardAdmissionPanel = ({ patient }) => {
   const [wards, setWards] = useState([]);
@@ -30,7 +31,7 @@ const WardAdmissionPanel = ({ patient }) => {
       setWards(wardList);
       setAdmission(currentAdmission);
     } catch (requestError) {
-      setError(requestError.response?.data?.message || t("admission.loadFailed"));
+      setError(requestError.response?.data?.message || t("admissionLoadFailed"));
     } finally {
       setLoading(false);
     }
@@ -55,7 +56,7 @@ const WardAdmissionPanel = ({ patient }) => {
         resetForm();
         await load();
       } catch (requestError) {
-        setError(requestError.response?.data?.message || t("admission.assignFailed"));
+        setError(requestError.response?.data?.message || t("admissionAssignFailed"));
       } finally {
         setSaving(false);
       }
@@ -75,53 +76,53 @@ const WardAdmissionPanel = ({ patient }) => {
       setAdmission(null);
       await load();
     } catch (requestError) {
-      setError(requestError.response?.data?.message || t("admission.dischargeFailed"));
+      setError(requestError.response?.data?.message || t("admissionDischargeFailed"));
     } finally {
       setSaving(false);
     }
   };
 
   if (loading) {
-    return <div className="text-center py-4"><div className="spinner-border text-primary" role="status" aria-label={t("admission.loading")} /></div>;
+    return <div className="text-center py-4"><div className="spinner-border text-primary" role="status" aria-label={t("admissionLoading")} /></div>;
   }
 
   return (
-    <section aria-label={t("admission.title")}>
-      <h5 className="mb-3">{t("admission.title")}</h5>
+    <section aria-label={t("admissionTitle")}>
+      <h5 className="mb-3">{t("admissionTitle")}</h5>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
       {admission ? (
         <div className="card border-success-subtle bg-success-subtle mb-3">
           <div className="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-              <strong>{t("admission.currentlyAdmitted")}</strong>
+              <strong>{t("admissionCurrentlyAdmitted")}</strong>
               <div>
                 {admission.wardId?.name}
-                {admission.wardId?.wardType && ` · ${t(`type.${admission.wardId.wardType.toLowerCase()}`)}`}
+                {admission.wardId?.wardType && ` · ${t(WARD_TYPE_TRANSLATION_KEYS[admission.wardId.wardType])}`}
                 {admission.wardId?.floor && ` · ${admission.wardId.floor}`}
               </div>
               <div>
-                {t("admission.bed", {
-                  bedNumber: admission.wardId?.beds?.find((bed) => bed._id === admission.bedId)?.bedNumber || t("admission.unknownBed"),
+                {t("admissionBed", {
+                  bedNumber: admission.wardId?.beds?.find((bed) => bed._id === admission.bedId)?.bedNumber || t("admissionUnknownBed"),
                 })}
               </div>
-              <div className="text-muted">{t("admission.admittedAt", { date: new Date(admission.admittedAt).toLocaleString() })}</div>
+              <div className="text-muted">{t("admissionAdmittedAt", { date: new Date(admission.admittedAt).toLocaleString() })}</div>
             </div>
             <button type="button" className="btn btn-outline-danger" onClick={handleDischarge} disabled={saving}>
-              {saving ? t("admission.saving") : t("admission.discharge")}
+              {saving ? t("admissionSaving") : t("admissionDischarge")}
             </button>
           </div>
         </div>
       ) : (
         <form onSubmit={formik.handleSubmit}>
-          <p className="text-muted">{t("admission.notAdmitted")}</p>
+          <p className="text-muted">{t("admissionNotAdmitted")}</p>
           <div className="row g-3 align-items-end">
             <SelectField
               column={5}
-              label={t("admission.ward")}
+              label={t("admissionWard")}
               name="selectedWard"
               id="admission-ward"
-              placeholder={t("admission.selectWard")}
+              placeholder={t("admissionSelectWard")}
               value={formik.values.selectedWard}
               onChange={(event) => {
                 formik.handleChange(event);
@@ -134,7 +135,7 @@ const WardAdmissionPanel = ({ patient }) => {
                 const freeBeds = ward.beds.filter((bed) => !bed.admission).length;
                 return {
                   value: ward._id,
-                  label: `${ward.name} · ${t(`type.${ward.wardType.toLowerCase()}`)} (${t("admission.bedsAvailable", { count: freeBeds })})`,
+                  label: `${ward.name} · ${t(WARD_TYPE_TRANSLATION_KEYS[ward.wardType])} (${t("admissionBedsAvailable", { count: freeBeds })})`,
                   disabled: freeBeds === 0,
                 };
               })}
@@ -143,10 +144,10 @@ const WardAdmissionPanel = ({ patient }) => {
             />
             <SelectField
               column={4}
-              label={t("admission.bedAvailable")}
+              label={t("admissionBedAvailable")}
               name="selectedBed"
               id="admission-bed"
-              placeholder={t("admission.selectBed")}
+              placeholder={t("admissionSelectBed")}
               value={formik.values.selectedBed}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
@@ -162,13 +163,13 @@ const WardAdmissionPanel = ({ patient }) => {
                 className="btn btn-brand w-100"
                 disabled={!formik.values.selectedBed || saving || formik.isSubmitting}
               >
-                {saving ? t("admission.saving") : t("admission.admit")}
+                {saving ? t("admissionSaving") : t("admissionAdmit")}
               </button>
             </div>
           </div>
           {wards.length === 0 && (
             <p className="mt-3 mb-0">
-              {t("admission.noWards")} <Link to="/wards">{t("page.title")}</Link> {t("admission.noWardsAfter")}
+              {t("admissionNoWards")} <Link to="/wards">{t("pageTitle")}</Link> {t("admissionNoWardsAfter")}
             </p>
           )}
         </form>

@@ -15,9 +15,9 @@ const Main = () => {
 
   return (
     <div>
-      <h1>{t("page.title")}</h1>
+      <h1>{t("pageTitle")}</h1>
       <button onClick={handleFetchUsers} disabled={loading}>
-        {loading ? t("list.loading") : t("list.fetch")}
+        {loading ? t("listLoading") : t("listFetch")}
       </button>
       {error && <p role="alert">{error}</p>}
 

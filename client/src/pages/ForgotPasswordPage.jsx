@@ -26,7 +26,7 @@ const ForgotPasswordPage = () => {
       email: "",
     },
     validationSchema: Yup.object({
-      email: Yup.string().trim().email(t("forgot.emailInvalid")).required(t("forgot.emailRequired")),
+      email: Yup.string().trim().email(t("forgotEmailInvalid")).required(t("forgotEmailRequired")),
     }),
     onSubmit: handleSubmit,
   });
@@ -39,18 +39,18 @@ const ForgotPasswordPage = () => {
             <div className="icon-circle mx-auto mb-3">
               <i className="bi bi-key"></i>
             </div>
-            <h3 className="mb-1">{t("forgot.title")}</h3>
-            <p className="text-muted mb-0">{t("forgot.subtitle")}</p>
+            <h3 className="mb-1">{t("forgotTitle")}</h3>
+            <p className="text-muted mb-0">{t("forgotSubtitle")}</p>
           </div>
 
           {passwordResetRequestError && <div className="alert alert-danger py-2">{passwordResetRequestError}</div>}
 
           <form onSubmit={formik.handleSubmit} noValidate>
             <InputField
-              label={t("forgot.email")}
+              label={t("forgotEmail")}
               name="email"
               type="email"
-              placeholder={t("forgot.emailPlaceholder")}
+              placeholder={t("forgotEmailPlaceholder")}
               value={formik.values.email}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
@@ -61,12 +61,12 @@ const ForgotPasswordPage = () => {
 
             <button type="submit" className="btn btn-brand w-100 mt-2" disabled={formik.isSubmitting}>
               {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
-              {t("forgot.submit")}
+              {t("forgotSubmit")}
             </button>
           </form>
 
           <p className="text-center mt-4 mb-0 small">
-            <Link to="/login">{t("forgot.backToLogin")}</Link>
+            <Link to="/login">{t("forgotBackToLogin")}</Link>
           </p>
         </div>
       </div>

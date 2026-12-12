@@ -61,9 +61,9 @@ const PatientSearchPage = () => {
   return (
     <div>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h3 className="mb-0">{t("search.pageTitle")}</h3>
+        <h3 className="mb-0">{t("searchPageTitle")}</h3>
         <Link to="/patients/add" className="btn btn-outline-brand">
-          <i className="bi bi-person-plus me-1"></i>{t("search.addPatient")}
+          <i className="bi bi-person-plus me-1"></i>{t("searchAddPatient")}
         </Link>
       </div>
 

@@ -19,7 +19,7 @@ const ResetPasswordPage = () => {
     clearResetPasswordError,
   } = useAuthApi();
   const { t } = useTranslation("auth");
-  const [infoKey, setInfoKey] = useState("reset.codeSent");
+  const [infoKey, setInfoKey] = useState("resetCodeSent");
   const [cooldown, setCooldown] = useState(60);
 
   useEffect(() => {
@@ -32,7 +32,7 @@ const ResetPasswordPage = () => {
     try {
       clearResetPasswordError();
       await requestPasswordReset(email);
-      setInfoKey("reset.codeSentAgain");
+      setInfoKey("resetCodeSentAgain");
       setCooldown(60);
     } catch {
       // The API hook stores the request error for display.
@@ -63,14 +63,14 @@ const ResetPasswordPage = () => {
       confirmPassword: "",
     },
     validationSchema: Yup.object({
-      email: Yup.string().trim().email(t("reset.emailInvalid")).required(t("reset.emailRequired")),
+      email: Yup.string().trim().email(t("resetEmailInvalid")).required(t("resetEmailRequired")),
       code: Yup.string()
-        .matches(/^[0-9]{6}$/, t("reset.codeInvalid"))
-        .required(t("reset.codeRequired")),
-      newPassword: Yup.string().min(6, t("reset.passwordMin")).required(t("reset.newPasswordRequired")),
+        .matches(/^[0-9]{6}$/, t("resetCodeInvalid"))
+        .required(t("resetCodeRequired")),
+      newPassword: Yup.string().min(6, t("resetPasswordMin")).required(t("resetNewPasswordRequired")),
       confirmPassword: Yup.string()
-        .oneOf([Yup.ref("newPassword")], t("reset.passwordsMismatch"))
-        .required(t("reset.confirmPasswordRequired")),
+        .oneOf([Yup.ref("newPassword")], t("resetPasswordsMismatch"))
+        .required(t("resetConfirmPasswordRequired")),
     }),
     onSubmit: handleSubmit,
   });
@@ -84,8 +84,8 @@ const ResetPasswordPage = () => {
             <div className="icon-circle mx-auto mb-3">
               <i className="bi bi-shield-lock"></i>
             </div>
-            <h3 className="mb-1">{t("reset.title")}</h3>
-            <p className="text-muted mb-0">{t("reset.subtitle")}</p>
+            <h3 className="mb-1">{t("resetTitle")}</h3>
+            <p className="text-muted mb-0">{t("resetSubtitle")}</p>
           </div>
 
           {infoKey && !error && <div className="alert alert-info py-2">{t(infoKey)}</div>}
@@ -93,7 +93,7 @@ const ResetPasswordPage = () => {
 
           <form onSubmit={formik.handleSubmit} noValidate>
             <InputField
-              label={t("reset.email")}
+              label={t("resetEmail")}
               name="email"
               type="email"
               value={formik.values.email}
@@ -104,12 +104,12 @@ const ResetPasswordPage = () => {
               required
             />
             <InputField
-              label={t("reset.code")}
+              label={t("resetCode")}
               name="code"
               type="text"
               inputMode="numeric"
               maxLength={6}
-              placeholder={t("reset.codePlaceholder")}
+              placeholder={t("resetCodePlaceholder")}
               value={formik.values.code}
               onChange={(event) => formik.setFieldValue("code", onlyNumbers(event.target.value))}
               onBlur={formik.handleBlur}
@@ -118,7 +118,7 @@ const ResetPasswordPage = () => {
               required
             />
             <InputField
-              label={t("reset.newPassword")}
+              label={t("resetNewPassword")}
               name="newPassword"
               type="password"
               value={formik.values.newPassword}
@@ -129,7 +129,7 @@ const ResetPasswordPage = () => {
               required
             />
             <InputField
-              label={t("reset.confirmPassword")}
+              label={t("resetConfirmPassword")}
               name="confirmPassword"
               type="password"
               value={formik.values.confirmPassword}
@@ -142,7 +142,7 @@ const ResetPasswordPage = () => {
 
             <button type="submit" className="btn btn-brand w-100 mt-2" disabled={formik.isSubmitting}>
               {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
-              {t("reset.submit")}
+              {t("resetSubmit")}
             </button>
 
             <button
@@ -151,12 +151,12 @@ const ResetPasswordPage = () => {
               disabled={cooldown > 0 || !formik.values.email}
               onClick={() => handleResend(formik.values.email)}
             >
-              {cooldown > 0 ? t("reset.resendIn", { seconds: cooldown }) : t("reset.resend")}
+              {cooldown > 0 ? t("resetResendIn", { seconds: cooldown }) : t("resetResend")}
             </button>
           </form>
 
           <p className="text-center mt-3 mb-0 small">
-            <Link to="/login">{t("reset.backToLogin")}</Link>
+            <Link to="/login">{t("resetBackToLogin")}</Link>
           </p>
         </div>
       </div>

@@ -10,5 +10,5 @@ test("translates module keys and interpolates values", () => {
 test("throws when a translation key is missing", () => {
   const { result } = renderHook(() => useTranslation("home"));
 
-  expect(() => result.current.t("missing.key")).toThrow("Missing translation: home.missing.key");
+  expect(() => result.current.t("missingKey")).toThrow("Missing translation: home.missingKey");
 });

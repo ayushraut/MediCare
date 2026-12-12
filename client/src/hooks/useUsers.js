@@ -17,7 +17,7 @@ const useUsers = () => {
       setUsers(result);
       return result;
     } catch (requestError) {
-      setError(requestError.response?.data?.message || t("list.failed"));
+      setError(requestError.response?.data?.message || t("listFailed"));
       throw requestError;
     } finally {
       setLoading(false);

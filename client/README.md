@@ -95,7 +95,7 @@ Keep endpoint paths in `src/api/apiEndpoints.js`, HTTP requests in `src/api` mod
 
 ## UI translations
 
-Keep visible text and validation messages in `src/translations/en`, organized by feature. Use `useTranslation("<feature>")` in a component and call `t("<key>")`; pass interpolation values as the second argument, for example `t("list.count", { count })`. Add keys to the feature dictionary rather than hardcoding user-facing text in components. Keep API option values unchanged and translate only their displayed labels.
+Keep visible text and validation messages in `src/translations/en`, organized by feature. Use `useTranslation("<feature>")` in a component and call `t("<key>")`; use camelCase keys without category prefixes, and pass interpolation values as the second argument, for example `t("listCount", { count })`. Add keys to the feature dictionary rather than hardcoding user-facing text in components. Keep API option values unchanged and translate only their displayed labels.
 
 ```js
 // api/userApi.js
