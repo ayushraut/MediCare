@@ -108,12 +108,19 @@ const WardAdmissionPanel = ({ patient }) => {
           <p className="text-muted">This patient is not currently admitted to a ward.</p>
           <div className="row g-3 align-items-end">
             <SelectField
-              formik={formik}
-              className="col-md-5"
+              column={5}
               label="Ward"
               name="selectedWard"
               id="admission-ward"
               placeholder="Select a ward"
+              value={formik.values.selectedWard}
+              onChange={(event) => {
+                formik.handleChange(event);
+                formik.setFieldValue("selectedBed", "");
+              }}
+              onBlur={formik.handleBlur}
+              error={formik.errors.selectedWard}
+              touched={formik.touched.selectedWard}
               options={wards.map((ward) => {
                 const freeBeds = ward.beds.filter((bed) => !bed.admission).length;
                 return {
@@ -122,17 +129,20 @@ const WardAdmissionPanel = ({ patient }) => {
                   disabled: freeBeds === 0,
                 };
               })}
-              onChange={() => formik.setFieldValue("selectedBed", "")}
               required
               disabled={saving || formik.isSubmitting}
             />
             <SelectField
-              formik={formik}
-              className="col-md-4"
+              column={4}
               label="Available bed"
               name="selectedBed"
               id="admission-bed"
               placeholder="Select a bed"
+              value={formik.values.selectedBed}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.errors.selectedBed}
+              touched={formik.touched.selectedBed}
               options={availableBeds.map((bed) => ({ value: bed._id, label: bed.bedNumber }))}
               required
               disabled={!formik.values.selectedWard || saving || formik.isSubmitting}

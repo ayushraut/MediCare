@@ -47,11 +47,16 @@ const ForgotPasswordPage = () => {
 
           <form onSubmit={formik.handleSubmit} noValidate>
             <InputField
-              formik={formik}
               label="Email Address"
               name="email"
               type="email"
               placeholder="Enter your email address"
+              value={formik.values.email}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.errors.email}
+              touched={formik.touched.email}
+              required
             />
 
             <button type="submit" className="btn btn-brand w-100 mt-2" disabled={formik.isSubmitting}>

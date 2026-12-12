@@ -1,34 +1,46 @@
+import FieldLabel from "./FieldLabel";
+
 const SelectField = ({
-  formik,
   label,
   name,
+  value,
+  onChange,
+  onBlur,
+  error,
+  touched,
+  required = false,
+  column,
   options = [],
   placeholder = "",
   includeEmpty = true,
-  className = "mb-3",
+  className,
   selectClassName = "",
   id,
-  onChange,
   ...props
 }) => {
-  const field = formik.getFieldProps(name);
-  const meta = formik.getFieldMeta(name);
   const selectId = id || name;
-  const invalid = meta.touched && Boolean(meta.error);
-
-  const handleChange = (event) => {
-    field.onChange(event);
-    onChange?.(event);
-  };
+  const invalid = touched && Boolean(error);
+  const columnClassName = column === 12 ? "col-12" : column ? `col-md-${column}` : "";
+  const wrapperClassName = [columnClassName, className ?? (column ? "" : "mb-3")]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <div className={className}>
-      {label && <label htmlFor={selectId} className="form-label fw-semibold small">{label}</label>}
+    <div className={wrapperClassName}>
+      <FieldLabel
+        htmlFor={selectId}
+        label={label}
+        required={required}
+        className="form-label fw-semibold small"
+      />
       <select
-        {...field}
         {...props}
         id={selectId}
-        onChange={handleChange}
+        name={name}
+        value={value ?? ""}
+        onChange={onChange}
+        onBlur={onBlur}
+        required={required}
         className={`form-select ${selectClassName} ${invalid ? "is-invalid" : ""}`}
       >
         {includeEmpty && <option value="">{placeholder}</option>}
@@ -43,9 +55,9 @@ const SelectField = ({
           );
         })}
       </select>
-      {invalid && <div className="invalid-feedback">{meta.error}</div>}
+      {invalid && <div className="invalid-feedback">{error}</div>}
     </div>
   );
-}
+};
 
 export default SelectField;

@@ -174,14 +174,20 @@ const PatientDetailPage = () => {
               <h5 className="mb-3">Assigned Doctors</h5>
               {doctorError && <div className="alert alert-danger">{doctorError}</div>}
               <InputField
-                formik={doctorAssignmentForm}
                 type="checkbox"
                 className="mb-3"
                 labelClassName="form-check-label fw-semibold"
                 label="Emergency case — assign a doctor immediately"
                 name="emergencyCase"
                 id="emergency-case"
-                onChange={() => doctorAssignmentForm.setFieldValue("selectedDoctor", "")}
+                value={doctorAssignmentForm.values.emergencyCase}
+                onChange={(event) => {
+                  doctorAssignmentForm.handleChange(event);
+                  doctorAssignmentForm.setFieldValue("selectedDoctor", "");
+                }}
+                onBlur={doctorAssignmentForm.handleBlur}
+                error={doctorAssignmentForm.errors.emergencyCase}
+                touched={doctorAssignmentForm.touched.emergencyCase}
                 disabled={savingDoctor}
               />
               {doctorAssignmentForm.values.emergencyCase ? (
@@ -190,12 +196,16 @@ const PatientDetailPage = () => {
                   onSubmit={doctorAssignmentForm.handleSubmit}
                 >
                   <SelectField
-                    formik={doctorAssignmentForm}
                     className="flex-grow-1 mb-0"
                     selectClassName="doctor-assignment-select"
                     name="selectedDoctor"
                     aria-label="Select a doctor"
                     placeholder="Select a doctor"
+                    value={doctorAssignmentForm.values.selectedDoctor}
+                    onChange={doctorAssignmentForm.handleChange}
+                    onBlur={doctorAssignmentForm.handleBlur}
+                    error={doctorAssignmentForm.errors.selectedDoctor}
+                    touched={doctorAssignmentForm.touched.selectedDoctor}
                     options={doctors
                       .filter((doctor) => !assignedDoctors.some((assigned) => assigned._id === doctor._id))
                       .map((doctor) => ({

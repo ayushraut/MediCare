@@ -19,37 +19,50 @@ const DoctorSearchForm = ({ onSearch, onClear }) => {
     <form onSubmit={formik.handleSubmit}>
       <div className="row g-3">
         <InputField
-          formik={formik}
-          className="col-12 col-md-6"
+          column={6}
           label="First Name"
           name="drName"
           type="text"
-          filter={onlyAlphabets}
+          value={formik.values.drName}
+          onChange={(event) => formik.setFieldValue("drName", onlyAlphabets(event.target.value))}
+          onBlur={formik.handleBlur}
+          error={formik.errors.drName}
+          touched={formik.touched.drName}
         />
         <InputField
-          formik={formik}
-          className="col-12 col-md-6"
+          column={6}
           label="Surname"
           name="drSurname"
           type="text"
-          filter={onlyAlphabets}
+          value={formik.values.drSurname}
+          onChange={(event) => formik.setFieldValue("drSurname", onlyAlphabets(event.target.value))}
+          onBlur={formik.handleBlur}
+          error={formik.errors.drSurname}
+          touched={formik.touched.drSurname}
         />
         <InputField
-          formik={formik}
-          className="col-12 col-md-6"
+          column={6}
           label="Mobile"
           name="drMobile"
           type="text"
           inputMode="numeric"
           maxLength={10}
-          filter={(value) => onlyNumbers(value).slice(0, 10)}
+          value={formik.values.drMobile}
+          onChange={(event) => formik.setFieldValue("drMobile", onlyNumbers(event.target.value).slice(0, 10))}
+          onBlur={formik.handleBlur}
+          error={formik.errors.drMobile}
+          touched={formik.touched.drMobile}
         />
         <InputField
-          formik={formik}
-          className="col-12 col-md-6"
+          column={6}
           label="Email"
           name="drEmail"
           type="text"
+          value={formik.values.drEmail}
+          onChange={formik.handleChange}
+          onBlur={formik.handleBlur}
+          error={formik.errors.drEmail}
+          touched={formik.touched.drEmail}
         />
       </div>
 

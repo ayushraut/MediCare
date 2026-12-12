@@ -58,28 +58,48 @@ const RegisterPage = () => {
 
           <form onSubmit={formik.handleSubmit} noValidate>
             <InputField
-              formik={formik}
-              label="Full Name *"
+              label="Full Name"
               name="name"
               type="text"
+              value={formik.values.name}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.errors.name}
+              touched={formik.touched.name}
+              required
             />
             <InputField
-              formik={formik}
-              label="Email *"
+              label="Email"
               name="email"
               type="email"
+              value={formik.values.email}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.errors.email}
+              touched={formik.touched.email}
+              required
             />
             <InputField
-              formik={formik}
-              label="Password *"
+              label="Password"
               name="password"
               type="password"
+              value={formik.values.password}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.errors.password}
+              touched={formik.touched.password}
+              required
             />
             <InputField
-              formik={formik}
-              label="Confirm Password *"
+              label="Confirm Password"
               name="confirmPassword"
               type="password"
+              value={formik.values.confirmPassword}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.errors.confirmPassword}
+              touched={formik.touched.confirmPassword}
+              required
             />
 
             <button type="submit" className="btn btn-brand w-100 mt-2" disabled={formik.isSubmitting}>

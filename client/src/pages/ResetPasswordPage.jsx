@@ -83,32 +83,51 @@ const ResetPasswordPage = () => {
 
           <form onSubmit={formik.handleSubmit} noValidate>
             <InputField
-              formik={formik}
               label="Email"
               name="email"
               type="email"
+              value={formik.values.email}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.errors.email}
+              touched={formik.touched.email}
+              required
             />
             <InputField
-              formik={formik}
               label="6-digit Code"
               name="code"
               type="text"
-              filter={onlyNumbers}
               inputMode="numeric"
               maxLength={6}
               placeholder="123456"
+              value={formik.values.code}
+              onChange={(event) => formik.setFieldValue("code", onlyNumbers(event.target.value))}
+              onBlur={formik.handleBlur}
+              error={formik.errors.code}
+              touched={formik.touched.code}
+              required
             />
             <InputField
-              formik={formik}
               label="New Password"
               name="newPassword"
               type="password"
+              value={formik.values.newPassword}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.errors.newPassword}
+              touched={formik.touched.newPassword}
+              required
             />
             <InputField
-              formik={formik}
               label="Confirm Password"
               name="confirmPassword"
               type="password"
+              value={formik.values.confirmPassword}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.errors.confirmPassword}
+              touched={formik.touched.confirmPassword}
+              required
             />
 
             <button type="submit" className="btn btn-brand w-100 mt-2" disabled={formik.isSubmitting}>

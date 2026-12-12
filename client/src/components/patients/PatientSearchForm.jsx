@@ -44,62 +44,82 @@ const PatientSearchForm = ({ onSearch, onClear }) => {
       <div className="row g-3">
         {show("barcode") && (
           <InputField
-            formik={formik}
-            className="col-12 col-md-6"
+            column={6}
             label="Barcode"
             name="barcode"
             type="text"
-            filter={onlyNumbers}
             inputMode="numeric"
+            value={formik.values.barcode}
+            onChange={(event) => formik.setFieldValue("barcode", onlyNumbers(event.target.value))}
+            onBlur={formik.handleBlur}
+            error={formik.errors.barcode}
+            touched={formik.touched.barcode}
           />
         )}
         {show("givenName") && (
           <InputField
-            formik={formik}
-            className="col-12 col-md-6"
+            column={6}
             label="Given Name"
             name="givenName"
             type="text"
-            filter={onlyAlphabets}
+            value={formik.values.givenName}
+            onChange={(event) => formik.setFieldValue("givenName", onlyAlphabets(event.target.value))}
+            onBlur={formik.handleBlur}
+            error={formik.errors.givenName}
+            touched={formik.touched.givenName}
           />
         )}
         {show("familyName") && (
           <InputField
-            formik={formik}
-            className="col-12 col-md-6"
+            column={6}
             label="Family Name"
             name="familyName"
             type="text"
-            filter={onlyAlphabets}
+            value={formik.values.familyName}
+            onChange={(event) => formik.setFieldValue("familyName", onlyAlphabets(event.target.value))}
+            onBlur={formik.handleBlur}
+            error={formik.errors.familyName}
+            touched={formik.touched.familyName}
           />
         )}
         {show("sex") && (
           <SelectField
-            formik={formik}
-            className="col-12 col-md-6"
+            column={6}
             label="Sex"
             name="sex"
+            value={formik.values.sex}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            error={formik.errors.sex}
+            touched={formik.touched.sex}
             options={["Male", "Female", "Other"]}
           />
         )}
         {show("birthDate") && (
           <DateField
-            formik={formik}
-            className="col-12 col-md-6"
+            column={6}
             label="Born Date"
             name="birthDate"
+            value={formik.values.birthDate}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            error={formik.errors.birthDate}
+            touched={formik.touched.birthDate}
           />
         )}
         {show("mobile") && (
           <InputField
-            formik={formik}
-            className="col-12 col-md-6"
+            column={6}
             label="Mobile"
             name="mobile"
             type="text"
-            filter={onlyNumbers}
             inputMode="numeric"
             maxLength={10}
+            value={formik.values.mobile}
+            onChange={(event) => formik.setFieldValue("mobile", onlyNumbers(event.target.value))}
+            onBlur={formik.handleBlur}
+            error={formik.errors.mobile}
+            touched={formik.touched.mobile}
           />
         )}
       </div>

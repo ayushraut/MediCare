@@ -85,39 +85,56 @@ const WardPage = () => {
           <form onSubmit={formik.handleSubmit}>
             <div className="row g-3 align-items-end">
               <InputField
-                formik={formik}
-                className="col-md-3"
+                column={3}
                 label="Ward name"
                 name="name"
                 id="ward-name"
+                value={formik.values.name}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                error={formik.errors.name}
+                touched={formik.touched.name}
                 required
               />
               <SelectField
-                formik={formik}
-                className="col-md-3"
+                column={3}
                 label="Ward type"
                 name="wardType"
                 id="ward-type"
+                value={formik.values.wardType}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                error={formik.errors.wardType}
+                touched={formik.touched.wardType}
+                required
                 options={wardTypes}
                 includeEmpty={false}
               />
               <InputField
-                formik={formik}
-                className="col-md-2"
+                column={2}
                 label="Floor / location"
                 name="floor"
                 id="ward-floor"
+                value={formik.values.floor}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                error={formik.errors.floor}
+                touched={formik.touched.floor}
                 required
               />
               <InputField
-                formik={formik}
-                className="col-md-2"
+                column={2}
                 label="Number of beds"
                 name="bedCount"
                 id="ward-beds"
                 type="number"
                 min="1"
                 max="200"
+                value={formik.values.bedCount}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                error={formik.errors.bedCount}
+                touched={formik.touched.bedCount}
                 required
               />
               <div className="col-md-2">

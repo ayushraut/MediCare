@@ -164,40 +164,52 @@ const PharmacyPage = () => {
         <div className="card-body">
           <form className="row g-3 align-items-end" onSubmit={searchFormik.handleSubmit}>
             <InputField
-              formik={searchFormik}
-              className="col-md-4"
+              column={4}
               label="First name"
               id="pharmacy-first-name"
               name="givenName"
-              onChange={() => {
+              value={searchFormik.values.givenName}
+              onChange={(event) => {
+                searchFormik.handleChange(event);
                 setPatients([]);
                 setHasSearched(false);
                 setError("");
               }}
+              onBlur={searchFormik.handleBlur}
+              error={searchFormik.errors.givenName}
+              touched={searchFormik.touched.givenName}
             />
             <InputField
-              formik={searchFormik}
-              className="col-md-4"
+              column={4}
               label="Last name"
               id="pharmacy-last-name"
               name="familyName"
-              onChange={() => {
+              value={searchFormik.values.familyName}
+              onChange={(event) => {
+                searchFormik.handleChange(event);
                 setPatients([]);
                 setHasSearched(false);
                 setError("");
               }}
+              onBlur={searchFormik.handleBlur}
+              error={searchFormik.errors.familyName}
+              touched={searchFormik.touched.familyName}
             />
             <InputField
-              formik={searchFormik}
-              className="col-md-4"
+              column={4}
               label="Patient barcode"
               id="pharmacy-barcode"
               name="barcode"
-              onChange={() => {
+              value={searchFormik.values.barcode}
+              onChange={(event) => {
+                searchFormik.handleChange(event);
                 setPatients([]);
                 setHasSearched(false);
                 setError("");
               }}
+              onBlur={searchFormik.handleBlur}
+              error={searchFormik.errors.barcode}
+              touched={searchFormik.touched.barcode}
             />
             <div className="col-12 d-flex justify-content-end">
               <button type="submit" className="btn btn-brand" disabled={searchFormik.isSubmitting}>
@@ -263,19 +275,23 @@ const PharmacyPage = () => {
                             <div className="d-flex flex-wrap justify-content-between gap-2">
                               <div>
                                 <InputField
-                                  formik={billingFormik}
                                   type="checkbox"
                                   className="mb-0"
                                   labelClassName="form-check-label fw-semibold"
                                   label={medication.medicineName}
                                   id={`medication-${medicationId}`}
                                   name={`items.${medicationId}.selected`}
+                                  value={billingFormik.values.items[medicationId]?.selected ?? false}
                                   onChange={(event) => {
+                                    billingFormik.handleChange(event);
                                     if (event.target.checked) {
                                       billingFormik.setFieldValue(`items.${medicationId}.quantity`, "1");
                                       billingFormik.setFieldValue(`items.${medicationId}.unitPrice`, "");
                                     }
                                   }}
+                                  onBlur={billingFormik.handleBlur}
+                                  error={billingFormik.errors.items?.[medicationId]?.selected}
+                                  touched={billingFormik.touched.items?.[medicationId]?.selected}
                                   disabled={billed || loadingPatientData || billingFormik.isSubmitting}
                                 />
                                 <small className="text-muted">
@@ -292,7 +308,6 @@ const PharmacyPage = () => {
                                     : "Enter a valid quantity and unit price"}
                                 </div>
                                 <InputField
-                                  formik={billingFormik}
                                   className="col-6"
                                   label="Quantity"
                                   id={`quantity-${medicationId}`}
@@ -301,9 +316,14 @@ const PharmacyPage = () => {
                                   min="1"
                                   max="100000"
                                   step="1"
+                                  value={billingFormik.values.items[medicationId]?.quantity ?? ""}
+                                  onChange={billingFormik.handleChange}
+                                  onBlur={billingFormik.handleBlur}
+                                  error={billingFormik.errors.items?.[medicationId]?.quantity}
+                                  touched={billingFormik.touched.items?.[medicationId]?.quantity}
+                                  required
                                 />
                                 <InputField
-                                  formik={billingFormik}
                                   className="col-6"
                                   label="Unit price (₹)"
                                   id={`price-${medicationId}`}
@@ -312,6 +332,12 @@ const PharmacyPage = () => {
                                   min="0"
                                   step="0.01"
                                   placeholder="0.00"
+                                  value={billingFormik.values.items[medicationId]?.unitPrice ?? ""}
+                                  onChange={billingFormik.handleChange}
+                                  onBlur={billingFormik.handleBlur}
+                                  error={billingFormik.errors.items?.[medicationId]?.unitPrice}
+                                  touched={billingFormik.touched.items?.[medicationId]?.unitPrice}
+                                  required
                                 />
                               </div>
                             )}

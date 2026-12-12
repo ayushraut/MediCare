@@ -87,4 +87,4 @@ Use `src/components/common/AppModal.jsx` for confirmation and alert dialogs inst
 
 ## Form handling
 
-Use Formik's `useFormik` hook to define `initialValues`, `validationSchema`, and `onSubmit` in each form component, then submit with `<form onSubmit={formik.handleSubmit}>`. Pass the formik instance to shared `InputField`, `DateField`, `TimeField`, and `SelectField` components so they bind values, changes, blur state, and validation without a provider.
+Use Formik's `useFormik` hook to define `initialValues`, `validationSchema`, and `onSubmit` in each form component, then submit with `<form onSubmit={formik.handleSubmit}>`. Pass each shared field its `value`, `onChange`, `onBlur`, `error`, and `touched` props directly so its state and behavior are visible at the call site. Set `required` to add both native validation and a label asterisk. Use `column={6}` for common Bootstrap grid widths; use `className` only for additional layout classes.

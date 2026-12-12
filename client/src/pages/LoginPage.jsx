@@ -68,20 +68,30 @@ const LoginPage = () => {
 
           <form onSubmit={formik.handleSubmit} noValidate>
             <InputField
-              formik={formik}
               label="Email Address"
               name="email"
               type="email"
               placeholder="Enter your registered email address"
+              value={formik.values.email}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.errors.email}
+              touched={formik.touched.email}
+              required
             />
 
             <div className="position-relative">
               <InputField
-                formik={formik}
                 label="Password"
                 name="password"
                 type={show ? "text" : "password"}
                 placeholder="Enter your password"
+                value={formik.values.password}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                error={formik.errors.password}
+                touched={formik.touched.password}
+                required
               />
               <button
                 type="button"

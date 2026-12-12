@@ -56,48 +56,82 @@ const MedicationForm = ({ patient, onAdded }) => {
       <form onSubmit={formik.handleSubmit} noValidate>
         <div className="row">
           <InputField
-            formik={formik}
-            className="col-md-6 mb-3"
-            label="Medicine Name *"
+            column={6}
+            className="mb-3"
+            label="Medicine Name"
             name="medicineName"
             type="text"
+            value={formik.values.medicineName}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            error={formik.errors.medicineName}
+            touched={formik.touched.medicineName}
+            required
           />
           <InputField
-            formik={formik}
-            className="col-md-3 mb-3"
-            label="Dosage * (500mg)"
+            column={3}
+            className="mb-3"
+            label="Dosage (500mg)"
             name="dosage"
             type="text"
+            value={formik.values.dosage}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            error={formik.errors.dosage}
+            touched={formik.touched.dosage}
+            required
           />
           <SelectField
-            formik={formik}
-            className="col-md-3 mb-3"
-            label="Frequency *"
+            column={3}
+            className="mb-3"
+            label="Frequency"
             name="frequency"
+            value={formik.values.frequency}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            error={formik.errors.frequency}
+            touched={formik.touched.frequency}
+            required
             options={["Once a day", "Twice a day", "Thrice a day", "Every 6 hours", "As needed"]}
           />
           <DateField
-            formik={formik}
-            className={show("endDate") ? "col-md-6 mb-3" : "col-12 mb-3"}
-            label="Start Date *"
+            column={show("endDate") ? 6 : 12}
+            className="mb-3"
+            label="Start Date"
             name="startDate"
+            value={formik.values.startDate}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            error={formik.errors.startDate}
+            touched={formik.touched.startDate}
+            required
           />
           {show("endDate") && (
             <DateField
-              formik={formik}
-              className="col-md-6 mb-3"
+              column={6}
+              className="mb-3"
               label="End Date"
               name="endDate"
+              value={formik.values.endDate}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.errors.endDate}
+              touched={formik.touched.endDate}
             />
           )}
           {show("notes") && (
             <InputField
-              formik={formik}
-              className="col-12 mb-3"
+              column={12}
+              className="mb-3"
               label="Notes"
               name="notes"
               as="textarea"
               rows={3}
+              value={formik.values.notes}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.errors.notes}
+              touched={formik.touched.notes}
             />
           )}
         </div>

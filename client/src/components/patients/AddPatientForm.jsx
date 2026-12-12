@@ -51,43 +51,65 @@ const AddPatientForm = ({ onSuccess, onCancel }) => {
       <form onSubmit={formik.handleSubmit} noValidate>
         <div className="row g-3">
           <InputField
-            formik={formik}
-            className="col-12 col-md-6"
-            label="Given Name *"
+            column={6}
+            label="Given Name"
             name="givenName"
             type="text"
-            filter={onlyAlphabets}
+            value={formik.values.givenName}
+            onChange={(event) => formik.setFieldValue("givenName", onlyAlphabets(event.target.value))}
+            onBlur={formik.handleBlur}
+            error={formik.errors.givenName}
+            touched={formik.touched.givenName}
+            required
           />
           <InputField
-            formik={formik}
-            className="col-12 col-md-6"
-            label="Family Name *"
+            column={6}
+            label="Family Name"
             name="familyName"
             type="text"
-            filter={onlyAlphabets}
+            value={formik.values.familyName}
+            onChange={(event) => formik.setFieldValue("familyName", onlyAlphabets(event.target.value))}
+            onBlur={formik.handleBlur}
+            error={formik.errors.familyName}
+            touched={formik.touched.familyName}
+            required
           />
           <SelectField
-            formik={formik}
-            className="col-12 col-md-6"
-            label="Sex *"
+            column={6}
+            label="Sex"
             name="sex"
+            value={formik.values.sex}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            error={formik.errors.sex}
+            touched={formik.touched.sex}
+            required
             options={["Male", "Female", "Other"]}
           />
           <DateField
-            formik={formik}
-            className="col-12 col-md-6"
-            label="Born Date *"
+            column={6}
+            label="Born Date"
             name="birthDate"
+            value={formik.values.birthDate}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            error={formik.errors.birthDate}
+            touched={formik.touched.birthDate}
+            required
           />
           <InputField
-            formik={formik}
-            className="col-12 col-md-6"
-            label="Mobile *"
+            column={6}
+            label="Mobile"
             name="mobile"
             type="text"
-            filter={onlyNumbers}
             inputMode="numeric"
             maxLength={10}
+            value={formik.values.mobile}
+            onChange={(event) => formik.setFieldValue("mobile", onlyNumbers(event.target.value))}
+            onBlur={formik.handleBlur}
+            error={formik.errors.mobile}
+            touched={formik.touched.mobile}
+            required
           />
         </div>
 

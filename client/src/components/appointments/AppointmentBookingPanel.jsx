@@ -189,12 +189,17 @@ const AppointmentBookingPanel = ({ patientId }) => {
           <div className="card h-100">
             <div className="card-body">
               <SelectField
-                formik={bookingFormik}
                 className="mb-3"
                 label="Doctor"
                 name="doctorId"
                 id="appointment-doctor"
                 placeholder="Select a doctor"
+                value={bookingFormik.values.doctorId}
+                onChange={bookingFormik.handleChange}
+                onBlur={bookingFormik.handleBlur}
+                error={bookingFormik.errors.doctorId}
+                touched={bookingFormik.touched.doctorId}
+                required
                 options={doctors.map((doctor) => ({
                   value: doctor._id,
                   label: `Dr. ${doctor.drName} ${doctor.drSurname}`,
