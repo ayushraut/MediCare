@@ -18,7 +18,7 @@ const Layout = () => {
         .toUpperCase();
 
     return (
-        <>
+        <div>
             <nav className="navbar navbar-expand-md app-navbar shadow-sm sticky-top">
                 <div className="container">
                     {/* Brand (click kela ki Home la jato) */}
@@ -84,7 +84,7 @@ const Layout = () => {
             <main className="container py-4 fade-in">
                 <Outlet />
             </main>
-        </>
+        </div>
     );
 }
 

@@ -44,7 +44,7 @@ const MedicationList = ({ medications, onDeleted }) => {
   const isActive = (m) => !m.endDate || new Date(m.endDate) >= new Date();
 
   return (
-    <>
+    <div>
       <div className="d-md-none">
         {pageItems.map((medication) => (
           <article className="card border mb-3" key={medication._id}>
@@ -140,7 +140,7 @@ const MedicationList = ({ medications, onDeleted }) => {
           onClose={() => setDeleteError("")}
         />
       )}
-    </>
+    </div>
   );
 }
 

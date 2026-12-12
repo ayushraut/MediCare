@@ -57,7 +57,7 @@ const PatientSearchPage = () => {
   };
 
   return (
-    <>
+    <div>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <h3 className="mb-0">Search Patient</h3>
         <Link to="/patients/add" className="btn btn-outline-brand">
@@ -91,7 +91,7 @@ const PatientSearchPage = () => {
           />
         </div>
       )}
-    </>
+    </div>
   );
 }
 

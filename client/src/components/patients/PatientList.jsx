@@ -33,7 +33,7 @@ const PatientList = ({ patients }) => {
   };
 
   return (
-    <>
+    <div>
       <div className="d-md-none p-3">
         {patients.map((patient) => (
           <article className="card border mb-3" key={patient._id}>
@@ -109,7 +109,7 @@ const PatientList = ({ patients }) => {
           </tbody>
         </table>
       </div>
-    </>
+    </div>
   );
 }
 

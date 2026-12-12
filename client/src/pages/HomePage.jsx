@@ -14,7 +14,7 @@ const HomePage = () => {
   const firstName = user?.name?.split(" ")[0];
 
   return (
-    <>
+    <div>
       <div className="card mb-4" style={{ background: "var(--blue-soft)" }}>
         <div className="card-body p-4">
           <h2 className="mb-1">Welcome, {firstName} 👋</h2>
@@ -36,7 +36,7 @@ const HomePage = () => {
           </div>
         ))}
       </div>
-    </>
+    </div>
   );
 }
 

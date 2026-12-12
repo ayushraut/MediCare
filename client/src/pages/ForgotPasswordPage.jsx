@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FormikProvider, useFormik } from "formik";
+import { Formik } from "formik";
 import * as Yup from "yup";
 import { Link, useNavigate } from "react-router-dom";
 import InputField from "../components/common/InputField";
@@ -21,14 +21,6 @@ const ForgotPasswordPage = () => {
     }
   };
 
-  const formik = useFormik({
-    initialValues: { email: "" },
-    validationSchema: Yup.object({
-      email: Yup.string().trim().email("Enter a valid email").required("Email is required"),
-    }),
-    onSubmit: handleSubmit,
-  });
-
   return (
     <div className="auth-wrapper">
       <div className="card auth-card fade-in">
@@ -43,16 +35,24 @@ const ForgotPasswordPage = () => {
 
           {error && <div className="alert alert-danger py-2">{error}</div>}
 
-          <FormikProvider value={formik}>
-            <form onSubmit={formik.handleSubmit} noValidate>
-              <InputField label="Email Address" name="email" type="email" placeholder="Enter your email address" />
+          <Formik
+            initialValues={{ email: "" }}
+            validationSchema={Yup.object({
+              email: Yup.string().trim().email("Enter a valid email").required("Email is required"),
+            })}
+            onSubmit={handleSubmit}
+          >
+            {(formik) => (
+              <form onSubmit={formik.handleSubmit} noValidate>
+                <InputField label="Email Address" name="email" type="email" placeholder="Enter your email address" />
 
-              <button type="submit" className="btn btn-brand w-100 mt-2" disabled={formik.isSubmitting}>
-                {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
-                Send Code
-              </button>
-            </form>
-          </FormikProvider>
+                <button type="submit" className="btn btn-brand w-100 mt-2" disabled={formik.isSubmitting}>
+                  {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
+                  Send Code
+                </button>
+              </form>
+            )}
+          </Formik>
 
           <p className="text-center mt-4 mb-0 small">
             <Link to="/login">Back to Login</Link>

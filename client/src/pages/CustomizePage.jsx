@@ -9,7 +9,7 @@ const CustomizePage = () => {
   const [showResetConfirmation, setShowResetConfirmation] = useState(false);
 
   return (
-    <>
+    <div>
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
           <h3 className="mb-1">
@@ -81,7 +81,7 @@ const CustomizePage = () => {
           onCancel={() => setShowResetConfirmation(false)}
         />
       )}
-    </>
+    </div>
   );
 }
 

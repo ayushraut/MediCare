@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { FormikProvider, useFormik } from "formik";
+import { useEffect, useState } from "react";
+import { Formik } from "formik";
 import { Link } from "react-router-dom";
 import SelectField from "../common/SelectField";
 import {
@@ -38,28 +38,6 @@ const WardAdmissionPanel = ({ patient }) => {
     // Load the current patient's bed assignment when this panel mounts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [patient._id]);
-
-  const formik = useFormik({
-    initialValues: { selectedWard: "", selectedBed: "" },
-    onSubmit: async (values, { resetForm }) => {
-      try {
-        setSaving(true);
-        setError("");
-        await assignPatientToBed(patient._id, values.selectedWard, values.selectedBed);
-        resetForm();
-        await load();
-      } catch (requestError) {
-        setError(requestError.response?.data?.message || "Failed to assign bed");
-      } finally {
-        setSaving(false);
-      }
-    },
-  });
-
-  const availableBeds = useMemo(() => {
-    const ward = wards.find((item) => item._id === formik.values.selectedWard);
-    return ward?.beds.filter((bed) => !bed.admission) || [];
-  }, [wards, formik.values.selectedWard]);
 
   const handleDischarge = async () => {
     try {
@@ -101,49 +79,71 @@ const WardAdmissionPanel = ({ patient }) => {
           </div>
         </div>
       ) : (
-        <FormikProvider value={formik}>
-          <form onSubmit={formik.handleSubmit}>
-          <p className="text-muted">This patient is not currently admitted to a ward.</p>
-          <div className="row g-3 align-items-end">
-            <SelectField
-              className="col-md-5"
-              label="Ward"
-              name="selectedWard"
-              id="admission-ward"
-              placeholder="Select a ward"
-              options={wards.map((ward) => {
-                const freeBeds = ward.beds.filter((bed) => !bed.admission).length;
-                return {
-                  value: ward._id,
-                  label: `${ward.name} · ${ward.wardType} (${freeBeds} beds available)`,
-                  disabled: freeBeds === 0,
-                };
-              })}
-              onChange={() => formik.setFieldValue("selectedBed", "")}
-              required
-              disabled={saving || formik.isSubmitting}
-            />
-            <SelectField
-              className="col-md-4"
-              label="Available bed"
-              name="selectedBed"
-              id="admission-bed"
-              placeholder="Select a bed"
-              options={availableBeds.map((bed) => ({ value: bed._id, label: bed.bedNumber }))}
-              required
-              disabled={!formik.values.selectedWard || saving || formik.isSubmitting}
-            />
-            <div className="col-md-3">
-              <button type="submit" className="btn btn-brand w-100" disabled={!formik.values.selectedBed || saving || formik.isSubmitting}>
-                {saving ? "Saving..." : "Admit to Bed"}
-              </button>
-            </div>
-          </div>
-          {wards.length === 0 && (
-            <p className="mt-3 mb-0">No wards exist yet. Create wards in the <Link to="/wards">Wards &amp; Beds</Link> section.</p>
-          )}
-          </form>
-        </FormikProvider>
+        <Formik
+          initialValues={{ selectedWard: "", selectedBed: "" }}
+          onSubmit={async (values, { resetForm }) => {
+            try {
+              setSaving(true);
+              setError("");
+              await assignPatientToBed(patient._id, values.selectedWard, values.selectedBed);
+              resetForm();
+              await load();
+            } catch (requestError) {
+              setError(requestError.response?.data?.message || "Failed to assign bed");
+            } finally {
+              setSaving(false);
+            }
+          }}
+        >
+          {(formik) => {
+            const ward = wards.find((item) => item._id === formik.values.selectedWard);
+            const availableBeds = ward?.beds.filter((bed) => !bed.admission) || [];
+
+            return (
+              <form onSubmit={formik.handleSubmit}>
+                <p className="text-muted">This patient is not currently admitted to a ward.</p>
+                <div className="row g-3 align-items-end">
+                  <SelectField
+                    className="col-md-5"
+                    label="Ward"
+                    name="selectedWard"
+                    id="admission-ward"
+                    placeholder="Select a ward"
+                    options={wards.map((ward) => {
+                      const freeBeds = ward.beds.filter((bed) => !bed.admission).length;
+                      return {
+                        value: ward._id,
+                        label: `${ward.name} · ${ward.wardType} (${freeBeds} beds available)`,
+                        disabled: freeBeds === 0,
+                      };
+                    })}
+                    onChange={() => formik.setFieldValue("selectedBed", "")}
+                    required
+                    disabled={saving || formik.isSubmitting}
+                  />
+                  <SelectField
+                    className="col-md-4"
+                    label="Available bed"
+                    name="selectedBed"
+                    id="admission-bed"
+                    placeholder="Select a bed"
+                    options={availableBeds.map((bed) => ({ value: bed._id, label: bed.bedNumber }))}
+                    required
+                    disabled={!formik.values.selectedWard || saving || formik.isSubmitting}
+                  />
+                  <div className="col-md-3">
+                    <button type="submit" className="btn btn-brand w-100" disabled={!formik.values.selectedBed || saving || formik.isSubmitting}>
+                      {saving ? "Saving..." : "Admit to Bed"}
+                    </button>
+                  </div>
+                </div>
+                {wards.length === 0 && (
+                  <p className="mt-3 mb-0">No wards exist yet. Create wards in the <Link to="/wards">Wards &amp; Beds</Link> section.</p>
+                )}
+              </form>
+            );
+          }}
+        </Formik>
       )}
     </section>
   );

@@ -60,7 +60,7 @@ const DoctorListPage = () => {
   };
 
   return (
-    <>
+    <div>
       <div className="mb-3">
         <BackButton to="/">Back to Home</BackButton>
       </div>
@@ -94,7 +94,7 @@ const DoctorListPage = () => {
           {filtered.length === 0 ? (
             <div className="card-body text-center text-muted py-4">No doctors found</div>
           ) : (
-            <>
+            <div>
               <div className="d-md-none p-3">
                 {filtered.map((doctor) => (
                   <article className="card border mb-3" key={doctor._id}>
@@ -163,7 +163,7 @@ const DoctorListPage = () => {
                   </tbody>
                 </table>
               </div>
-            </>
+            </div>
           )}
         </div>
       )}
@@ -186,7 +186,7 @@ const DoctorListPage = () => {
           onClose={() => setDeleteError("")}
         />
       )}
-    </>
+    </div>
   );
 }
 

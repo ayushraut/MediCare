@@ -36,22 +36,23 @@ const InputField = ({
     className: `${isCheckbox ? "form-check-input" : "form-control"} ${inputClassName} ${type === "date" && !field.value ? "date-empty" : ""} ${invalid ? "is-invalid" : ""}`,
   };
 
+  if (isCheckbox) {
+    return (
+      <div className={`form-check ${className}`}>
+        <input {...inputProps} type={type} checked={Boolean(field.value)} />
+        <label htmlFor={inputId} className={labelClassName || "form-check-label"}>{label}</label>
+        {invalid && <div className="invalid-feedback">{meta.error}</div>}
+      </div>
+    );
+  }
+
   return (
-    <div className={isCheckbox ? `form-check ${className}` : className}>
-      {isCheckbox ? (
-        <>
-          <input {...inputProps} type={type} checked={Boolean(field.value)} />
-          <label htmlFor={inputId} className={labelClassName || "form-check-label"}>{label}</label>
-        </>
+    <div className={className}>
+      <label htmlFor={inputId} className={labelClassName || "form-label fw-semibold small"}>{label}</label>
+      {as === "textarea" ? (
+        <textarea {...inputProps} />
       ) : (
-        <>
-          <label htmlFor={inputId} className={labelClassName || "form-label fw-semibold small"}>{label}</label>
-          {as === "textarea" ? (
-            <textarea {...inputProps} />
-          ) : (
-            <input {...inputProps} type={type} />
-          )}
-        </>
+        <input {...inputProps} type={type} />
       )}
       {invalid && <div className="invalid-feedback">{meta.error}</div>}
     </div>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FormikProvider, useFormik } from "formik";
+import { Formik } from "formik";
 import * as Yup from "yup";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import InputField from "../components/common/InputField";
@@ -24,19 +24,6 @@ const RegisterPage = () => {
         }
     };
 
-    const formik = useFormik({
-        initialValues: { name: "", email: "", password: "", confirmPassword: "" },
-        validationSchema: Yup.object({
-            name: Yup.string().trim().required("Name required"),
-            email: Yup.string().trim().email("Enter a valid email").required("Email required"),
-            password: Yup.string().min(6, "Minimum 6 characters").required("Password required"),
-            confirmPassword: Yup.string()
-                .oneOf([Yup.ref("password")], "Passwords do not match")
-                .required("Confirm your password"),
-        }),
-        onSubmit: handleSubmit,
-    });
-
     if (user) return <Navigate to="/" replace />;
 
     return (
@@ -53,19 +40,32 @@ const RegisterPage = () => {
 
                     {error && <div className="alert alert-danger py-2">{error}</div>}
 
-                    <FormikProvider value={formik}>
-                        <form onSubmit={formik.handleSubmit} noValidate>
-                            <InputField label="Full Name *" name="name" type="text" />
-                            <InputField label="Email *" name="email" type="email" />
-                            <InputField label="Password *" name="password" type="password" />
-                            <InputField label="Confirm Password *" name="confirmPassword" type="password" />
+                    <Formik
+                        initialValues={{ name: "", email: "", password: "", confirmPassword: "" }}
+                        validationSchema={Yup.object({
+                            name: Yup.string().trim().required("Name required"),
+                            email: Yup.string().trim().email("Enter a valid email").required("Email required"),
+                            password: Yup.string().min(6, "Minimum 6 characters").required("Password required"),
+                            confirmPassword: Yup.string()
+                                .oneOf([Yup.ref("password")], "Passwords do not match")
+                                .required("Confirm your password"),
+                        })}
+                        onSubmit={handleSubmit}
+                    >
+                        {(formik) => (
+                            <form onSubmit={formik.handleSubmit} noValidate>
+                                <InputField label="Full Name *" name="name" type="text" />
+                                <InputField label="Email *" name="email" type="email" />
+                                <InputField label="Password *" name="password" type="password" />
+                                <InputField label="Confirm Password *" name="confirmPassword" type="password" />
 
-                            <button type="submit" className="btn btn-brand w-100 mt-2" disabled={formik.isSubmitting}>
-                                {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
-                                Create Account
-                            </button>
-                        </form>
-                    </FormikProvider>
+                                <button type="submit" className="btn btn-brand w-100 mt-2" disabled={formik.isSubmitting}>
+                                    {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
+                                    Create Account
+                                </button>
+                            </form>
+                        )}
+                    </Formik>
 
                     <p className="text-center mt-4 mb-0 small">
                         <Link to="/login">Login</Link>

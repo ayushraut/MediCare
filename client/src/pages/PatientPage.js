@@ -60,14 +60,14 @@ const PatientPage = () => {
       )}
 
       {searched && !showAdd && (
-        <>
+        <div>
           <h3>Patients</h3>
           <PatientList
             patients={patients}
             selectedId={selectedPatient?._id}
             onSelect={handleSelect}
           />
-        </>
+        </div>
       )}
 
       {selectedPatient && !showAdd && (

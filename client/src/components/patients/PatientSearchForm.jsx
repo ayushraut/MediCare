@@ -1,4 +1,4 @@
-import { FormikProvider, useFormik } from "formik";
+import { Formik } from "formik";
 import DateField from "../common/DateField";
 import InputField from "../common/InputField";
 import SelectField from "../common/SelectField";
@@ -15,68 +15,67 @@ const PatientSearchForm = ({ onSearch, onClear }) => {
 
   const noFields = Object.keys(initialValues).every((n) => !show(n));
 
-  const formik = useFormik({
-    initialValues,
-    onSubmit: (values) => {
-      const visibleValues = Object.fromEntries(
-        Object.entries(values).filter(([key]) => show(key))
-      );
-      onSearch(visibleValues);
-    },
-  });
+  const handleSubmit = (values) => {
+    const visibleValues = Object.fromEntries(
+      Object.entries(values).filter(([key]) => show(key))
+    );
+    onSearch(visibleValues);
+  };
 
   return (
-    <FormikProvider value={formik}>
-      <form onSubmit={formik.handleSubmit}>
-        {noFields && (
-          <div className="alert alert-warning py-2">
-            All search fields are hidden. Please enable the fields from <a href="/customize">Customize</a>.
-            Clicking Search will display all patients.
+    <Formik initialValues={initialValues} onSubmit={handleSubmit}>
+      {(formik) => (
+        <form onSubmit={formik.handleSubmit}>
+          {noFields && (
+            <div className="alert alert-warning py-2">
+              All search fields are hidden. Please enable the fields from <a href="/customize">Customize</a>.
+              Clicking Search will display all patients.
+            </div>
+          )}
+
+          <div className="row g-3">
+            {show("barcode") && (
+              <InputField className="col-12 col-md-6" label="Barcode" name="barcode" type="text"
+                filter={onlyNumbers} inputMode="numeric" />
+            )}
+            {show("givenName") && (
+              <InputField className="col-12 col-md-6" label="Given Name" name="givenName" type="text"
+                filter={onlyAlphabets} />
+            )}
+            {show("familyName") && (
+              <InputField className="col-12 col-md-6" label="Family Name" name="familyName" type="text"
+                filter={onlyAlphabets} />
+            )}
+            {show("sex") && (
+              <SelectField className="col-12 col-md-6" label="Sex" name="sex" options={["Male", "Female", "Other"]} />
+            )}
+            {show("birthDate") && (
+              <DateField className="col-12 col-md-6" label="Born Date" name="birthDate" />
+            )}
+            {show("mobile") && (
+              <InputField className="col-12 col-md-6" label="Mobile" name="mobile" type="text"
+                filter={onlyNumbers} inputMode="numeric" maxLength={10} />
+            )}
           </div>
-        )}
 
-        <div className="row g-3">
-          {show("barcode") && (
-            <InputField className="col-12 col-md-6" label="Barcode" name="barcode" type="text"
-              filter={onlyNumbers} inputMode="numeric" />
-          )}
-          {show("givenName") && (
-            <InputField className="col-12 col-md-6" label="Given Name" name="givenName" type="text"
-              filter={onlyAlphabets} />
-          )}
-          {show("familyName") && (
-            <InputField className="col-12 col-md-6" label="Family Name" name="familyName" type="text"
-              filter={onlyAlphabets} />
-          )}
-          {show("sex") && (
-            <SelectField className="col-12 col-md-6" label="Sex" name="sex" options={["Male", "Female", "Other"]} />
-          )}
-          {show("birthDate") && (
-            <DateField className="col-12 col-md-6" label="Born Date" name="birthDate" />
-          )}
-          {show("mobile") && (
-            <InputField className="col-12 col-md-6" label="Mobile" name="mobile" type="text"
-              filter={onlyNumbers} inputMode="numeric" maxLength={10} />
-          )}
-        </div>
-
-        <div className="d-flex flex-column flex-sm-row gap-2 mt-3">
-          <button type="submit" className="btn btn-brand">
-            <i className="bi bi-search me-1"></i>Search
-          </button>
-          <button
-            type="button"
-            className="btn btn-outline-secondary"
-            onClick={() => {
-              formik.resetForm();
-              onClear();
-            }}
-          >
-            Clear
-          </button>
-        </div>
-      </form>
-    </FormikProvider>
+          <div className="d-flex flex-column flex-sm-row gap-2 mt-3">
+            <button type="submit" className="btn btn-brand">
+              <i className="bi bi-search me-1"></i>Search
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline-secondary"
+              onClick={() => {
+                formik.resetForm();
+                onClear();
+              }}
+            >
+              Clear
+            </button>
+          </div>
+        </form>
+      )}
+    </Formik>
   );
 }
 

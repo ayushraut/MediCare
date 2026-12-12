@@ -25,7 +25,7 @@ const AppModal = ({
   }[tone] || "bi-info-circle-fill";
 
   return (
-    <>
+    <div>
       <div
         className="modal fade show d-block"
         tabIndex="-1"
@@ -68,7 +68,7 @@ const AppModal = ({
         </div>
       </div>
       <div className="modal-backdrop fade show"></div>
-    </>
+    </div>
   );
 }
 

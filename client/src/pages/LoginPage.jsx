@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FormikProvider, useFormik } from "formik";
+import { Formik } from "formik";
 import * as Yup from "yup";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import InputField from "../components/common/InputField";
@@ -30,15 +30,6 @@ const LoginPage = () => {
         }
     };
 
-    const formik = useFormik({
-        initialValues: { email: "", password: "" },
-        validationSchema: Yup.object({
-            email: Yup.string().trim().email("Enter a valid email").required("Email required"),
-            password: Yup.string().required("Password required"),
-        }),
-        onSubmit: handleSubmit,
-    });
-
     if (user) return <Navigate to="/" replace />;
 
     return (
@@ -65,36 +56,45 @@ const LoginPage = () => {
                     )}
                     {error && <div className="alert alert-danger py-2">{error}</div>}
 
-                    <FormikProvider value={formik}>
-                        <form onSubmit={formik.handleSubmit} noValidate>
-                            <InputField label="Email Address" name="email" type="email" placeholder="Enter your registered email address" />
+                    <Formik
+                        initialValues={{ email: "", password: "" }}
+                        validationSchema={Yup.object({
+                            email: Yup.string().trim().email("Enter a valid email").required("Email required"),
+                            password: Yup.string().required("Password required"),
+                        })}
+                        onSubmit={handleSubmit}
+                    >
+                        {(formik) => (
+                            <form onSubmit={formik.handleSubmit} noValidate>
+                                <InputField label="Email Address" name="email" type="email" placeholder="Enter your registered email address" />
 
-                            <div className="position-relative">
-                                <InputField
-                                    label="Password"
-                                    name="password"
-                                    type={show ? "text" : "password"}
-                                    placeholder="Enter your password"
-                                />
-                                <button
-                                    type="button"
-                                    className="btn btn-sm position-absolute eye-btn"
-                                    onClick={() => setShow(!show)}
-                                    tabIndex={-1}
-                                >
-                                    <i className={`bi ${show ? "bi-eye-slash" : "bi-eye"}`}></i>
+                                <div className="position-relative">
+                                    <InputField
+                                        label="Password"
+                                        name="password"
+                                        type={show ? "text" : "password"}
+                                        placeholder="Enter your password"
+                                    />
+                                    <button
+                                        type="button"
+                                        className="btn btn-sm position-absolute eye-btn"
+                                        onClick={() => setShow(!show)}
+                                        tabIndex={-1}
+                                    >
+                                        <i className={`bi ${show ? "bi-eye-slash" : "bi-eye"}`}></i>
+                                    </button>
+                                </div>
+                                <div className="text-end mb-2">
+                                    <Link to="/forgot-password" className="small">Forgot password?</Link>
+                                </div>
+
+                                <button type="submit" className="btn btn-brand w-100 mt-2" disabled={formik.isSubmitting}>
+                                    {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
+                                    Login
                                 </button>
-                            </div>
-                            <div className="text-end mb-2">
-                                <Link to="/forgot-password" className="small">Forgot password?</Link>
-                            </div>
-
-                            <button type="submit" className="btn btn-brand w-100 mt-2" disabled={formik.isSubmitting}>
-                                {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
-                                Login
-                            </button>
-                        </form>
-                    </FormikProvider>
+                            </form>
+                        )}
+                    </Formik>
 
                     <p className="text-center mt-4 mb-0 small">
                         Don't have an account? <Link to="/register">Create account</Link>
