@@ -6,6 +6,7 @@ import usePatientApi from "../hooks/usePatientApi";
 import usePharmacyApi from "../hooks/usePharmacyApi";
 import useTranslation from "../hooks/useTranslation";
 import { getMedicationFrequencyLabel } from "../components/patients/data/medicationOptions";
+import useSnackbar from "../hooks/useSnackbar";
 
 const currency = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -18,6 +19,7 @@ const formatMoney = (paise) => currency.format(paise / 100);
 const PharmacyPage = () => {
   const { t } = useTranslation("pharmacy");
   const { t: translatePatient } = useTranslation("patients");
+  const { showSnackbar } = useSnackbar();
   const { getPatientMedications } = usePatientApi();
   const {
     createPharmacyBill,
@@ -51,6 +53,7 @@ const PharmacyPage = () => {
         });
         setBills((previous) => [bill, ...previous]);
         setSelectedBill(bill);
+        showSnackbar(t("billCreated"));
         resetForm();
       } catch (requestError) {
         setDialog({
@@ -124,6 +127,7 @@ const PharmacyPage = () => {
     );
     if (Object.keys(filters).length === 0) {
       setError(t("searchEmptyFields"));
+      showSnackbar(t("searchEmptyFields"), "warning");
       return;
     }
     try {
@@ -132,6 +136,7 @@ const PharmacyPage = () => {
       const results = await searchPharmacyPatients(filters);
       setPatients(results);
       setHasSearched(true);
+      showSnackbar(t("patientSearchCompleted"));
     } catch (requestError) {
       setPatients([]);
       setError(requestError.response?.data?.message || t("searchFailed"));

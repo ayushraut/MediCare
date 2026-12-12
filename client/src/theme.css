@@ -502,3 +502,20 @@ input[type="date"].date-empty:focus::-webkit-datetime-edit {
         display: none !important;
     }
 }
+
+.app-snackbar {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 2000;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    margin: 0;
+}
+
+@media (max-width: 575.98px) {
+    .app-snackbar {
+        left: 1rem;
+        width: auto;
+    }
+}

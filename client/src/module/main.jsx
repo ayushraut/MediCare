@@ -1,13 +1,16 @@
 import useUsers from "../hooks/useUsers";
 import useTranslation from "../hooks/useTranslation";
+import useSnackbar from "../hooks/useSnackbar";
 
 const Main = () => {
   const { users, loading, error, fetchUsers } = useUsers();
   const { t } = useTranslation("users");
+  const { showSnackbar } = useSnackbar();
 
   const handleFetchUsers = async () => {
     try{
       await fetchUsers();
+      showSnackbar(t("usersLoaded"));
     } catch {
       // The hook stores the request error for display.
     }

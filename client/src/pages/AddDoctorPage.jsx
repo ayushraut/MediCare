@@ -3,15 +3,18 @@ import DoctorForm from "../components/doctors/DoctorForm";
 import BackButton from "../components/common/BackButton";
 import useDoctorApi from "../hooks/useDoctorApi";
 import useTranslation from "../hooks/useTranslation";
+import useSnackbar from "../hooks/useSnackbar";
 
 const AddDoctorPage = () => {
   const { createDoctor, creatingDoctor, createError } = useDoctorApi();
   const { t } = useTranslation("doctors");
+  const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
 
   const handleSubmit = async (data) => {
     try {
       await createDoctor(data);
+      showSnackbar(t("doctorAdded"));
       navigate("/doctors");
     } catch {
       // The API hook stores the request error for display.

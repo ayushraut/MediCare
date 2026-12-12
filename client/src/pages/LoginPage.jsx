@@ -6,19 +6,18 @@ import InputField from "../components/common/InputField";
 import { useAuth } from "../context/AuthContext";
 import useAuthApi from "../hooks/useAuthApi";
 import useTranslation from "../hooks/useTranslation";
+import useSnackbar from "../hooks/useSnackbar";
 
 const LoginPage = () => {
   const { user, login } = useAuth();
   const { login: loginRequest, loginError } = useAuthApi();
   const { t } = useTranslation("auth");
+  const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
   const location = useLocation();
   const [show, setShow] = useState(false);
 
   const from = location.state?.from?.pathname || "/";
-  const registered = location.state?.registered;
-  const passwordReset = location.state?.passwordReset;
-
   const formik = useFormik({
     initialValues: {
       email: "",
@@ -32,6 +31,7 @@ const LoginPage = () => {
       try {
         const userData = await loginRequest(values);
         login(userData);
+        showSnackbar(t("loginSuccess"));
         navigate(from, { replace: true });
       } catch {
         // The API hook stores the request error for display.
@@ -55,16 +55,6 @@ const LoginPage = () => {
             <p className="text-muted mb-0">{t("loginSubtitle")}</p>
           </div>
 
-          {registered && (
-            <div className="alert alert-success py-2 mb-0 text-nowrap">
-              {t("loginRegistered")}
-            </div>
-          )}
-          {passwordReset && (
-            <div className="alert alert-success py-2">
-              {t("loginPasswordReset")}
-            </div>
-          )}
           {loginError && <div className="alert alert-danger py-2">{loginError}</div>}
 
           <form onSubmit={formik.handleSubmit} noValidate>

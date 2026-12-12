@@ -10,6 +10,7 @@ import {
 } from "../components/wards/data/wardOptions";
 import useWardApi from "../hooks/useWardApi";
 import useTranslation from "../hooks/useTranslation";
+import useSnackbar from "../hooks/useSnackbar";
 
 const initialForm = {
   name: "",
@@ -26,6 +27,7 @@ const WardPage = () => {
   const [error, setError] = useState("");
   const { getWards, createWard, deleteWard } = useWardApi();
   const { t } = useTranslation("wards");
+  const { showSnackbar } = useSnackbar();
 
   const loadWards = useCallback(async () => {
     try {
@@ -50,6 +52,7 @@ const WardPage = () => {
       try {
         setError("");
         await createWard({ ...values, bedCount: Number(values.bedCount) });
+        showSnackbar(t("wardAdded"));
         resetForm();
         await loadWards();
       } catch (requestError) {
@@ -63,6 +66,7 @@ const WardPage = () => {
       setError("");
       setDeletingWard(ward._id);
       await deleteWard(ward._id);
+      showSnackbar(t("wardRemoved"));
       setWardToDelete(null);
       await loadWards();
     } catch (requestError) {

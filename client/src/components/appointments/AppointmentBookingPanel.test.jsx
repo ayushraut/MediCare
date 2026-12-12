@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "../../testUtils";
 import {
   bookAppointment,
   getDoctorAvailability,
@@ -58,5 +58,6 @@ test("books a patient into a selected available calendar slot", async () => {
     );
   });
   expect(await screen.findByText("Booked")).toBeInTheDocument();
+  expect(screen.getByRole("status")).toHaveTextContent("Appointment booked successfully.");
   expect(getDoctorAvailability).toHaveBeenCalled();
 });

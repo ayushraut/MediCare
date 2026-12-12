@@ -6,6 +6,7 @@ import InputField from "../components/common/InputField";
 import { onlyNumbers } from "../utils/inputFilters";
 import useAuthApi from "../hooks/useAuthApi";
 import useTranslation from "../hooks/useTranslation";
+import useSnackbar from "../hooks/useSnackbar";
 
 const ResetPasswordPage = () => {
   const navigate = useNavigate();
@@ -19,7 +20,7 @@ const ResetPasswordPage = () => {
     clearResetPasswordError,
   } = useAuthApi();
   const { t } = useTranslation("auth");
-  const [infoKey, setInfoKey] = useState("resetCodeSent");
+  const { showSnackbar } = useSnackbar();
   const [cooldown, setCooldown] = useState(60);
 
   useEffect(() => {
@@ -32,7 +33,7 @@ const ResetPasswordPage = () => {
     try {
       clearResetPasswordError();
       await requestPasswordReset(email);
-      setInfoKey("resetCodeSentAgain");
+      showSnackbar(t("passwordResetRequested"));
       setCooldown(60);
     } catch {
       // The API hook stores the request error for display.
@@ -47,7 +48,8 @@ const ResetPasswordPage = () => {
         code: values.code,
         newPassword: values.newPassword,
       });
-      navigate("/login", { state: { passwordReset: true } });
+      showSnackbar(t("passwordUpdated"));
+      navigate("/login");
     } catch {
       // The API hook stores the request error for display.
     } finally {
@@ -88,7 +90,6 @@ const ResetPasswordPage = () => {
             <p className="text-muted mb-0">{t("resetSubtitle")}</p>
           </div>
 
-          {infoKey && !error && <div className="alert alert-info py-2">{t(infoKey)}</div>}
           {error && <div className="alert alert-danger py-2">{error}</div>}
 
           <form onSubmit={formik.handleSubmit} noValidate>

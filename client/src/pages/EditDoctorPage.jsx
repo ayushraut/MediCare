@@ -4,11 +4,13 @@ import DoctorForm from "../components/doctors/DoctorForm";
 import BackButton from "../components/common/BackButton";
 import useDoctorApi from "../hooks/useDoctorApi";
 import useTranslation from "../hooks/useTranslation";
+import useSnackbar from "../hooks/useSnackbar";
 
 const EditDoctorPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { t } = useTranslation("doctors");
+  const { showSnackbar } = useSnackbar();
   const [doctor, setDoctor] = useState(null);
   const {
     getDoctorById,
@@ -34,6 +36,7 @@ const EditDoctorPage = () => {
   const handleSubmit = async (data) => {
     try {
       await updateDoctor(id, data);
+      showSnackbar(t("doctorUpdated"));
       navigate("/doctors");
     } catch {
       // The API hook stores the request error for display.

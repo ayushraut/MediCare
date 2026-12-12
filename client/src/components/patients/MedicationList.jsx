@@ -4,6 +4,7 @@ import AppModal from "../common/AppModal";
 import usePatientApi from "../../hooks/usePatientApi";
 import useTranslation from "../../hooks/useTranslation";
 import { getMedicationFrequencyLabel } from "./data/medicationOptions";
+import useSnackbar from "../../hooks/useSnackbar";
 
 const LIMIT = 10;
 
@@ -13,6 +14,7 @@ const MedicationList = ({ medications, onDeleted }) => {
   const [deleteError, setDeleteError] = useState("");
   const { deleteMedication, deletingMedication } = usePatientApi();
   const { t } = useTranslation("patients");
+  const { showSnackbar } = useSnackbar();
 
   const total = medications.length;
   const totalPages = Math.max(1, Math.ceil(total / LIMIT));
@@ -25,6 +27,7 @@ const MedicationList = ({ medications, onDeleted }) => {
     try {
       await deleteMedication(toDelete._id);
       setToDelete(null);
+      showSnackbar(t("medicationRemoved"));
       onDeleted();
     } catch (err) {
       setToDelete(null);

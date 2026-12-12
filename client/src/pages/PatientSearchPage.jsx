@@ -5,6 +5,7 @@ import PatientList from "../components/patients/PatientList";
 import Pagination from "../components/common/Pagination";
 import usePatientApi from "../hooks/usePatientApi";
 import useTranslation from "../hooks/useTranslation";
+import useSnackbar from "../hooks/useSnackbar";
 
 const LIMIT = 10;
 
@@ -22,6 +23,7 @@ const PatientSearchPage = () => {
     clearSearchError,
   } = usePatientApi();
   const { t } = useTranslation("patients");
+  const { showSnackbar } = useSnackbar();
 
   const fetchPatients = async (values, pageNo = 1) => {
     try {
@@ -33,6 +35,7 @@ const PatientSearchPage = () => {
       setPage(result.page);
       setLastValues(values);
       setSearched(true);
+      showSnackbar(t("patientSearchCompleted"));
     } catch {
       setPatients([]);
       setSearched(true);

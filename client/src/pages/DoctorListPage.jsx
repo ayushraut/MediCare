@@ -5,9 +5,11 @@ import BackButton from "../components/common/BackButton";
 import AppModal from "../components/common/AppModal";
 import useDoctorApi from "../hooks/useDoctorApi";
 import useTranslation from "../hooks/useTranslation";
+import useSnackbar from "../hooks/useSnackbar";
 
 const DoctorListPage = () => {
   const { t } = useTranslation("doctors");
+  const { showSnackbar } = useSnackbar();
   const [filters, setFilters] = useState({});
   const [searched, setSearched] = useState(false);
   const [doctorToDelete, setDoctorToDelete] = useState(null);
@@ -29,6 +31,7 @@ const DoctorListPage = () => {
       await fetchDoctors();
       setFilters(values);
       setSearched(true);
+      showSnackbar(t("searchCompleted"));
     } catch {
       setSearched(true);
     }
@@ -38,6 +41,7 @@ const DoctorListPage = () => {
     try {
       await deleteDoctor(doctorToDelete._id);
       setDoctorToDelete(null);
+      showSnackbar(t("doctorRemoved"));
     } catch {
       setDoctorToDelete(null);
     }

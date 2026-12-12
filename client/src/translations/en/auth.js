@@ -1,8 +1,6 @@
 const translations = {
   "loginWelcome": "Welcome Back!",
   "loginSubtitle": "Sign in to access your MediCare HMS account",
-  "loginRegistered": "Your account has been created successfully!",
-  "loginPasswordReset": "Password updated successfully. Please log in with your new password.",
   "loginEmailAddress": "Email Address",
   "loginEmailPlaceholder": "Enter your registered email address",
   "loginEmailInvalid": "Enter a valid email",
@@ -45,8 +43,6 @@ const translations = {
 
   "resetTitle": "Reset password",
   "resetSubtitle": "Enter the code and set your new password.",
-  "resetCodeSent": "A 6-digit code has been sent to your email.",
-  "resetCodeSentAgain": "A new code has been sent.",
   "resetEmail": "Email",
   "resetEmailInvalid": "Enter a valid email",
   "resetEmailRequired": "Email is required",
@@ -65,6 +61,10 @@ const translations = {
   "resetResend": "Resend code",
   "resetBackToLogin": "Back to Login",
   "resetRequestError": "Server error, try again",
+  loginSuccess: "Signed in successfully.",
+  accountCreated: "Account created successfully.",
+  passwordResetRequested: "Password reset code sent successfully.",
+  passwordUpdated: "Password reset successfully.",
 };
 
 export default translations;

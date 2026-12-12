@@ -1,6 +1,8 @@
 import { useCallback, useState } from "react";
+import useSnackbar from "./useSnackbar";
 
 const useApiRequest = (request, fallbackMessage = "Request failed") => {
+  const { showSnackbar } = useSnackbar();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -12,12 +14,14 @@ const useApiRequest = (request, fallbackMessage = "Request failed") => {
     try {
       return await request(...args);
     } catch (requestError) {
-      setError(requestError.response?.data?.message || fallbackMessage);
+      const message = requestError.response?.data?.message || fallbackMessage;
+      setError(message);
+      showSnackbar(message, "warning");
       throw requestError;
     } finally {
       setLoading(false);
     }
-  }, [request, fallbackMessage]);
+  }, [fallbackMessage, request, showSnackbar]);
 
   return { execute, loading, error, clearError };
 };

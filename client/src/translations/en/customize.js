@@ -29,6 +29,7 @@ const translations = {
   "formHideAll": "Hide all",
   "formRequired": "Required",
   "formCustomize": "Customize {{name}}",
+  fieldsReset: "Form fields reset to defaults.",
 };
 
 export default translations;

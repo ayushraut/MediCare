@@ -9,16 +9,19 @@ import AppModal from "../common/AppModal";
 import { PATIENT_SEX_OPTIONS } from "./data/patientOptions";
 import usePatientApi from "../../hooks/usePatientApi";
 import useTranslation from "../../hooks/useTranslation";
+import useSnackbar from "../../hooks/useSnackbar";
 
 const AddPatientForm = ({ onSuccess, onCancel }) => {
   const [dialog, setDialog] = useState(null);
   const { createPatient } = usePatientApi();
   const { t } = useTranslation("patients");
+  const { showSnackbar } = useSnackbar();
 
   const handleSubmit = async (values, { resetForm, setSubmitting }) => {
     try {
       const patient = await createPatient(values);
       resetForm();
+      showSnackbar(t("patientAdded"));
       onSuccess(patient);
     } catch (error) {
       setDialog(error.response?.data?.message || t("createError"));

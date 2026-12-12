@@ -4,10 +4,12 @@ import { FORM_FIELDS } from "../config/fieldConfig";
 import { useFieldConfig } from "../context/FieldConfigContext";
 import AppModal from "../components/common/AppModal";
 import useTranslation from "../hooks/useTranslation";
+import useSnackbar from "../hooks/useSnackbar";
 
 const CustomizePage = () => {
   const { isVisible, resetAll } = useFieldConfig();
   const { t } = useTranslation("customize");
+  const { showSnackbar } = useSnackbar();
   const [showResetConfirmation, setShowResetConfirmation] = useState(false);
 
   return (
@@ -79,6 +81,7 @@ const CustomizePage = () => {
           onConfirm={() => {
             resetAll();
             setShowResetConfirmation(false);
+            showSnackbar(t("fieldsReset"));
           }}
           onCancel={() => setShowResetConfirmation(false)}
         />

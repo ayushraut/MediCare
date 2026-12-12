@@ -12,11 +12,13 @@ import {
 } from "./data/medicationOptions";
 import usePatientApi from "../../hooks/usePatientApi";
 import useTranslation from "../../hooks/useTranslation";
+import useSnackbar from "../../hooks/useSnackbar";
 
 const MedicationForm = ({ patient, onAdded }) => {
   const { isVisible } = useFieldConfig();
   const { createMedication } = usePatientApi();
   const { t } = useTranslation("patients");
+  const { showSnackbar } = useSnackbar();
   const [dialog, setDialog] = useState(null);
   const show = (name) => isVisible("medication", name);
 
@@ -28,6 +30,7 @@ const MedicationForm = ({ patient, onAdded }) => {
       );
       await createMedication(patient._id, payload);
       resetForm();
+      showSnackbar(t("medicationAdded"));
       onAdded();
     } catch (error) {
       setDialog(error.response?.data?.message || t("medicationError"));

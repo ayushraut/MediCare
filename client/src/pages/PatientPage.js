@@ -6,6 +6,7 @@ import MedicationForm from "../components/patients/MedicationForm";
 import MedicationList from "../components/patients/MedicationList";
 import usePatientApi from "../hooks/usePatientApi";
 import useTranslation from "../hooks/useTranslation";
+import useSnackbar from "../hooks/useSnackbar";
 
 const PatientPage = () => {
   const [patients, setPatients] = useState([]);
@@ -16,6 +17,7 @@ const PatientPage = () => {
   const [error, setError] = useState("");
   const { searchPatients, getPatientMedications } = usePatientApi();
   const { t } = useTranslation("patients");
+  const { showSnackbar } = useSnackbar();
 
   const handleSearch = async (values) => {
     try {
@@ -28,6 +30,7 @@ const PatientPage = () => {
       setMedications([]);
       setShowAdd(false);
       setError("");
+      showSnackbar(t("patientSearchCompleted"));
     } catch (requestError) {
       setError(requestError.response?.data?.message || t("legacySearchFailed"));
     }

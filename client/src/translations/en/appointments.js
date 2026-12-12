@@ -40,6 +40,8 @@ const translations = {
   "statusCancelled": "Cancelled",
   "doctorsEmpty": "No doctors are registered yet.",
   "doctorOption": "Dr. {{name}}",
+  appointmentBooked: "Appointment booked successfully.",
+  appointmentCancelled: "Appointment cancelled successfully.",
 };
 
 export default translations;

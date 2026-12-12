@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import SelectField from "../common/SelectField";
 import useWardApi from "../../hooks/useWardApi";
 import useTranslation from "../../hooks/useTranslation";
+import useSnackbar from "../../hooks/useSnackbar";
 import { WARD_TYPE_TRANSLATION_KEYS } from "./data/wardOptions";
 
 const WardAdmissionPanel = ({ patient }) => {
@@ -13,6 +14,7 @@ const WardAdmissionPanel = ({ patient }) => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const { t } = useTranslation("wards");
+  const { showSnackbar } = useSnackbar();
   const {
     getWards,
     getPatientAdmission,
@@ -53,6 +55,7 @@ const WardAdmissionPanel = ({ patient }) => {
         setSaving(true);
         setError("");
         await assignPatientToBed(patient._id, values.selectedWard, values.selectedBed);
+        showSnackbar(t("patientAdmitted"));
         resetForm();
         await load();
       } catch (requestError) {
@@ -73,6 +76,7 @@ const WardAdmissionPanel = ({ patient }) => {
       setSaving(true);
       setError("");
       await dischargePatient(patient._id);
+      showSnackbar(t("patientDischarged"));
       setAdmission(null);
       await load();
     } catch (requestError) {

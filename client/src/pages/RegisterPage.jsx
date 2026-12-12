@@ -5,11 +5,13 @@ import InputField from "../components/common/InputField";
 import { useAuth } from "../context/AuthContext";
 import useAuthApi from "../hooks/useAuthApi";
 import useTranslation from "../hooks/useTranslation";
+import useSnackbar from "../hooks/useSnackbar";
 
 const RegisterPage = () => {
   const { user } = useAuth();
   const { register, registerError } = useAuthApi();
   const { t } = useTranslation("auth");
+  const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
 
   const formik = useFormik({
@@ -31,7 +33,8 @@ const RegisterPage = () => {
       try {
         const { name, email, password } = values;
         await register({ name, email, password });
-        navigate("/login", { state: { registered: true } });
+        showSnackbar(t("accountCreated"));
+        navigate("/login");
       } catch {
         // The API hook stores the request error for display.
       } finally {

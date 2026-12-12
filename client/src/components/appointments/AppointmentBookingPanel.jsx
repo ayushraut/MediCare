@@ -5,6 +5,7 @@ import SelectField from "../common/SelectField";
 import useAppointmentApi from "../../hooks/useAppointmentApi";
 import useDoctorApi from "../../hooks/useDoctorApi";
 import useTranslation from "../../hooks/useTranslation";
+import useSnackbar from "../../hooks/useSnackbar";
 
 const getMonthKey = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
@@ -34,6 +35,7 @@ const AppointmentBookingPanel = ({ patientId }) => {
     getPatientAppointments,
   } = useAppointmentApi();
   const { t } = useTranslation("appointments");
+  const { showSnackbar } = useSnackbar();
   const [doctors, setDoctors] = useState([]);
   const [appointments, setAppointments] = useState([]);
   const [month, setMonth] = useState(() => getMonthKey(new Date()));
@@ -60,6 +62,7 @@ const AppointmentBookingPanel = ({ patientId }) => {
           appointmentDate: selectedDate,
           startTime: values.selectedTime,
         });
+        showSnackbar(t("appointmentBooked"));
         setAppointments((previous) =>
           [...previous, appointment].sort((left, right) =>
             `${left.appointmentDate}${left.startTime}`.localeCompare(`${right.appointmentDate}${right.startTime}`)
@@ -165,6 +168,7 @@ const AppointmentBookingPanel = ({ patientId }) => {
   const handleCancel = async (appointmentId) => {
     try {
       await cancelAppointment(appointmentId);
+      showSnackbar(t("appointmentCancelled"));
       setAppointments((previous) => previous.map((appointment) =>
         appointment._id === appointmentId ? { ...appointment, status: "cancelled" } : appointment
       ));

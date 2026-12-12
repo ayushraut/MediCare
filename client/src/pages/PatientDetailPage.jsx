@@ -14,12 +14,14 @@ import useDoctorApi from "../hooks/useDoctorApi";
 import usePatientApi from "../hooks/usePatientApi";
 import useTranslation from "../hooks/useTranslation";
 import { getPatientSexLabel } from "../components/patients/data/patientOptions";
+import useSnackbar from "../hooks/useSnackbar";
 
 const PatientDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation("patients");
+  const { showSnackbar } = useSnackbar();
 
   const [patient, setPatient] = useState(null);
   const [medications, setMedications] = useState([]);
@@ -81,6 +83,7 @@ const PatientDetailPage = () => {
         const updatedPatient = await addDoctorToPatient(id, values.selectedDoctor, values.emergencyCase);
         setPatient(updatedPatient);
         resetForm();
+        showSnackbar(t("doctorAssigned"));
       } catch (err) {
         setDoctorError(err.response?.data?.message || t("detailAssignDoctorFailed"));
       }
@@ -92,6 +95,7 @@ const PatientDetailPage = () => {
       setDoctorError("");
       const updatedPatient = await removeDoctorFromPatient(id, doctorId);
       setPatient(updatedPatient);
+      showSnackbar(t("doctorRemovedFromPatient"));
     } catch (err) {
       setDoctorError(err.response?.data?.message || t("detailRemoveDoctorFailed"));
     }
@@ -100,6 +104,7 @@ const PatientDetailPage = () => {
   const handleDeletePatient = async () => {
     try {
       await deletePatient(id);
+      showSnackbar(t("patientRemoved"));
       navigate("/patients", { replace: true });
     } catch {
       setShowDelete(false);

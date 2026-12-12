@@ -4,15 +4,18 @@ import { Link, useNavigate } from "react-router-dom";
 import InputField from "../components/common/InputField";
 import useAuthApi from "../hooks/useAuthApi";
 import useTranslation from "../hooks/useTranslation";
+import useSnackbar from "../hooks/useSnackbar";
 
 const ForgotPasswordPage = () => {
   const navigate = useNavigate();
   const { requestPasswordReset, passwordResetRequestError } = useAuthApi();
   const { t } = useTranslation("auth");
+  const { showSnackbar } = useSnackbar();
 
   const handleSubmit = async (values, { setSubmitting }) => {
     try {
       await requestPasswordReset(values.email);
+      showSnackbar(t("passwordResetRequested"));
       navigate("/reset-password", { state: { email: values.email.trim() } });
     } catch {
       // The API hook stores the request error for display.

@@ -51,6 +51,10 @@ const translations = {
   "admissionLoadFailed": "Failed to load ward assignment",
   "admissionAssignFailed": "Failed to assign bed",
   "admissionDischargeFailed": "Failed to discharge patient",
+  wardAdded: "Ward created successfully.",
+  wardRemoved: "Ward deleted successfully.",
+  patientAdmitted: "Patient admitted successfully.",
+  patientDischarged: "Patient discharged and bed released successfully.",
 };
 
 export default translations;
