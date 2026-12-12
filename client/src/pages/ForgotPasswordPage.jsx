@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Formik, Form } from "formik";
+import { FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
 import { Link, useNavigate } from "react-router-dom";
 import FormField from "../components/common/FormField";
@@ -25,6 +25,12 @@ export default function ForgotPasswordPage() {
     }
   };
 
+  const formik = useFormik({
+    initialValues: { email: "" },
+    validationSchema: schema,
+    onSubmit: handleSubmit,
+  });
+
   return (
     <div className="auth-wrapper">
       <div className="card auth-card fade-in">
@@ -39,18 +45,16 @@ export default function ForgotPasswordPage() {
 
           {error && <div className="alert alert-danger py-2">{error}</div>}
 
-          <Formik initialValues={{ email: "" }} validationSchema={schema} onSubmit={handleSubmit}>
-            {({ isSubmitting }) => (
-              <Form noValidate>
-                <FormField label="Email Address" name="email" type="email" placeholder="Enter your email address" />
+          <FormikProvider value={formik}>
+            <form onSubmit={formik.handleSubmit} noValidate>
+              <FormField label="Email Address" name="email" type="email" placeholder="Enter your email address" />
 
-                <button type="submit" className="btn btn-brand w-100 mt-2" disabled={isSubmitting}>
-                  {isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
-                  Send Code
-                </button>
-              </Form>
-            )}
-          </Formik>
+              <button type="submit" className="btn btn-brand w-100 mt-2" disabled={formik.isSubmitting}>
+                {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
+                Send Code
+              </button>
+            </form>
+          </FormikProvider>
 
           <p className="text-center mt-4 mb-0 small">
             <Link to="/login">Back to Login</Link>

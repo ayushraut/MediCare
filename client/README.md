@@ -84,3 +84,7 @@ Direct doctor assignment on a patient profile is reserved for emergency cases. F
 ## Application dialogs
 
 Use `src/components/common/AppModal.jsx` for confirmation and alert dialogs instead of native browser dialogs. Confirmation dialogs use `variant="confirm"` with `onConfirm` and `onCancel`; message dialogs use `variant="alert"` with `onClose`.
+
+## Form handling
+
+Use Formik's `useFormik` hook for form state and submission. Wrap forms that use the shared `FormField` component in `FormikProvider` so it can access the hook's field state and validation.

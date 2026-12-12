@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Formik, Form } from "formik";
+import { FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import FormField from "../components/common/FormField";
@@ -57,6 +57,17 @@ export default function ResetPasswordPage() {
     }
   };
 
+  const formik = useFormik({
+    initialValues: {
+      email: location.state?.email || "",
+      code: "",
+      newPassword: "",
+      confirmPassword: "",
+    },
+    validationSchema: schema,
+    onSubmit: handleSubmit,
+  });
+
   return (
     <div className="auth-wrapper">
       <div className="card auth-card fade-in">
@@ -72,47 +83,36 @@ export default function ResetPasswordPage() {
           {info && !error && <div className="alert alert-info py-2">{info}</div>}
           {error && <div className="alert alert-danger py-2">{error}</div>}
 
-          <Formik
-            initialValues={{
-              email: location.state?.email || "",
-              code: "",
-              newPassword: "",
-              confirmPassword: "",
-            }}
-            validationSchema={schema}
-            onSubmit={handleSubmit}
-          >
-            {({ isSubmitting, values }) => (
-              <Form noValidate>
-                <FormField label="Email" name="email" type="email" />
-                <FormField
-                  label="6-digit Code"
-                  name="code"
-                  type="text"
-                  filter={onlyNumbers}
-                  inputMode="numeric"
-                  maxLength={6}
-                  placeholder="123456"
-                />
-                <FormField label="New Password" name="newPassword" type="password" />
-                <FormField label="Confirm Password" name="confirmPassword" type="password" />
+          <FormikProvider value={formik}>
+            <form onSubmit={formik.handleSubmit} noValidate>
+              <FormField label="Email" name="email" type="email" />
+              <FormField
+                label="6-digit Code"
+                name="code"
+                type="text"
+                filter={onlyNumbers}
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="123456"
+              />
+              <FormField label="New Password" name="newPassword" type="password" />
+              <FormField label="Confirm Password" name="confirmPassword" type="password" />
 
-                <button type="submit" className="btn btn-brand w-100 mt-2" disabled={isSubmitting}>
-                  {isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
-                  Reset Password
-                </button>
+              <button type="submit" className="btn btn-brand w-100 mt-2" disabled={formik.isSubmitting}>
+                {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
+                Reset Password
+              </button>
 
-                <button
-                  type="button"
-                  className="btn btn-link w-100 mt-2"
-                  disabled={cooldown > 0 || !values.email}
-                  onClick={() => handleResend(values.email)}
-                >
-                  {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend code"}
-                </button>
-              </Form>
-            )}
-          </Formik>
+              <button
+                type="button"
+                className="btn btn-link w-100 mt-2"
+                disabled={cooldown > 0 || !formik.values.email}
+                onClick={() => handleResend(formik.values.email)}
+              >
+                {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend code"}
+              </button>
+            </form>
+          </FormikProvider>
 
           <p className="text-center mt-3 mb-0 small">
             <Link to="/login">Back to Login</Link>

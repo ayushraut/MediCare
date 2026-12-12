@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Formik, Form } from "formik";
+import { FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
 import FormField from "../common/FormField";
 import api from "../../api/axios";
@@ -34,38 +34,38 @@ export default function AddPatientForm({ onSuccess, onCancel }) {
     }
   };
 
+  const formik = useFormik({
+    initialValues: { givenName: "", familyName: "", sex: "", birthDate: "", mobile: "" },
+    validationSchema: schema,
+    onSubmit: handleSubmit,
+  });
+
   return (
     <>
-      <Formik
-        initialValues={{ givenName: "", familyName: "", sex: "", birthDate: "", mobile: "" }}
-        validationSchema={schema}
-        onSubmit={handleSubmit}
-      >
-        {({ isSubmitting }) => (
-          <Form noValidate>
-            <div className="row g-3">
-              <FormField className="col-12 col-md-6" label="Given Name *" name="givenName" type="text"
-                filter={onlyAlphabets} />
-              <FormField className="col-12 col-md-6" label="Family Name *" name="familyName" type="text"
-                filter={onlyAlphabets} />
-              <FormField className="col-12 col-md-6" label="Sex *" name="sex" options={["Male", "Female", "Other"]} />
-              <FormField className="col-12 col-md-6" label="Born Date *" name="birthDate" type="date" />
-              <FormField className="col-12 col-md-6" label="Mobile *" name="mobile" type="text"
-                filter={onlyNumbers} inputMode="numeric" maxLength={10} />
-            </div>
+      <FormikProvider value={formik}>
+        <form onSubmit={formik.handleSubmit} noValidate>
+          <div className="row g-3">
+            <FormField className="col-12 col-md-6" label="Given Name *" name="givenName" type="text"
+              filter={onlyAlphabets} />
+            <FormField className="col-12 col-md-6" label="Family Name *" name="familyName" type="text"
+              filter={onlyAlphabets} />
+            <FormField className="col-12 col-md-6" label="Sex *" name="sex" options={["Male", "Female", "Other"]} />
+            <FormField className="col-12 col-md-6" label="Born Date *" name="birthDate" type="date" />
+            <FormField className="col-12 col-md-6" label="Mobile *" name="mobile" type="text"
+              filter={onlyNumbers} inputMode="numeric" maxLength={10} />
+          </div>
 
-            <div className="d-flex flex-column flex-sm-row gap-2 mt-3">
-              <button type="submit" className="btn btn-brand" disabled={isSubmitting}>
-                {isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
-                Save Patient
-              </button>
-              <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>
-                Cancel
-              </button>
-            </div>
-          </Form>
-        )}
-      </Formik>
+          <div className="d-flex flex-column flex-sm-row gap-2 mt-3">
+            <button type="submit" className="btn btn-brand" disabled={formik.isSubmitting}>
+              {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
+              Save Patient
+            </button>
+            <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      </FormikProvider>
       {dialog && (
         <AppModal
           variant="alert"

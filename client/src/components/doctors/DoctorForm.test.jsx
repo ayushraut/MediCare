@@ -1,7 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import DoctorForm from "./DoctorForm";
 
-test("filters digits from doctor names and non-digits from mobile numbers", () => {
+test("filters digits from doctor names and non-digits from mobile numbers", async () => {
   const onSubmit = jest.fn();
   render(<DoctorForm onSubmit={onSubmit} submitText="Add Doctor" />);
 
@@ -23,10 +23,12 @@ test("filters digits from doctor names and non-digits from mobile numbers", () =
   expect(screen.getByLabelText(/Mobile/)).toHaveValue("9876543210");
 
   fireEvent.click(screen.getByRole("button", { name: "Add Doctor" }));
-  expect(onSubmit).toHaveBeenCalledWith({
-    drName: "Anita",
-    drSurname: "Shah",
-    drMobile: "9876543210",
-    drEmail: "anita@example.com",
+  await waitFor(() => {
+    expect(onSubmit).toHaveBeenCalledWith({
+      drName: "Anita",
+      drSurname: "Shah",
+      drMobile: "9876543210",
+      drEmail: "anita@example.com",
+    });
   });
 });

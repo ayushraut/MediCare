@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useFormik } from "formik";
 import { Link } from "react-router-dom";
 import { createWard, deleteWard, getWards } from "../api/wardApi";
 import AppModal from "../components/common/AppModal";
@@ -8,9 +9,7 @@ const wardTypes = ["General", "ICU", "Maternity", "Pediatric", "Emergency", "Oth
 
 export default function WardPage() {
   const [wards, setWards] = useState([]);
-  const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [deletingWard, setDeletingWard] = useState("");
   const [wardToDelete, setWardToDelete] = useState(null);
   const [deleteError, setDeleteError] = useState("");
@@ -33,25 +32,24 @@ export default function WardPage() {
     loadWards();
   }, []);
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    try {
-      setSaving(true);
-      setError("");
-      await createWard({ ...form, bedCount: Number(form.bedCount) });
-      setForm(initialForm);
-      await loadWards();
-    } catch (requestError) {
-      setError(requestError.response?.data?.message || "Failed to create ward");
-    } finally {
-      setSaving(false);
-    }
-  };
+  const formik = useFormik({
+    initialValues: initialForm,
+    onSubmit: async (values, { resetForm }) => {
+      try {
+        setError("");
+        await createWard({ ...values, bedCount: Number(values.bedCount) });
+        resetForm();
+        await loadWards();
+      } catch (requestError) {
+        setError(requestError.response?.data?.message || "Failed to create ward");
+      }
+    },
+  });
 
   const handleDeleteWard = async (ward) => {
     try {
-      setDeletingWard(ward._id);
       setError("");
+      setDeletingWard(ward._id);
       await deleteWard(ward._id);
       setWardToDelete(null);
       await loadWards();
@@ -77,15 +75,16 @@ export default function WardPage() {
       <section className="card mb-4" aria-label="Create ward">
         <div className="card-body">
           <h5 className="mb-3">Create a ward</h5>
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={formik.handleSubmit}>
             <div className="row g-3 align-items-end">
               <div className="col-md-3">
                 <label className="form-label" htmlFor="ward-name">Ward name</label>
                 <input
                   id="ward-name"
+                  name="name"
                   className="form-control"
-                  value={form.name}
-                  onChange={(event) => setForm({ ...form, name: event.target.value })}
+                  value={formik.values.name}
+                  onChange={formik.handleChange}
                   required
                 />
               </div>
@@ -93,9 +92,10 @@ export default function WardPage() {
                 <label className="form-label" htmlFor="ward-type">Ward type</label>
                 <select
                   id="ward-type"
+                  name="wardType"
                   className="form-select"
-                  value={form.wardType}
-                  onChange={(event) => setForm({ ...form, wardType: event.target.value })}
+                  value={formik.values.wardType}
+                  onChange={formik.handleChange}
                 >
                   {wardTypes.map((type) => <option key={type}>{type}</option>)}
                 </select>
@@ -104,9 +104,10 @@ export default function WardPage() {
                 <label className="form-label" htmlFor="ward-floor">Floor / location</label>
                 <input
                   id="ward-floor"
+                  name="floor"
                   className="form-control"
-                  value={form.floor}
-                  onChange={(event) => setForm({ ...form, floor: event.target.value })}
+                  value={formik.values.floor}
+                  onChange={formik.handleChange}
                   required
                 />
               </div>
@@ -114,18 +115,19 @@ export default function WardPage() {
                 <label className="form-label" htmlFor="ward-beds">Number of beds</label>
                 <input
                   id="ward-beds"
+                  name="bedCount"
                   className="form-control"
                   type="number"
                   min="1"
                   max="200"
-                  value={form.bedCount}
-                  onChange={(event) => setForm({ ...form, bedCount: event.target.value })}
+                  value={formik.values.bedCount}
+                  onChange={formik.handleChange}
                   required
                 />
               </div>
               <div className="col-md-2">
-                <button className="btn btn-brand w-100" type="submit" disabled={saving}>
-                  {saving ? "Creating..." : "Create Ward"}
+                <button className="btn btn-brand w-100" type="submit" disabled={formik.isSubmitting}>
+                  {formik.isSubmitting ? "Creating..." : "Create Ward"}
                 </button>
               </div>
             </div>

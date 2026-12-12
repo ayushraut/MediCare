@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useFormik } from "formik";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import api from "../api/axios";
 import PatientHeader from "../components/patients/PatientHeader";
@@ -18,8 +19,6 @@ export default function PatientDetailPage() {
 
   const [patient, setPatient] = useState(null);
   const [doctors, setDoctors] = useState([]);
-  const [selectedDoctor, setSelectedDoctor] = useState("");
-  const [emergencyCase, setEmergencyCase] = useState(false);
   const [medications, setMedications] = useState([]);
   const [tab, setTab] = useState(location.state?.tab === "doctors" ? "doctors" : "medications");
   const [error, setError] = useState("");
@@ -57,22 +56,23 @@ export default function PatientDetailPage() {
     // eslint-disable-next-line
   }, [id]);
 
-  const handleAddDoctor = async (event) => {
-    event.preventDefault();
-    if (!selectedDoctor || !emergencyCase) return;
-    try {
-      setSavingDoctor(true);
-      setDoctorError("");
-      const res = await addDoctorToPatient(id, selectedDoctor, emergencyCase);
-      setPatient(res.data);
-      setSelectedDoctor("");
-      setEmergencyCase(false);
-    } catch (err) {
-      setDoctorError(err.response?.data?.message || "Failed to assign doctor");
-    } finally {
-      setSavingDoctor(false);
-    }
-  };
+  const doctorAssignmentForm = useFormik({
+    initialValues: { selectedDoctor: "", emergencyCase: false },
+    onSubmit: async (values, { resetForm }) => {
+      if (!values.selectedDoctor || !values.emergencyCase) return;
+      try {
+        setSavingDoctor(true);
+        setDoctorError("");
+        const res = await addDoctorToPatient(id, values.selectedDoctor, values.emergencyCase);
+        setPatient(res.data);
+        resetForm();
+      } catch (err) {
+        setDoctorError(err.response?.data?.message || "Failed to assign doctor");
+      } finally {
+        setSavingDoctor(false);
+      }
+    },
+  });
 
   const handleRemoveDoctor = async (doctorId) => {
     try {
@@ -173,10 +173,10 @@ export default function PatientDetailPage() {
                   id="emergency-case"
                   className="form-check-input"
                   type="checkbox"
-                  checked={emergencyCase}
+                  checked={doctorAssignmentForm.values.emergencyCase}
                   onChange={(event) => {
-                    setEmergencyCase(event.target.checked);
-                    setSelectedDoctor("");
+                    doctorAssignmentForm.setFieldValue("emergencyCase", event.target.checked);
+                    doctorAssignmentForm.setFieldValue("selectedDoctor", "");
                   }}
                   disabled={savingDoctor}
                 />
@@ -184,13 +184,14 @@ export default function PatientDetailPage() {
                   Emergency case — assign a doctor immediately
                 </label>
               </div>
-              {emergencyCase ? (
-                <form className="doctor-assignment-form d-flex flex-column flex-sm-row gap-2 mb-4" onSubmit={handleAddDoctor}>
+              {doctorAssignmentForm.values.emergencyCase ? (
+                <form className="doctor-assignment-form d-flex flex-column flex-sm-row gap-2 mb-4" onSubmit={doctorAssignmentForm.handleSubmit}>
                   <select
                     className="form-select doctor-assignment-select"
                     aria-label="Select a doctor"
-                    value={selectedDoctor}
-                    onChange={(event) => setSelectedDoctor(event.target.value)}
+                    value={doctorAssignmentForm.values.selectedDoctor}
+                    onChange={doctorAssignmentForm.handleChange}
+                    name="selectedDoctor"
                     disabled={savingDoctor}
                     required
                   >
@@ -203,7 +204,7 @@ export default function PatientDetailPage() {
                         </option>
                       ))}
                   </select>
-                  <button className="btn btn-brand doctor-assignment-submit" type="submit" disabled={!selectedDoctor || savingDoctor}>
+                  <button className="btn btn-brand doctor-assignment-submit" type="submit" disabled={!doctorAssignmentForm.values.selectedDoctor || savingDoctor}>
                     {savingDoctor ? "Saving..." : "Assign Emergency Doctor"}
                   </button>
                 </form>

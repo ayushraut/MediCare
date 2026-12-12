@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useFormik } from "formik";
 import { Link } from "react-router-dom";
 import {
   assignPatientToBed,
@@ -10,8 +11,6 @@ import {
 export default function WardAdmissionPanel({ patient }) {
   const [wards, setWards] = useState([]);
   const [admission, setAdmission] = useState(null);
-  const [selectedWard, setSelectedWard] = useState("");
-  const [selectedBed, setSelectedBed] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -39,26 +38,27 @@ export default function WardAdmissionPanel({ patient }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [patient._id]);
 
-  const availableBeds = useMemo(() => {
-    const ward = wards.find((item) => item._id === selectedWard);
-    return ward?.beds.filter((bed) => !bed.admission) || [];
-  }, [wards, selectedWard]);
+  const formik = useFormik({
+    initialValues: { selectedWard: "", selectedBed: "" },
+    onSubmit: async (values, { resetForm }) => {
+      try {
+        setSaving(true);
+        setError("");
+        await assignPatientToBed(patient._id, values.selectedWard, values.selectedBed);
+        resetForm();
+        await load();
+      } catch (requestError) {
+        setError(requestError.response?.data?.message || "Failed to assign bed");
+      } finally {
+        setSaving(false);
+      }
+    },
+  });
 
-  const handleAssign = async (event) => {
-    event.preventDefault();
-    try {
-      setSaving(true);
-      setError("");
-      await assignPatientToBed(patient._id, selectedWard, selectedBed);
-      setSelectedWard("");
-      setSelectedBed("");
-      await load();
-    } catch (requestError) {
-      setError(requestError.response?.data?.message || "Failed to assign bed");
-    } finally {
-      setSaving(false);
-    }
-  };
+  const availableBeds = useMemo(() => {
+    const ward = wards.find((item) => item._id === formik.values.selectedWard);
+    return ward?.beds.filter((bed) => !bed.admission) || [];
+  }, [wards, formik.values.selectedWard]);
 
   const handleDischarge = async () => {
     try {
@@ -100,21 +100,22 @@ export default function WardAdmissionPanel({ patient }) {
           </div>
         </div>
       ) : (
-        <form onSubmit={handleAssign}>
+        <form onSubmit={formik.handleSubmit}>
           <p className="text-muted">This patient is not currently admitted to a ward.</p>
           <div className="row g-3 align-items-end">
             <div className="col-md-5">
               <label className="form-label" htmlFor="admission-ward">Ward</label>
               <select
                 id="admission-ward"
+                name="selectedWard"
                 className="form-select"
-                value={selectedWard}
+                value={formik.values.selectedWard}
                 onChange={(event) => {
-                  setSelectedWard(event.target.value);
-                  setSelectedBed("");
+                  formik.setFieldValue("selectedWard", event.target.value);
+                  formik.setFieldValue("selectedBed", "");
                 }}
                 required
-                disabled={saving}
+                disabled={saving || formik.isSubmitting}
               >
                 <option value="">Select a ward</option>
                 {wards.map((ward) => {
@@ -131,18 +132,19 @@ export default function WardAdmissionPanel({ patient }) {
               <label className="form-label" htmlFor="admission-bed">Available bed</label>
               <select
                 id="admission-bed"
+                name="selectedBed"
                 className="form-select"
-                value={selectedBed}
-                onChange={(event) => setSelectedBed(event.target.value)}
+                value={formik.values.selectedBed}
+                onChange={formik.handleChange}
                 required
-                disabled={!selectedWard || saving}
+                disabled={!formik.values.selectedWard || saving || formik.isSubmitting}
               >
                 <option value="">Select a bed</option>
                 {availableBeds.map((bed) => <option key={bed._id} value={bed._id}>{bed.bedNumber}</option>)}
               </select>
             </div>
             <div className="col-md-3">
-              <button type="submit" className="btn btn-brand w-100" disabled={!selectedBed || saving}>
+              <button type="submit" className="btn btn-brand w-100" disabled={!formik.values.selectedBed || saving || formik.isSubmitting}>
                 {saving ? "Saving..." : "Admit to Bed"}
               </button>
             </div>

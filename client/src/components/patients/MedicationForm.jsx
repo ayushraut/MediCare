@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Formik, Form } from "formik";
+import { FormikProvider, useFormik } from "formik";
 import * as Yup from "yup";
 import FormField from "../common/FormField";
 import api from "../../api/axios";
@@ -38,47 +38,47 @@ export default function MedicationForm({ patient, onAdded }) {
     }
   };
 
+  const formik = useFormik({
+    initialValues: {
+      medicineName: "", dosage: "", frequency: "", startDate: "", endDate: "", notes: "",
+    },
+    validationSchema: schema,
+    onSubmit: handleSubmit,
+  });
+
   return (
     <>
-      <Formik
-        initialValues={{
-          medicineName: "", dosage: "", frequency: "", startDate: "", endDate: "", notes: "",
-        }}
-        validationSchema={schema}
-        onSubmit={handleSubmit}
-      >
-        {({ isSubmitting }) => (
-          <Form noValidate>
-            <div className="row">
-              <FormField className="col-md-6 mb-3" label="Medicine Name *" name="medicineName" type="text" />
-              <FormField className="col-md-3 mb-3" label="Dosage * (500mg)" name="dosage" type="text" />
-              <FormField
-                className="col-md-3 mb-3"
-                label="Frequency *"
-                name="frequency"
-                options={["Once a day", "Twice a day", "Thrice a day", "Every 6 hours", "As needed"]}
-              />
-              <FormField
-                className={show("endDate") ? "col-md-6 mb-3" : "col-12 mb-3"}
-                label="Start Date *"
-                name="startDate"
-                type="date"
-              />
-              {show("endDate") && (
-                <FormField className="col-md-6 mb-3" label="End Date" name="endDate" type="date" />
-              )}
-              {show("notes") && (
-                <FormField className="col-12 mb-3" label="Notes" name="notes" as="textarea" rows={3} />
-              )}
-            </div>
+      <FormikProvider value={formik}>
+        <form onSubmit={formik.handleSubmit} noValidate>
+          <div className="row">
+            <FormField className="col-md-6 mb-3" label="Medicine Name *" name="medicineName" type="text" />
+            <FormField className="col-md-3 mb-3" label="Dosage * (500mg)" name="dosage" type="text" />
+            <FormField
+              className="col-md-3 mb-3"
+              label="Frequency *"
+              name="frequency"
+              options={["Once a day", "Twice a day", "Thrice a day", "Every 6 hours", "As needed"]}
+            />
+            <FormField
+              className={show("endDate") ? "col-md-6 mb-3" : "col-12 mb-3"}
+              label="Start Date *"
+              name="startDate"
+              type="date"
+            />
+            {show("endDate") && (
+              <FormField className="col-md-6 mb-3" label="End Date" name="endDate" type="date" />
+            )}
+            {show("notes") && (
+              <FormField className="col-12 mb-3" label="Notes" name="notes" as="textarea" rows={3} />
+            )}
+          </div>
 
-            <button type="submit" className="btn btn-brand" disabled={isSubmitting}>
-              {isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
-              <i className="bi bi-capsule me-1"></i>Add Medication
-            </button>
-          </Form>
-        )}
-      </Formik>
+          <button type="submit" className="btn btn-brand" disabled={formik.isSubmitting}>
+            {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
+            <i className="bi bi-capsule me-1"></i>Add Medication
+          </button>
+        </form>
+      </FormikProvider>
       {dialog && (
         <AppModal
           variant="alert"

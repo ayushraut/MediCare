@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useFormik } from "formik";
 import AppModal from "../components/common/AppModal";
 import api from "../api/axios";
 import {
@@ -16,18 +17,12 @@ const formatDate = (date) => new Date(date).toLocaleDateString("en-IN");
 const formatMoney = (paise) => currency.format(paise / 100);
 
 export default function PharmacyPage() {
-  const [searchFilters, setSearchFilters] = useState({
-    givenName: "",
-    familyName: "",
-    barcode: "",
-  });
   const [patients, setPatients] = useState([]);
   const [patient, setPatient] = useState(null);
   const [medications, setMedications] = useState([]);
   const [bills, setBills] = useState([]);
   const [selectedBill, setSelectedBill] = useState(null);
   const [selectedItems, setSelectedItems] = useState({});
-  const [searching, setSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [loadingPatientData, setLoadingPatientData] = useState(false);
   const [creatingBill, setCreatingBill] = useState(false);
@@ -86,10 +81,9 @@ export default function PharmacyPage() {
     const price = Number(item.unitPrice);
     return Number.isInteger(quantity) && quantity > 0 && item.unitPrice !== "" && Number.isFinite(price) && price >= 0;
   });
-  const handleSearch = async (event) => {
-    event.preventDefault();
+  const handleSearch = async (values) => {
     const filters = Object.fromEntries(
-      Object.entries(searchFilters)
+      Object.entries(values)
         .map(([field, value]) => [field, value.trim()])
         .filter(([, value]) => value)
     );
@@ -98,7 +92,6 @@ export default function PharmacyPage() {
       return;
     }
     try {
-      setSearching(true);
       setError("");
       setPatients([]);
       const response = await searchPharmacyPatients(filters);
@@ -108,10 +101,13 @@ export default function PharmacyPage() {
       setPatients([]);
       setError(requestError.response?.data?.message || "Could not search patients");
       setHasSearched(false);
-    } finally {
-      setSearching(false);
     }
   };
+
+  const formik = useFormik({
+    initialValues: { givenName: "", familyName: "", barcode: "" },
+    onSubmit: handleSearch,
+  });
 
   const handleSelectPatient = (selectedPatient) => {
     setPatient(selectedPatient);
@@ -121,7 +117,7 @@ export default function PharmacyPage() {
     setSelectedItems({});
     setPatients([]);
     setHasSearched(false);
-    setSearchFilters({ givenName: "", familyName: "", barcode: "" });
+    formik.resetForm();
   };
 
   const toggleMedication = (medicationId) => {
@@ -175,15 +171,16 @@ export default function PharmacyPage() {
 
       <section className="card mb-4 pharmacy-no-print" aria-label="Find patient">
         <div className="card-body">
-          <form className="row g-3 align-items-end" onSubmit={handleSearch}>
+          <form className="row g-3 align-items-end" onSubmit={formik.handleSubmit}>
             <div className="col-md-4">
               <label className="form-label" htmlFor="pharmacy-first-name">First name</label>
               <input
                 id="pharmacy-first-name"
+                name="givenName"
                 className="form-control"
-                value={searchFilters.givenName}
+                value={formik.values.givenName}
                 onChange={(event) => {
-                  setSearchFilters({ ...searchFilters, givenName: event.target.value });
+                  formik.handleChange(event);
                   setPatients([]);
                   setHasSearched(false);
                   setError("");
@@ -194,10 +191,11 @@ export default function PharmacyPage() {
               <label className="form-label" htmlFor="pharmacy-last-name">Last name</label>
               <input
                 id="pharmacy-last-name"
+                name="familyName"
                 className="form-control"
-                value={searchFilters.familyName}
+                value={formik.values.familyName}
                 onChange={(event) => {
-                  setSearchFilters({ ...searchFilters, familyName: event.target.value });
+                  formik.handleChange(event);
                   setPatients([]);
                   setHasSearched(false);
                   setError("");
@@ -208,10 +206,11 @@ export default function PharmacyPage() {
               <label className="form-label" htmlFor="pharmacy-barcode">Patient barcode</label>
               <input
                 id="pharmacy-barcode"
+                name="barcode"
                 className="form-control"
-                value={searchFilters.barcode}
+                value={formik.values.barcode}
                 onChange={(event) => {
-                  setSearchFilters({ ...searchFilters, barcode: event.target.value });
+                  formik.handleChange(event);
                   setPatients([]);
                   setHasSearched(false);
                   setError("");
@@ -219,8 +218,8 @@ export default function PharmacyPage() {
               />
             </div>
             <div className="col-12 d-flex justify-content-end">
-              <button type="submit" className="btn btn-brand" disabled={searching}>
-                {searching ? "Searching..." : "Find Patient"}
+              <button type="submit" className="btn btn-brand" disabled={formik.isSubmitting}>
+                {formik.isSubmitting ? "Searching..." : "Find Patient"}
               </button>
             </div>
           </form>
@@ -241,7 +240,7 @@ export default function PharmacyPage() {
               ))}
             </div>
           )}
-          {!searching && hasSearched && patients.length === 0 && !error && (
+          {!formik.isSubmitting && hasSearched && patients.length === 0 && !error && (
             <p className="text-muted mt-3 mb-0">No matching patients found.</p>
           )}
         </div>
