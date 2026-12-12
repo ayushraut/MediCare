@@ -83,4 +83,4 @@ Direct doctor assignment on a patient profile is reserved for emergency cases. F
 
 ## Application dialogs
 
-Use `src/Components/AppModal.jsx` for confirmation and alert dialogs instead of native browser dialogs. Confirmation dialogs use `variant="confirm"` with `onConfirm` and `onCancel`; message dialogs use `variant="alert"` with `onClose`.
+Use `src/components/common/AppModal.jsx` for confirmation and alert dialogs instead of native browser dialogs. Confirmation dialogs use `variant="confirm"` with `onConfirm` and `onCancel`; message dialogs use `variant="alert"` with `onClose`.

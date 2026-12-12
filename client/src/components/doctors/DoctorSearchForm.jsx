@@ -1,6 +1,6 @@
 import { Formik, Form } from "formik";
-import FormField from "./FormField";
-import { onlyAlphabets, onlyNumbers } from "../Utils/inputFilters";
+import FormField from "../common/FormField";
+import { onlyAlphabets, onlyNumbers } from "../../utils/inputFilters";
 
 const initialValues = {
   drName: "",

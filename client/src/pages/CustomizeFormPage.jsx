@@ -1,7 +1,7 @@
 import { Link, useParams, Navigate } from "react-router-dom";
 import { FORM_FIELDS } from "../config/fieldConfig";
 import { useFieldConfig } from "../context/FieldConfigContext";
-import BackButton from "../Components/BackButton";
+import BackButton from "../components/common/BackButton";
 
 // kuthe preview karaycha
 const PREVIEW = {

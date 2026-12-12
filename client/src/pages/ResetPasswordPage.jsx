@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import FormField from "../Components/FormField";
+import FormField from "../components/common/FormField";
 import api from "../api/axios";
-import { onlyNumbers } from "../Utils/inputFilters";
+import { onlyNumbers } from "../utils/inputFilters";
 
 const schema = Yup.object({
   email: Yup.string().trim().email("Enter a valid email").required("Email is required"),

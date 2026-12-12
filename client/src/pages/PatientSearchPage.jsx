@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api/axios";
-import PatientSearchForm from "../Components/PatientSearchForm";
-import PatientList from "../Components/PatientList";
-import Pagination from "../Components/Pagination";
+import PatientSearchForm from "../components/patients/PatientSearchForm";
+import PatientList from "../components/patients/PatientList";
+import Pagination from "../components/common/Pagination";
 
 const LIMIT = 10;
 

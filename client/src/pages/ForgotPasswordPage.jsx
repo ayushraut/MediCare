@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
 import { Link, useNavigate } from "react-router-dom";
-import FormField from "../Components/FormField";
+import FormField from "../components/common/FormField";
 import api from "../api/axios";
 
 const schema = Yup.object({

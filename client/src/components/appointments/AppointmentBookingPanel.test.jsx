@@ -3,18 +3,18 @@ import {
   bookAppointment,
   getDoctorAvailability,
   getPatientAppointments,
-} from "../api/appointmentApi";
-import { getDoctors } from "../api/doctorApi";
+} from "../../api/appointmentApi";
+import { getDoctors } from "../../api/doctorApi";
 import AppointmentBookingPanel from "./AppointmentBookingPanel";
 
-jest.mock("../api/appointmentApi", () => ({
+jest.mock("../../api/appointmentApi", () => ({
   bookAppointment: jest.fn(),
   cancelAppointment: jest.fn(),
   getDoctorAvailability: jest.fn(),
   getPatientAppointments: jest.fn(),
 }));
 
-jest.mock("../api/doctorApi", () => ({ getDoctors: jest.fn() }));
+jest.mock("../../api/doctorApi", () => ({ getDoctors: jest.fn() }));
 
 const doctor = { _id: "doctor-1", drName: "Anita", drSurname: "Shah" };
 

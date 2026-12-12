@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import AppModal from "./AppModal";
-import { getDoctors } from "../api/doctorApi";
+import AppModal from "../common/AppModal";
+import { getDoctors } from "../../api/doctorApi";
 import {
   bookAppointment,
   cancelAppointment,
   getDoctorAvailability,
   getPatientAppointments,
-} from "../api/appointmentApi";
+} from "../../api/appointmentApi";
 
 const getMonthKey = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;

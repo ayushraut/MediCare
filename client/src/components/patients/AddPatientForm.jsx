@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
-import FormField from "./FormField";
-import api from "../api/axios";
-import { onlyNumbers, onlyAlphabets } from "../Utils/inputFilters";
-import AppModal from "./AppModal";
+import FormField from "../common/FormField";
+import api from "../../api/axios";
+import { onlyNumbers, onlyAlphabets } from "../../utils/inputFilters";
+import AppModal from "../common/AppModal";
 
 const schema = Yup.object({
   givenName: Yup.string().trim().required("Given name required"),

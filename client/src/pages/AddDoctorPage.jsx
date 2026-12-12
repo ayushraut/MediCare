@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import DoctorForm from "../Components/DoctorForm";
-import BackButton from "../Components/BackButton";
+import DoctorForm from "../components/doctors/DoctorForm";
+import BackButton from "../components/common/BackButton";
 import { createDoctor } from "../api/doctorApi";
 
 export default function AddDoctorPage() {

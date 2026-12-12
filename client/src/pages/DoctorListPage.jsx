@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { getDoctors, deleteDoctor } from "../api/doctorApi";
-import DoctorSearchForm from "../Components/DoctorSearchForm";
-import BackButton from "../Components/BackButton";
-import AppModal from "../Components/AppModal";
+import DoctorSearchForm from "../components/doctors/DoctorSearchForm";
+import BackButton from "../components/common/BackButton";
+import AppModal from "../components/common/AppModal";
 
 export default function DoctorListPage() {
   const [doctors, setDoctors] = useState([]);

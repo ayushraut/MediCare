@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import AddPatientForm from "../Components/AddPatientForm";
-import BackButton from "../Components/BackButton";
+import AddPatientForm from "../components/patients/AddPatientForm";
+import BackButton from "../components/common/BackButton";
 
 export default function AddPatientPage() {
     const navigate = useNavigate();

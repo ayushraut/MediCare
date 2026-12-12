@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import api from "../api/axios";
-import PatientHeader from "../Components/PatientHeader";
-import MedicationForm from "../Components/MedicationForm";
-import MedicationList from "../Components/MedicationList";
-import BackButton from "../Components/BackButton";
-import AppModal from "../Components/AppModal";
+import PatientHeader from "../components/patients/PatientHeader";
+import MedicationForm from "../components/patients/MedicationForm";
+import MedicationList from "../components/patients/MedicationList";
+import BackButton from "../components/common/BackButton";
+import AppModal from "../components/common/AppModal";
 import { getDoctors } from "../api/doctorApi";
 import { addDoctorToPatient, removeDoctorFromPatient } from "../api/patientApi";
-import WardAdmissionPanel from "../Components/WardAdmissionPanel";
-import AppointmentBookingPanel from "../Components/AppointmentBookingPanel";
+import WardAdmissionPanel from "../components/wards/WardAdmissionPanel";
+import AppointmentBookingPanel from "../components/appointments/AppointmentBookingPanel";
 
 export default function PatientDetailPage() {
   const { id } = useParams();

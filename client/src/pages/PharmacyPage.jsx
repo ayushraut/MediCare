@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import AppModal from "../Components/AppModal";
+import AppModal from "../components/common/AppModal";
 import api from "../api/axios";
 import {
   createPharmacyBill,

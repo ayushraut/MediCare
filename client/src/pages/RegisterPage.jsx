@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import FormField from "../Components/FormField";
+import FormField from "../components/common/FormField";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 

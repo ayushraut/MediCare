@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { createWard, deleteWard, getWards } from "../api/wardApi";
-import AppModal from "../Components/AppModal";
+import AppModal from "../components/common/AppModal";
 
 const initialForm = { name: "", wardType: "General", floor: "", bedCount: "10" };
 const wardTypes = ["General", "ICU", "Maternity", "Pediatric", "Emergency", "Other"];

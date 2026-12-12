@@ -1,10 +1,10 @@
 import { useState } from "react";
 import api from "../api/axios";
-import PatientSearchForm from "../Components/PatientSearchForm";
-import PatientList from "../Components/PatientList";
-import AddPatientForm from "../Components/AddPatientForm";
-import MedicationForm from "../Components/MedicationForm";
-import MedicationList from "../Components/MedicationList";
+import PatientSearchForm from "../components/patients/PatientSearchForm";
+import PatientList from "../components/patients/PatientList";
+import AddPatientForm from "../components/patients/AddPatientForm";
+import MedicationForm from "../components/patients/MedicationForm";
+import MedicationList from "../components/patients/MedicationList";
 
 export default function PatientPage() {
   const [patients, setPatients] = useState([]);

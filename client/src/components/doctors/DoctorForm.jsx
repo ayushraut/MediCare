@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { onlyAlphabets, onlyNumbers } from "../Utils/inputFilters";
+import { onlyAlphabets, onlyNumbers } from "../../utils/inputFilters";
 
 const empty = { drName: "", drSurname: "", drMobile: "", drEmail: "" };
 

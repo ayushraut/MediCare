@@ -1,7 +1,7 @@
 import { Formik, Form } from "formik";
-import FormField from "./FormField";
-import { useFieldConfig } from "../context/FieldConfigContext";
-import { onlyNumbers, onlyAlphabets } from "../Utils/inputFilters";
+import FormField from "../common/FormField";
+import { useFieldConfig } from "../../context/FieldConfigContext";
+import { onlyNumbers, onlyAlphabets } from "../../utils/inputFilters";
 
 const initialValues = {
   barcode: "", givenName: "", familyName: "", sex: "", birthDate: "", mobile: "",

@@ -5,7 +5,7 @@ import {
   dischargePatient,
   getPatientAdmission,
   getWards,
-} from "../api/wardApi";
+} from "../../api/wardApi";
 
 export default function WardAdmissionPanel({ patient }) {
   const [wards, setWards] = useState([]);

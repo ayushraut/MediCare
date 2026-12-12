@@ -1,7 +1,7 @@
 import { useState } from "react";
-import api from "../api/axios";
-import Pagination from "../Components/Pagination.jsx";
-import AppModal from "./AppModal";
+import api from "../../api/axios";
+import Pagination from "../common/Pagination";
+import AppModal from "../common/AppModal";
 
 const LIMIT = 10;
 

@@ -1,6 +1,6 @@
 import { Routes, Route, Link } from "react-router-dom";
-import Layout from "./Components/Layout";
-import ProtectedRoute from "./Components/ProtectedRoute";
+import Layout from "./components/common/Layout";
+import ProtectedRoute from "./components/common/ProtectedRoute";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import HomePage from "./pages/HomePage";
