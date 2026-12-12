@@ -19,7 +19,7 @@ import EditDoctorPage from "./pages/EditDoctorPage";
 import WardPage from "./pages/WardPage";
 import PharmacyPage from "./pages/PharmacyPage";
 
-function NotFound() {
+const NotFound = () => {
   return (
     <div className="text-center py-5">
       <h2>404 - Page not found</h2>
@@ -28,7 +28,7 @@ function NotFound() {
   );
 }
 
-function App() {
+const App = () => {
   return (
     <Routes>
       {/* Public */}

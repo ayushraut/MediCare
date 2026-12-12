@@ -9,7 +9,7 @@ const initialValues = {
   barcode: "", givenName: "", familyName: "", sex: "", birthDate: "", mobile: "",
 };
 
-function PatientSearchForm({ onSearch, onClear }) {
+const PatientSearchForm = ({ onSearch, onClear }) => {
   const { isVisible } = useFieldConfig();
   const show = (name) => isVisible("search", name);
 

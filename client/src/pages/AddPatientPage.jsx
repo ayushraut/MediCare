@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import AddPatientForm from "../components/patients/AddPatientForm";
 import BackButton from "../components/common/BackButton";
 
-function AddPatientPage() {
+const AddPatientPage = () => {
     const navigate = useNavigate();
 
     return (

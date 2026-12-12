@@ -9,7 +9,7 @@ import {
   getWards,
 } from "../../api/wardApi";
 
-function WardAdmissionPanel({ patient }) {
+const WardAdmissionPanel = ({ patient }) => {
   const [wards, setWards] = useState([]);
   const [admission, setAdmission] = useState(null);
   const [loading, setLoading] = useState(true);

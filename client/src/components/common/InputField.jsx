@@ -1,6 +1,6 @@
 import { useField } from "formik";
 
-function InputField({
+const InputField = ({
   label,
   name,
   type = "text",
@@ -12,7 +12,7 @@ function InputField({
   inputClassName = "",
   labelClassName,
   ...props
-}) {
+}) => {
   const [field, meta, helpers] = useField(name);
   const inputId = id || name;
   const invalid = meta.touched && Boolean(meta.error);

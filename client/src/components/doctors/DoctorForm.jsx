@@ -5,7 +5,7 @@ import { onlyAlphabets, onlyNumbers } from "../../utils/inputFilters";
 
 const empty = { drName: "", drSurname: "", drMobile: "", drEmail: "" };
 
-function DoctorForm({ initialData, onSubmit, loading, submitText }) {
+const DoctorForm = ({ initialData, onSubmit, loading, submitText }) => {
   const formik = useFormik({
     initialValues: { ...empty, ...initialData },
     enableReinitialize: true,

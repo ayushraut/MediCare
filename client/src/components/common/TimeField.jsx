@@ -1,6 +1,6 @@
 import InputField from "./InputField";
 
-function TimeField(props) {
+const TimeField = (props) => {
   return <InputField {...props} type="time" />;
 }
 

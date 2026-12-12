@@ -9,7 +9,7 @@ const initialValues = {
   drEmail: "",
 };
 
-function DoctorSearchForm({ onSearch, onClear }) {
+const DoctorSearchForm = ({ onSearch, onClear }) => {
   const formik = useFormik({
     initialValues,
     onSubmit: onSearch,

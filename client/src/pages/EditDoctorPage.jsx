@@ -4,7 +4,7 @@ import DoctorForm from "../components/doctors/DoctorForm";
 import BackButton from "../components/common/BackButton";
 import { getDoctorById, updateDoctor } from "../api/doctorApi";
 
-function EditDoctorPage() {
+const EditDoctorPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [doctor, setDoctor] = useState(null);

@@ -9,7 +9,7 @@ const actions = [
   { title: "Pharmacy", text: "Create and print patient medicine bills", icon: "bi-capsule", to: "/pharmacy" },
   { title: "Customize", text: "Show or hide form fields", icon: "bi-sliders", to: "/customize" },
 ];
-function HomePage() {
+const HomePage = () => {
   const { user } = useAuth();
   const firstName = user?.name?.split(" ")[0];
 

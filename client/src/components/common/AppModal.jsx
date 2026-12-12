@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-function AppModal({
+const AppModal = ({
   variant = "confirm",
   tone = "danger",
   title,
@@ -12,7 +12,7 @@ function AppModal({
   onConfirm,
   onCancel,
   onClose,
-}) {
+}) => {
   const titleId = useId();
   const isConfirmation = variant === "confirm";
   const close = onCancel || onClose;

@@ -1,7 +1,7 @@
 import { Outlet, Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
-function Layout() {
+const Layout = () => {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
 

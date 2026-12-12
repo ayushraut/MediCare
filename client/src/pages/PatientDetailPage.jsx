@@ -14,7 +14,7 @@ import { addDoctorToPatient, removeDoctorFromPatient } from "../api/patientApi";
 import WardAdmissionPanel from "../components/wards/WardAdmissionPanel";
 import AppointmentBookingPanel from "../components/appointments/AppointmentBookingPanel";
 
-function PatientDetailPage() {
+const PatientDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();

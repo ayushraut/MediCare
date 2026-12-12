@@ -5,7 +5,7 @@ import AppModal from "../common/AppModal";
 
 const LIMIT = 10;
 
-function MedicationList({ medications, onDeleted }) {
+const MedicationList = ({ medications, onDeleted }) => {
   const [page, setPage] = useState(1);
   const [toDelete, setToDelete] = useState(null); // delete karaychi medication
   const [deleting, setDeleting] = useState(false);

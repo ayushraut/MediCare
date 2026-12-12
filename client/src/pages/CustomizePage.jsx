@@ -4,7 +4,7 @@ import { FORM_FIELDS } from "../config/fieldConfig";
 import { useFieldConfig } from "../context/FieldConfigContext";
 import AppModal from "../components/common/AppModal";
 
-function CustomizePage() {
+const CustomizePage = () => {
   const { isVisible, resetAll } = useFieldConfig();
   const [showResetConfirmation, setShowResetConfirmation] = useState(false);
 

@@ -5,7 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import InputField from "../components/common/InputField";
 import api from "../api/axios";
 
-function ForgotPasswordPage() {
+const ForgotPasswordPage = () => {
   const navigate = useNavigate();
   const [error, setError] = useState("");
 

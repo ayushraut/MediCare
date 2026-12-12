@@ -22,7 +22,7 @@ const loadConfig = () => {
   }
 };
 
-export function FieldConfigProvider({ children }) {
+export const FieldConfigProvider = ({ children }) => {
   const [config, setConfig] = useState(loadConfig);
 
   const save = (next) => {

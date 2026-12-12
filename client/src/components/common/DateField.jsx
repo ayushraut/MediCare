@@ -1,6 +1,6 @@
 import InputField from "./InputField";
 
-function DateField(props) {
+const DateField = (props) => {
   return <InputField {...props} type="date" />;
 }
 

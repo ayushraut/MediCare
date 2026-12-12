@@ -1,4 +1,4 @@
-function Pagination({ page, totalPages, total, limit = 10, onPageChange }) {
+const Pagination = ({ page, totalPages, total, limit = 10, onPageChange }) => {
   if (total === 0) return null;
 
   const from = (page - 1) * limit + 1;

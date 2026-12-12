@@ -1,4 +1,4 @@
-function PatientHeader({ patient }) {
+const PatientHeader = ({ patient }) => {
   const initials = `${patient.givenName[0]}${patient.familyName[0]}`.toUpperCase();
 
   return (

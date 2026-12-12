@@ -29,7 +29,7 @@ const formatDate = (date) =>
     year: "numeric",
   });
 
-function AppointmentBookingPanel({ patientId }) {
+const AppointmentBookingPanel = ({ patientId }) => {
   const [doctors, setDoctors] = useState([]);
   const [appointments, setAppointments] = useState([]);
   const [month, setMonth] = useState(() => getMonthKey(new Date()));

@@ -6,7 +6,7 @@ import InputField from "../components/common/InputField";
 import api from "../api/axios";
 import { onlyNumbers } from "../utils/inputFilters";
 
-function ResetPasswordPage() {
+const ResetPasswordPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [error, setError] = useState("");

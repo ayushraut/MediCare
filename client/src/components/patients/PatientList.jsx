@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 
 const assignedDoctors = (patient) => (patient.doctors || []).filter(Boolean);
 
-function DoctorNames({ doctors }) {
+const DoctorNames = ({ doctors }) => {
   const activeDoctors = (doctors || []).filter(Boolean);
   if (!activeDoctors.length) return <span className="text-muted">None assigned</span>;
 
@@ -15,7 +15,7 @@ function DoctorNames({ doctors }) {
   );
 }
 
-function PatientList({ patients }) {
+const PatientList = ({ patients }) => {
   const navigate = useNavigate();
 
   if (!patients.length) {

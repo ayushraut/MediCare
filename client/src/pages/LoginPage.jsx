@@ -6,7 +6,7 @@ import InputField from "../components/common/InputField";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 
-function LoginPage() {
+const LoginPage = () => {
     const { user, login } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();

@@ -5,7 +5,7 @@ import DoctorSearchForm from "../components/doctors/DoctorSearchForm";
 import BackButton from "../components/common/BackButton";
 import AppModal from "../components/common/AppModal";
 
-function DoctorListPage() {
+const DoctorListPage = () => {
   const [doctors, setDoctors] = useState([]);
   const [filters, setFilters] = useState({});
   const [searched, setSearched] = useState(false);

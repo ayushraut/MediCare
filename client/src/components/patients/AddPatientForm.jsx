@@ -8,7 +8,7 @@ import api from "../../api/axios";
 import { onlyNumbers, onlyAlphabets } from "../../utils/inputFilters";
 import AppModal from "../common/AppModal";
 
-function AddPatientForm({ onSuccess, onCancel }) {
+const AddPatientForm = ({ onSuccess, onCancel }) => {
   const [dialog, setDialog] = useState(null);
 
   const handleSubmit = async (values, { resetForm, setSubmitting }) => {

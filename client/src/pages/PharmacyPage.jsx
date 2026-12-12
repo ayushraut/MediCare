@@ -17,7 +17,7 @@ const currency = new Intl.NumberFormat("en-IN", {
 const formatDate = (date) => new Date(date).toLocaleDateString("en-IN");
 const formatMoney = (paise) => currency.format(paise / 100);
 
-function PharmacyPage() {
+const PharmacyPage = () => {
   const [patients, setPatients] = useState([]);
   const [patient, setPatient] = useState(null);
   const [medications, setMedications] = useState([]);

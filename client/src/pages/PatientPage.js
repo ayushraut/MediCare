@@ -6,7 +6,7 @@ import AddPatientForm from "../components/patients/AddPatientForm";
 import MedicationForm from "../components/patients/MedicationForm";
 import MedicationList from "../components/patients/MedicationList";
 
-function PatientPage() {
+const PatientPage = () => {
   const [patients, setPatients] = useState([]);
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [medications, setMedications] = useState([]);
