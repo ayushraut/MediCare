@@ -136,7 +136,7 @@ const PharmacyPage = () => {
       const results = await searchPharmacyPatients(filters);
       setPatients(results);
       setHasSearched(true);
-      showSnackbar(t("patientSearchCompleted"));
+      showSnackbar(t("patientSearchResultsReady"));
     } catch (requestError) {
       setPatients([]);
       setError(requestError.response?.data?.message || t("searchFailed"));

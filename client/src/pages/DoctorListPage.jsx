@@ -31,7 +31,7 @@ const DoctorListPage = () => {
       await fetchDoctors();
       setFilters(values);
       setSearched(true);
-      showSnackbar(t("searchCompleted"));
+      showSnackbar(t("searchResultsReady"));
     } catch {
       setSearched(true);
     }

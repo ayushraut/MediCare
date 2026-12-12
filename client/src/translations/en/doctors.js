@@ -39,7 +39,7 @@ const translations = {
   "editSubmit": "Save Changes",
   "editFailed": "Could not update doctor",
   "editNotFound": "Doctor not found",
-  searchCompleted: "Doctor search completed.",
+  searchResultsReady: "Doctor search results are ready.",
   doctorAdded: "Doctor added successfully.",
   doctorUpdated: "Doctor updated successfully.",
   doctorRemoved: "Doctor deleted successfully.",

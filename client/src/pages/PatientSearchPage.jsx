@@ -35,7 +35,7 @@ const PatientSearchPage = () => {
       setPage(result.page);
       setLastValues(values);
       setSearched(true);
-      showSnackbar(t("patientSearchCompleted"));
+      showSnackbar(t("patientSearchResultsReady"));
     } catch {
       setPatients([]);
       setSearched(true);

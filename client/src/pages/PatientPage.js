@@ -30,7 +30,7 @@ const PatientPage = () => {
       setMedications([]);
       setShowAdd(false);
       setError("");
-      showSnackbar(t("patientSearchCompleted"));
+      showSnackbar(t("patientSearchResultsReady"));
     } catch (requestError) {
       setError(requestError.response?.data?.message || t("legacySearchFailed"));
     }

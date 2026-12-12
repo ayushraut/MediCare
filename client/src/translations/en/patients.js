@@ -113,7 +113,7 @@ const translations = {
   "legacyMedications": "Medications",
   "legacySearchFailed": "Could not search patients",
   "legacyMedicationsLoadFailed": "Could not load patient medications",
-  patientSearchCompleted: "Patient search completed.",
+  patientSearchResultsReady: "Patient search results are ready.",
   patientAdded: "Patient added successfully.",
   patientRemoved: "Patient removed successfully.",
   medicationAdded: "Medication added successfully.",

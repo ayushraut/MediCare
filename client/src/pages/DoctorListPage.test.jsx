@@ -54,7 +54,7 @@ test("filters doctors using all entered doctor fields", async () => {
   await waitFor(() => {
     expect(screen.getAllByRole("link", { name: /Edit Dr\./ })).toHaveLength(2);
   });
-  expect(screen.getByRole("status")).toHaveTextContent("Doctor search completed.");
+  expect(screen.getByRole("status")).toHaveTextContent("Doctor search results are ready.");
   expect(document.querySelector('[name="drName"]')).toHaveValue("anit");
   expect(document.querySelector('[name="drMobile"]')).toHaveValue("9876");
   expect(screen.getAllByText("9876543210")).toHaveLength(2);
