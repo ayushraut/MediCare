@@ -1,6 +1,5 @@
-import { useField } from "formik";
-
 const SelectField = ({
+  formik,
   label,
   name,
   options = [],
@@ -12,7 +11,8 @@ const SelectField = ({
   onChange,
   ...props
 }) => {
-  const [field, meta] = useField(name);
+  const field = formik.getFieldProps(name);
+  const meta = formik.getFieldMeta(name);
   const selectId = id || name;
   const invalid = meta.touched && Boolean(meta.error);
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Formik } from "formik";
+import { useFormik } from "formik";
 import * as Yup from "yup";
 import DateField from "../common/DateField";
 import InputField from "../common/InputField";
@@ -23,49 +23,84 @@ const AddPatientForm = ({ onSuccess, onCancel }) => {
     }
   };
 
+  const formik = useFormik({
+    initialValues: {
+      givenName: "",
+      familyName: "",
+      sex: "",
+      birthDate: "",
+      mobile: "",
+    },
+    validationSchema: Yup.object({
+      givenName: Yup.string().trim().required("Given name required"),
+      familyName: Yup.string().trim().required("Family name required"),
+      sex: Yup.string().required("Sex required"),
+      birthDate: Yup.date()
+        .typeError("Born date required")
+        .max(new Date(), "Born date cannot be in the future")
+        .required("Born date required"),
+      mobile: Yup.string()
+        .matches(/^[0-9]{10}$/, "Mobile must be 10 digits")
+        .required("Mobile required"),
+    }),
+    onSubmit: handleSubmit,
+  });
+
   return (
     <div>
-      <Formik
-        initialValues={{ givenName: "", familyName: "", sex: "", birthDate: "", mobile: "" }}
-        validationSchema={Yup.object({
-          givenName: Yup.string().trim().required("Given name required"),
-          familyName: Yup.string().trim().required("Family name required"),
-          sex: Yup.string().required("Sex required"),
-          birthDate: Yup.date()
-            .typeError("Born date required")
-            .max(new Date(), "Born date cannot be in the future")
-            .required("Born date required"),
-          mobile: Yup.string()
-            .matches(/^[0-9]{10}$/, "Mobile must be 10 digits")
-            .required("Mobile required"),
-        })}
-        onSubmit={handleSubmit}
-      >
-        {(formik) => (
-          <form onSubmit={formik.handleSubmit} noValidate>
-            <div className="row g-3">
-              <InputField className="col-12 col-md-6" label="Given Name *" name="givenName" type="text"
-                filter={onlyAlphabets} />
-              <InputField className="col-12 col-md-6" label="Family Name *" name="familyName" type="text"
-                filter={onlyAlphabets} />
-              <SelectField className="col-12 col-md-6" label="Sex *" name="sex" options={["Male", "Female", "Other"]} />
-              <DateField className="col-12 col-md-6" label="Born Date *" name="birthDate" />
-              <InputField className="col-12 col-md-6" label="Mobile *" name="mobile" type="text"
-                filter={onlyNumbers} inputMode="numeric" maxLength={10} />
-            </div>
+      <form onSubmit={formik.handleSubmit} noValidate>
+        <div className="row g-3">
+          <InputField
+            formik={formik}
+            className="col-12 col-md-6"
+            label="Given Name *"
+            name="givenName"
+            type="text"
+            filter={onlyAlphabets}
+          />
+          <InputField
+            formik={formik}
+            className="col-12 col-md-6"
+            label="Family Name *"
+            name="familyName"
+            type="text"
+            filter={onlyAlphabets}
+          />
+          <SelectField
+            formik={formik}
+            className="col-12 col-md-6"
+            label="Sex *"
+            name="sex"
+            options={["Male", "Female", "Other"]}
+          />
+          <DateField
+            formik={formik}
+            className="col-12 col-md-6"
+            label="Born Date *"
+            name="birthDate"
+          />
+          <InputField
+            formik={formik}
+            className="col-12 col-md-6"
+            label="Mobile *"
+            name="mobile"
+            type="text"
+            filter={onlyNumbers}
+            inputMode="numeric"
+            maxLength={10}
+          />
+        </div>
 
-            <div className="d-flex flex-column flex-sm-row gap-2 mt-3">
-              <button type="submit" className="btn btn-brand" disabled={formik.isSubmitting}>
-                {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
-                Save Patient
-              </button>
-              <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>
-                Cancel
-              </button>
-            </div>
-          </form>
-        )}
-      </Formik>
+        <div className="d-flex flex-column flex-sm-row gap-2 mt-3">
+          <button type="submit" className="btn btn-brand" disabled={formik.isSubmitting}>
+            {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2"></span>}
+            Save Patient
+          </button>
+          <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>
+            Cancel
+          </button>
+        </div>
+      </form>
       {dialog && (
         <AppModal
           variant="alert"

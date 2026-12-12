@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Formik } from "formik";
+import { useFormik } from "formik";
 import AppModal from "../common/AppModal";
 import SelectField from "../common/SelectField";
 import { getDoctors } from "../../api/doctorApi";
@@ -29,24 +29,52 @@ const formatDate = (date) =>
     year: "numeric",
   });
 
-const AppointmentBookingContent = ({
-  patientId,
-  bookingFormik,
-  appointments,
-  setAppointments,
-  selectedDate,
-  setSelectedDate,
-  saving,
-  refreshAvailability,
-  setRefreshAvailability,
-  dialog,
-  setDialog,
-}) => {
+const AppointmentBookingPanel = ({ patientId }) => {
   const [doctors, setDoctors] = useState([]);
+  const [appointments, setAppointments] = useState([]);
   const [month, setMonth] = useState(() => getMonthKey(new Date()));
   const [availability, setAvailability] = useState({ days: [], today: getMonthKey(new Date()) + "-01" });
+  const [selectedDate, setSelectedDate] = useState("");
   const [loading, setLoading] = useState(true);
   const [calendarLoading, setCalendarLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [refreshAvailability, setRefreshAvailability] = useState(0);
+  const [dialog, setDialog] = useState(null);
+
+  const bookingFormik = useFormik({
+    initialValues: {
+      doctorId: "",
+      selectedTime: "",
+    },
+    onSubmit: async (values, { setFieldValue }) => {
+      if (!selectedDate || !values.selectedTime) return;
+      try {
+        setSaving(true);
+        const response = await bookAppointment({
+          patientId,
+          doctorId: values.doctorId,
+          appointmentDate: selectedDate,
+          startTime: values.selectedTime,
+        });
+        setAppointments((previous) =>
+          [...previous, response.data].sort((left, right) =>
+            `${left.appointmentDate}${left.startTime}`.localeCompare(`${right.appointmentDate}${right.startTime}`)
+          )
+        );
+        setFieldValue("selectedTime", "");
+        setRefreshAvailability((value) => value + 1);
+      } catch (error) {
+        setDialog({
+          title: "Unable to book appointment",
+          message: error.response?.data?.message || "Please select another available time.",
+        });
+        setRefreshAvailability((value) => value + 1);
+      } finally {
+        setSaving(false);
+      }
+    },
+  });
+
   const doctorId = bookingFormik.values.doctorId;
   const selectedTime = bookingFormik.values.selectedTime;
   const setBookingFieldValue = bookingFormik.setFieldValue;
@@ -161,6 +189,7 @@ const AppointmentBookingContent = ({
           <div className="card h-100">
             <div className="card-body">
               <SelectField
+                formik={bookingFormik}
                 className="mb-3"
                 label="Doctor"
                 name="doctorId"
@@ -172,93 +201,93 @@ const AppointmentBookingContent = ({
                 }))}
               />
 
-            {doctorId && (
-              <div>
-                <div className="d-flex justify-content-between align-items-center mb-3">
+              {doctorId && (
+                <div>
+                  <div className="d-flex justify-content-between align-items-center mb-3">
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-secondary"
+                      onClick={() => moveMonth(-1)}
+                      disabled={calendarLoading || month <= currentMonth}
+                      aria-label="Previous month"
+                    >
+                      <i className="bi bi-chevron-left"></i>
+                    </button>
+                    <strong>{monthLabel}</strong>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-secondary"
+                      onClick={() => moveMonth(1)}
+                      disabled={calendarLoading}
+                      aria-label="Next month"
+                    >
+                      <i className="bi bi-chevron-right"></i>
+                    </button>
+                  </div>
+
+                  {calendarLoading ? (
+                    <div className="text-center py-4"><div className="spinner-border spinner-border-sm text-primary" /></div>
+                  ) : (
+                    <div className="appointment-calendar" aria-label="Doctor availability calendar">
+                      {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((weekday) => (
+                        <div className="text-center small fw-semibold text-muted py-2" key={weekday}>
+                          {weekday}
+                        </div>
+                      ))}
+                      {calendarCells.map((day, index) => {
+                        if (day < 1) return <div key={`blank-${index}`} />;
+                        const date = `${month}-${String(day).padStart(2, "0")}`;
+                        const slots = daysByDate.get(date) || [];
+                        const available = slots.length > 0 && date >= availability.today;
+                        return (
+                          <button
+                            type="button"
+                            key={date}
+                            className={`btn btn-sm d-flex flex-column align-items-center justify-content-center ${
+                              selectedDate === date ? "btn-primary" : available ? "btn-outline-success" : "btn-light"
+                            }`}
+                            disabled={!available}
+                            onClick={() => {
+                              setSelectedDate(date);
+                              bookingFormik.setFieldValue("selectedTime", "");
+                            }}
+                            aria-label={`${date}, ${slots.length} available slots`}
+                          >
+                            <span>{day}</span>
+                            {available && <small>{slots.length} slots</small>}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {selectedDate && (
+                    <div className="mt-3">
+                      <p className="mb-2 fw-semibold">{formatDate(selectedDate)} — choose a time</p>
+                      <div className="d-flex flex-wrap gap-2">
+                        {selectedSlots.map((time) => (
+                          <button
+                            type="button"
+                            className={`btn btn-sm ${selectedTime === time ? "btn-primary" : "btn-outline-primary"}`}
+                            key={time}
+                            onClick={() => bookingFormik.setFieldValue("selectedTime", time)}
+                          >
+                            {formatTime(time)}
+                          </button>
+                        ))}
+                        {selectedSlots.length === 0 && <span className="text-muted">No times remain for this day.</span>}
+                      </div>
+                    </div>
+                  )}
+
                   <button
-                    type="button"
-                    className="btn btn-sm btn-outline-secondary"
-                    onClick={() => moveMonth(-1)}
-                    disabled={calendarLoading || month <= currentMonth}
-                    aria-label="Previous month"
+                    type="submit"
+                    className="btn btn-brand mt-3"
+                    disabled={!selectedDate || !selectedTime || saving || calendarLoading || bookingFormik.isSubmitting}
                   >
-                    <i className="bi bi-chevron-left"></i>
-                  </button>
-                  <strong>{monthLabel}</strong>
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-secondary"
-                    onClick={() => moveMonth(1)}
-                    disabled={calendarLoading}
-                    aria-label="Next month"
-                  >
-                    <i className="bi bi-chevron-right"></i>
+                    {saving ? "Booking..." : "Book Appointment"}
                   </button>
                 </div>
-
-                {calendarLoading ? (
-                  <div className="text-center py-4"><div className="spinner-border spinner-border-sm text-primary" /></div>
-                ) : (
-                  <div className="appointment-calendar" aria-label="Doctor availability calendar">
-                    {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((weekday) => (
-                      <div className="text-center small fw-semibold text-muted py-2" key={weekday}>
-                        {weekday}
-                      </div>
-                    ))}
-                    {calendarCells.map((day, index) => {
-                      if (day < 1) return <div key={`blank-${index}`} />;
-                      const date = `${month}-${String(day).padStart(2, "0")}`;
-                      const slots = daysByDate.get(date) || [];
-                      const available = slots.length > 0 && date >= availability.today;
-                      return (
-                        <button
-                          type="button"
-                          key={date}
-                          className={`btn btn-sm d-flex flex-column align-items-center justify-content-center ${
-                            selectedDate === date ? "btn-primary" : available ? "btn-outline-success" : "btn-light"
-                          }`}
-                          disabled={!available}
-                          onClick={() => {
-                            setSelectedDate(date);
-                            bookingFormik.setFieldValue("selectedTime", "");
-                          }}
-                          aria-label={`${date}, ${slots.length} available slots`}
-                        >
-                          <span>{day}</span>
-                          {available && <small>{slots.length} slots</small>}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {selectedDate && (
-                  <div className="mt-3">
-                    <p className="mb-2 fw-semibold">{formatDate(selectedDate)} — choose a time</p>
-                    <div className="d-flex flex-wrap gap-2">
-                      {selectedSlots.map((time) => (
-                        <button
-                          type="button"
-                          className={`btn btn-sm ${selectedTime === time ? "btn-primary" : "btn-outline-primary"}`}
-                          key={time}
-                          onClick={() => bookingFormik.setFieldValue("selectedTime", time)}
-                        >
-                          {formatTime(time)}
-                        </button>
-                      ))}
-                      {selectedSlots.length === 0 && <span className="text-muted">No times remain for this day.</span>}
-                    </div>
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  className="btn btn-brand mt-3"
-                  disabled={!selectedDate || !selectedTime || saving || calendarLoading || bookingFormik.isSubmitting}
-                >
-                  {saving ? "Booking..." : "Book Appointment"}
-                </button>
-              </div>
               )}
               {doctors.length === 0 && <p className="text-muted mb-0">No doctors are registered yet.</p>}
             </div>
@@ -314,62 +343,6 @@ const AppointmentBookingContent = ({
         />
       )}
     </section>
-  );
-}
-
-const AppointmentBookingPanel = ({ patientId }) => {
-  const [appointments, setAppointments] = useState([]);
-  const [selectedDate, setSelectedDate] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [refreshAvailability, setRefreshAvailability] = useState(0);
-  const [dialog, setDialog] = useState(null);
-
-  const handleSubmit = async (values, { setFieldValue }) => {
-    if (!selectedDate || !values.selectedTime) return;
-    try {
-      setSaving(true);
-      const response = await bookAppointment({
-        patientId,
-        doctorId: values.doctorId,
-        appointmentDate: selectedDate,
-        startTime: values.selectedTime,
-      });
-      setAppointments((previous) =>
-        [...previous, response.data].sort((left, right) =>
-          `${left.appointmentDate}${left.startTime}`.localeCompare(`${right.appointmentDate}${right.startTime}`)
-        )
-      );
-      setFieldValue("selectedTime", "");
-      setRefreshAvailability((value) => value + 1);
-    } catch (error) {
-      setDialog({
-        title: "Unable to book appointment",
-        message: error.response?.data?.message || "Please select another available time.",
-      });
-      setRefreshAvailability((value) => value + 1);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <Formik initialValues={{ doctorId: "", selectedTime: "" }} onSubmit={handleSubmit}>
-      {(bookingFormik) => (
-        <AppointmentBookingContent
-          patientId={patientId}
-          bookingFormik={bookingFormik}
-          appointments={appointments}
-          setAppointments={setAppointments}
-          selectedDate={selectedDate}
-          setSelectedDate={setSelectedDate}
-          saving={saving}
-          refreshAvailability={refreshAvailability}
-          setRefreshAvailability={setRefreshAvailability}
-          dialog={dialog}
-          setDialog={setDialog}
-        />
-      )}
-    </Formik>
   );
 }
 

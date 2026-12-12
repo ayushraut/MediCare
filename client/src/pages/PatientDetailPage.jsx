@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Formik } from "formik";
+import { useFormik } from "formik";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import api from "../api/axios";
 import PatientHeader from "../components/patients/PatientHeader";
@@ -58,6 +58,27 @@ const PatientDetailPage = () => {
     // eslint-disable-next-line
   }, [id]);
 
+  const doctorAssignmentForm = useFormik({
+    initialValues: {
+      selectedDoctor: "",
+      emergencyCase: false,
+    },
+    onSubmit: async (values, { resetForm }) => {
+      if (!values.selectedDoctor || !values.emergencyCase) return;
+      try {
+        setSavingDoctor(true);
+        setDoctorError("");
+        const res = await addDoctorToPatient(id, values.selectedDoctor, values.emergencyCase);
+        setPatient(res.data);
+        resetForm();
+      } catch (err) {
+        setDoctorError(err.response?.data?.message || "Failed to assign doctor");
+      } finally {
+        setSavingDoctor(false);
+      }
+    },
+  });
+
   const handleRemoveDoctor = async (doctorId) => {
     try {
       setSavingDoctor(true);
@@ -103,180 +124,162 @@ const PatientDetailPage = () => {
   ];
 
   return (
-    <Formik
-      initialValues={{ selectedDoctor: "", emergencyCase: false }}
-      onSubmit={async (values, { resetForm }) => {
-        if (!values.selectedDoctor || !values.emergencyCase) return;
-        try {
-          setSavingDoctor(true);
-          setDoctorError("");
-          const res = await addDoctorToPatient(id, values.selectedDoctor, values.emergencyCase);
-          setPatient(res.data);
-          resetForm();
-        } catch (err) {
-          setDoctorError(err.response?.data?.message || "Failed to assign doctor");
-        } finally {
-          setSavingDoctor(false);
-        }
-      }}
-    >
-      {(doctorAssignmentForm) => (
-        <div>
-          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <BackButton to="/patients">Back to Search</BackButton>
+    <div>
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <BackButton to="/patients">Back to Search</BackButton>
 
-            <div className="d-flex flex-wrap gap-2">
-              <button className="btn btn-outline-brand btn-sm" onClick={() => setTab("doctors")}>
-                <i className="bi bi-person-plus me-1"></i>Emergency Doctor
-              </button>
-              <button className="btn btn-outline-danger btn-sm" onClick={() => setShowDelete(true)}>
-                <i className="bi bi-heartbreak me-1"></i>Death Patient
-              </button>
+        <div className="d-flex flex-wrap gap-2">
+          <button className="btn btn-outline-brand btn-sm" onClick={() => setTab("doctors")}>
+            <i className="bi bi-person-plus me-1"></i>Emergency Doctor
+          </button>
+          <button className="btn btn-outline-danger btn-sm" onClick={() => setShowDelete(true)}>
+            <i className="bi bi-heartbreak me-1"></i>Death Patient
+          </button>
+        </div>
+      </div>
+
+      <PatientHeader patient={patient} />
+
+      <ul className="nav nav-pills mb-3 gap-1">
+        {tabs.map((t) => (
+          <li className="nav-item" key={t.key}>
+            <button
+              className={`nav-link ${tab === t.key ? "active" : ""}`}
+              onClick={() => setTab(t.key)}
+            >
+              <i className={`bi ${t.icon} me-1`}></i>{t.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <div className="card fade-in" key={tab}>
+        <div className="card-body">
+          {tab === "overview" && (
+            <div className="row g-3">
+              <div className="col-md-6"><strong>Barcode:</strong> {patient.barcode}</div>
+              <div className="col-md-6"><strong>Sex:</strong> {patient.sex}</div>
+              <div className="col-md-6">
+                <strong>Born Date:</strong> {new Date(patient.birthDate).toLocaleDateString()}
+              </div>
+              <div className="col-md-6"><strong>Mobile:</strong> {patient.mobile}</div>
+              <div className="col-md-6">
+                <strong>Registered:</strong> {new Date(patient.createdAt).toLocaleDateString()}
+              </div>
             </div>
-          </div>
-
-          <PatientHeader patient={patient} />
-
-          <ul className="nav nav-pills mb-3 gap-1">
-            {tabs.map((t) => (
-              <li className="nav-item" key={t.key}>
-                <button
-                  className={`nav-link ${tab === t.key ? "active" : ""}`}
-                  onClick={() => setTab(t.key)}
-                >
-                  <i className={`bi ${t.icon} me-1`}></i>{t.label}
-                </button>
-              </li>
-            ))}
-          </ul>
-
-          <div className="card fade-in" key={tab}>
-            <div className="card-body">
-              {tab === "overview" && (
-                <div className="row g-3">
-                  <div className="col-md-6"><strong>Barcode:</strong> {patient.barcode}</div>
-                  <div className="col-md-6"><strong>Sex:</strong> {patient.sex}</div>
-                  <div className="col-md-6">
-                    <strong>Born Date:</strong> {new Date(patient.birthDate).toLocaleDateString()}
-                  </div>
-                  <div className="col-md-6"><strong>Mobile:</strong> {patient.mobile}</div>
-                  <div className="col-md-6">
-                    <strong>Registered:</strong> {new Date(patient.createdAt).toLocaleDateString()}
-                  </div>
-                </div>
-              )}
-
-              {tab === "doctors" && (
-                <section aria-label="Assigned doctors">
-                  <h5 className="mb-3">Assigned Doctors</h5>
-                  {doctorError && <div className="alert alert-danger">{doctorError}</div>}
-                  <InputField
-                    type="checkbox"
-                    className="mb-3"
-                    labelClassName="form-check-label fw-semibold"
-                    label="Emergency case — assign a doctor immediately"
-                    name="emergencyCase"
-                    id="emergency-case"
-                    onChange={() => doctorAssignmentForm.setFieldValue("selectedDoctor", "")}
-                    disabled={savingDoctor}
-                  />
-                  {doctorAssignmentForm.values.emergencyCase ? (
-                    <form
-                      className="doctor-assignment-form d-flex flex-column flex-sm-row gap-2 mb-4"
-                      onSubmit={doctorAssignmentForm.handleSubmit}
-                    >
-                      <SelectField
-                        className="flex-grow-1 mb-0"
-                        selectClassName="doctor-assignment-select"
-                        name="selectedDoctor"
-                        aria-label="Select a doctor"
-                        placeholder="Select a doctor"
-                        options={doctors
-                          .filter((doctor) => !assignedDoctors.some((assigned) => assigned._id === doctor._id))
-                          .map((doctor) => ({
-                            value: doctor._id,
-                            label: `Dr. ${doctor.drName} ${doctor.drSurname}`,
-                          }))}
-                        disabled={savingDoctor}
-                        required
-                      />
-                      <button className="btn btn-brand doctor-assignment-submit" type="submit" disabled={!doctorAssignmentForm.values.selectedDoctor || savingDoctor}>
-                        {savingDoctor ? "Saving..." : "Assign Emergency Doctor"}
-                      </button>
-                    </form>
-                  ) : (
-                    <p className="text-muted mb-4">
-                      For non-emergency care, book an appointment first from the Appointments tab.
-                    </p>
-                  )}
-
-                  {assignedDoctors.length ? (
-                    <ul className="list-group">
-                      {assignedDoctors.map((doctor) => (
-                        <li className="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2" key={doctor._id}>
-                          <span className="doctor-assigned-name">
-                            <strong>Dr. {doctor.drName} {doctor.drSurname}</strong>
-                          </span>
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-danger"
-                            disabled={savingDoctor}
-                            onClick={() => handleRemoveDoctor(doctor._id)}
-                            aria-label={`Remove Dr. ${doctor.drName} ${doctor.drSurname}`}
-                          >
-                            Remove
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-muted mb-0">No doctors are assigned to this patient yet.</p>
-                  )}
-                </section>
-              )}
-
-              {tab === "ward" && <WardAdmissionPanel patient={patient} />}
-
-              {tab === "appointments" && <AppointmentBookingPanel patientId={patient._id} />}
-
-              {tab === "medications" && (
-                <MedicationList medications={medications} onDeleted={fetchMedications} />
-              )}
-
-              {tab === "add" && (
-                <MedicationForm
-                  patient={patient}
-                  onAdded={async () => {
-                    await fetchMedications();
-                    setTab("medications");
-                  }}
-                />
-              )}
-            </div>
-          </div>
-
-          {showDelete && (
-            <AppModal
-              title="Remove Patient"
-              message={`${patient.givenName} ${patient.familyName} (${patient.barcode})`}
-              details="This patient and all their medications will be permanently removed. This action cannot be undone."
-              confirmText="Yes, Remove"
-              loading={deleting}
-              onConfirm={handleDeletePatient}
-              onCancel={() => setShowDelete(false)}
-            />
           )}
-          {deleteError && (
-            <AppModal
-              variant="alert"
-              title="Unable to remove patient"
-              message={deleteError}
-              onClose={() => setDeleteError("")}
+
+          {tab === "doctors" && (
+            <section aria-label="Assigned doctors">
+              <h5 className="mb-3">Assigned Doctors</h5>
+              {doctorError && <div className="alert alert-danger">{doctorError}</div>}
+              <InputField
+                formik={doctorAssignmentForm}
+                type="checkbox"
+                className="mb-3"
+                labelClassName="form-check-label fw-semibold"
+                label="Emergency case — assign a doctor immediately"
+                name="emergencyCase"
+                id="emergency-case"
+                onChange={() => doctorAssignmentForm.setFieldValue("selectedDoctor", "")}
+                disabled={savingDoctor}
+              />
+              {doctorAssignmentForm.values.emergencyCase ? (
+                <form
+                  className="doctor-assignment-form d-flex flex-column flex-sm-row gap-2 mb-4"
+                  onSubmit={doctorAssignmentForm.handleSubmit}
+                >
+                  <SelectField
+                    formik={doctorAssignmentForm}
+                    className="flex-grow-1 mb-0"
+                    selectClassName="doctor-assignment-select"
+                    name="selectedDoctor"
+                    aria-label="Select a doctor"
+                    placeholder="Select a doctor"
+                    options={doctors
+                      .filter((doctor) => !assignedDoctors.some((assigned) => assigned._id === doctor._id))
+                      .map((doctor) => ({
+                        value: doctor._id,
+                        label: `Dr. ${doctor.drName} ${doctor.drSurname}`,
+                      }))}
+                    disabled={savingDoctor}
+                    required
+                  />
+                  <button className="btn btn-brand doctor-assignment-submit" type="submit" disabled={!doctorAssignmentForm.values.selectedDoctor || savingDoctor}>
+                    {savingDoctor ? "Saving..." : "Assign Emergency Doctor"}
+                  </button>
+                </form>
+              ) : (
+                <p className="text-muted mb-4">
+                  For non-emergency care, book an appointment first from the Appointments tab.
+                </p>
+              )}
+
+              {assignedDoctors.length ? (
+                <ul className="list-group">
+                  {assignedDoctors.map((doctor) => (
+                    <li className="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2" key={doctor._id}>
+                      <span className="doctor-assigned-name">
+                        <strong>Dr. {doctor.drName} {doctor.drSurname}</strong>
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-danger"
+                        disabled={savingDoctor}
+                        onClick={() => handleRemoveDoctor(doctor._id)}
+                        aria-label={`Remove Dr. ${doctor.drName} ${doctor.drSurname}`}
+                      >
+                        Remove
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-muted mb-0">No doctors are assigned to this patient yet.</p>
+              )}
+            </section>
+          )}
+
+          {tab === "ward" && <WardAdmissionPanel patient={patient} />}
+
+          {tab === "appointments" && <AppointmentBookingPanel patientId={patient._id} />}
+
+          {tab === "medications" && (
+            <MedicationList medications={medications} onDeleted={fetchMedications} />
+          )}
+
+          {tab === "add" && (
+            <MedicationForm
+              patient={patient}
+              onAdded={async () => {
+                await fetchMedications();
+                setTab("medications");
+              }}
             />
           )}
         </div>
+      </div>
+
+      {showDelete && (
+        <AppModal
+          title="Remove Patient"
+          message={`${patient.givenName} ${patient.familyName} (${patient.barcode})`}
+          details="This patient and all their medications will be permanently removed. This action cannot be undone."
+          confirmText="Yes, Remove"
+          loading={deleting}
+          onConfirm={handleDeletePatient}
+          onCancel={() => setShowDelete(false)}
+        />
       )}
-    </Formik>
+      {deleteError && (
+        <AppModal
+          variant="alert"
+          title="Unable to remove patient"
+          message={deleteError}
+          onClose={() => setDeleteError("")}
+        />
+      )}
+    </div>
   );
 }
 

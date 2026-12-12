@@ -33,7 +33,7 @@ test("filters digits from doctor names and non-digits from mobile numbers", asyn
   });
 });
 
-test("validates required doctor fields with the Formik Yup schema", async () => {
+test("validates required doctor fields with the useFormik Yup schema", async () => {
   const onSubmit = jest.fn();
   render(<DoctorForm onSubmit={onSubmit} submitText="Add Doctor" />);
 

@@ -87,4 +87,4 @@ Use `src/components/common/AppModal.jsx` for confirmation and alert dialogs inst
 
 ## Form handling
 
-Use Formik's `<Formik>` component for form state and submission, and define Yup schemas inline in its `validationSchema` prop. Its render-prop child provides Formik state, and the component automatically supplies context to shared `InputField`, `DateField`, `TimeField`, and `SelectField` components.
+Use Formik's `useFormik` hook to define `initialValues`, `validationSchema`, and `onSubmit` in each form component, then submit with `<form onSubmit={formik.handleSubmit}>`. Pass the formik instance to shared `InputField`, `DateField`, `TimeField`, and `SelectField` components so they bind values, changes, blur state, and validation without a provider.

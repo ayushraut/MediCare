@@ -1,12 +1,17 @@
 import { useEffect, useState } from "react";
-import { Formik } from "formik";
+import { useFormik } from "formik";
 import { Link } from "react-router-dom";
 import { createWard, deleteWard, getWards } from "../api/wardApi";
 import AppModal from "../components/common/AppModal";
 import InputField from "../components/common/InputField";
 import SelectField from "../components/common/SelectField";
 
-const initialForm = { name: "", wardType: "General", floor: "", bedCount: "10" };
+const initialForm = {
+  name: "",
+  wardType: "General",
+  floor: "",
+  bedCount: "10",
+};
 const wardTypes = ["General", "ICU", "Maternity", "Pediatric", "Emergency", "Other"];
 
 const WardPage = () => {
@@ -33,6 +38,20 @@ const WardPage = () => {
   useEffect(() => {
     loadWards();
   }, []);
+
+  const formik = useFormik({
+    initialValues: initialForm,
+    onSubmit: async (values, { resetForm }) => {
+      try {
+        setError("");
+        await createWard({ ...values, bedCount: Number(values.bedCount) });
+        resetForm();
+        await loadWards();
+      } catch (requestError) {
+        setError(requestError.response?.data?.message || "Failed to create ward");
+      }
+    },
+  });
 
   const handleDeleteWard = async (ward) => {
     try {
@@ -63,51 +82,51 @@ const WardPage = () => {
       <section className="card mb-4" aria-label="Create ward">
         <div className="card-body">
           <h5 className="mb-3">Create a ward</h5>
-          <Formik
-            initialValues={initialForm}
-            onSubmit={async (values, { resetForm }) => {
-              try {
-                setError("");
-                await createWard({ ...values, bedCount: Number(values.bedCount) });
-                resetForm();
-                await loadWards();
-              } catch (requestError) {
-                setError(requestError.response?.data?.message || "Failed to create ward");
-              }
-            }}
-          >
-            {(formik) => (
-              <form onSubmit={formik.handleSubmit}>
-                <div className="row g-3 align-items-end">
-                  <InputField className="col-md-3" label="Ward name" name="name" id="ward-name" required />
-                  <SelectField
-                    className="col-md-3"
-                    label="Ward type"
-                    name="wardType"
-                    id="ward-type"
-                    options={wardTypes}
-                    includeEmpty={false}
-                  />
-                  <InputField className="col-md-2" label="Floor / location" name="floor" id="ward-floor" required />
-                  <InputField
-                    className="col-md-2"
-                    label="Number of beds"
-                    name="bedCount"
-                    id="ward-beds"
-                    type="number"
-                    min="1"
-                    max="200"
-                    required
-                  />
-                  <div className="col-md-2">
-                    <button className="btn btn-brand w-100" type="submit" disabled={formik.isSubmitting}>
-                      {formik.isSubmitting ? "Creating..." : "Create Ward"}
-                    </button>
-                  </div>
-                </div>
-              </form>
-            )}
-          </Formik>
+          <form onSubmit={formik.handleSubmit}>
+            <div className="row g-3 align-items-end">
+              <InputField
+                formik={formik}
+                className="col-md-3"
+                label="Ward name"
+                name="name"
+                id="ward-name"
+                required
+              />
+              <SelectField
+                formik={formik}
+                className="col-md-3"
+                label="Ward type"
+                name="wardType"
+                id="ward-type"
+                options={wardTypes}
+                includeEmpty={false}
+              />
+              <InputField
+                formik={formik}
+                className="col-md-2"
+                label="Floor / location"
+                name="floor"
+                id="ward-floor"
+                required
+              />
+              <InputField
+                formik={formik}
+                className="col-md-2"
+                label="Number of beds"
+                name="bedCount"
+                id="ward-beds"
+                type="number"
+                min="1"
+                max="200"
+                required
+              />
+              <div className="col-md-2">
+                <button className="btn btn-brand w-100" type="submit" disabled={formik.isSubmitting}>
+                  {formik.isSubmitting ? "Creating..." : "Create Ward"}
+                </button>
+              </div>
+            </div>
+          </form>
         </div>
       </section>
 

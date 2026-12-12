@@ -1,6 +1,5 @@
-import { useField } from "formik";
-
 const InputField = ({
+  formik,
   label,
   name,
   type = "text",
@@ -13,7 +12,8 @@ const InputField = ({
   labelClassName,
   ...props
 }) => {
-  const [field, meta, helpers] = useField(name);
+  const field = formik.getFieldProps(name);
+  const meta = formik.getFieldMeta(name);
   const inputId = id || name;
   const invalid = meta.touched && Boolean(meta.error);
   const isCheckbox = type === "checkbox";
@@ -24,7 +24,7 @@ const InputField = ({
       : filter
         ? filter(event.target.value)
         : event.target.value;
-    helpers.setValue(value);
+    formik.setFieldValue(name, value);
     onChange?.(event);
   };
 
